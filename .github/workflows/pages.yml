@@ -88,6 +88,9 @@ jobs:
             try{
               const p=await b.newPage({viewport:{width:390,height:844}})
               await p.goto('https://lihengbiao81-spec.github.io/YDP203_breathesafe/?check='+Date.now(),{waitUntil:'domcontentloaded'})
+              await p.waitForSelector('#clearAir .speck')
+              await p.locator('#clearAir .speck').first().click()
+              console.log('Clear the Air',await p.locator('#airScore').innerText())
               await p.waitForSelector('#station select',{timeout:45000})
               console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
               await p.waitForTimeout(3000)
