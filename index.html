@@ -60,13 +60,48 @@ main #map{touch-action:pan-y pinch-zoom}main #map.moving{touch-action:none}
 #dash .tag,#dash .turn a{color:#aaf1dc}#dash h2{font-size:clamp(36px,6vw,82px);font-weight:800;line-height:.97;margin:24px 0}#dash em{font-size:1.42em;font-style:italic;color:#ffda79}#dash p{max-width:440px;text-shadow:0 1px 4px #073549}#dash .cta{align-self:flex-start;background:#ffda79;color:#11374b;padding:16px 36px;margin-bottom:12px}
 @media(max-width:700px){#dash{background-size:cover,cover;background-position:center,center 42%;background-image:linear-gradient(0deg,#073549 4%,#073549ee 41%,#07354911 83%),url('./game/campus.jpg')}main .sheet>#dash{justify-content:flex-end}#dash h2{margin:8px 0}#dash .tag{color:white;text-shadow:0 1px 5px #073549}}
 @media(min-width:961px) and (max-width:1170px){header nav{gap:10px}header nav a{font-size:12px}header .brand{font-size:21px}}
+</style><style>
+#clearAir{position:absolute;right:2%;top:50%;transform:translateY(-50%);width:48%;display:grid;justify-items:center;color:#103e50;z-index:3;--ink:#51596c}
+#clearAir .board{width:100%;position:relative;height:clamp(270px,47svh,455px);isolation:isolate;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#hero #clearAir .art{position:absolute;inset:0;width:100%;height:100%;margin:0;pointer-events:none}
+#clearAir .lungs{transform-origin:255px 180px;animation:airBreathe 4.6s ease-in-out infinite}
+#clearAir .mist{position:absolute;inset:5% 2%;border-radius:50%;background:radial-gradient(ellipse,#79879488 5%,#89949e40 50%,transparent 72%);pointer-events:none;transition:opacity .45s}
+#clearAir .speck{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);background:none;width:clamp(46px,6vw,66px);height:clamp(46px,6vw,66px);padding:0;touch-action:none;cursor:crosshair;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.speck svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px #0a3e5050);animation:airDrift 3s ease-in-out infinite alternate;pointer-events:none}
+#clearAir .speck:hover svg{filter:drop-shadow(0 0 6px white)}
+#clearAir .speck.gone{pointer-events:none;animation:airPop .35s ease-out forwards}
+.speck.gone:after{content:"";position:absolute;width:80%;height:80%;border-radius:100%;border:3px solid white}
+.airHead{display:flex;gap:12px;align-items:center;justify-content:space-between;width:min(95%,420px);font-size:14px}
+.airHead b{font-size:20px;letter-spacing:-.7px}
+#airScore{border-radius:20px;background:#103e50;color:#fff;padding:5px 13px;font-variant-numeric:tabular-nums}
+#airHint{text-align:center;font-size:14px;line-height:1.45;max-width:410px;padding:0 6px;min-height:42px}
+#airHint b{color:#075d62}#airHint button{display:block;margin:7px auto 0;padding:8px 18px;font-size:14px}
+#airLine{width:min(94%,410px);display:flex;gap:5px;margin:7px auto 0}
+#airLine i{height:5px;border-radius:6px;background:#103e5024;flex:1;transition:background .25s}
+#airLine i.lit{background:#08787a}
+#airLine i:nth-child(5n):not(:last-child){margin-right:6px}
+#clearAir.clean .lungs{fill:#078d81;filter:drop-shadow(0 0 14px #76ffe4)}
+@keyframes airBreathe{50%{transform:scale(1.045,1.025)}}
+@keyframes airDrift{from{transform:translate(-4%,6%) rotate(-9deg)}to{transform:translate(4%,-7%) rotate(9deg)}}
+@keyframes airPop{to{transform:translate(-50%,-50%) scale(1.55);opacity:0}}
+@media(min-width:961px){#hero h1{font-size:clamp(36px,4.4vw,59px)}#hero>p{max-width:45%}#hero .turn{width:43%}}
+@media(max-width:960px),(max-height:580px){
+#clearAir{position:relative;inset:auto;transform:none;width:min(100%,470px);align-self:center;margin:22px auto 8px}
+#clearAir .board{height:clamp(208px,28svh,320px)}
+#hero h1{font-size:clamp(32px,5svh,47px);margin:8px 0}
+#hero>p{margin:4px 0 12px;font-size:14px}
+#hero>.cta{font-size:14px;padding:10px 18px}
+#hero .turn{width:100%;max-width:none;margin:6px 0 30px}
+#airHint{font-size:13px} .airHead b{font-size:18px} 
+}
+@media(prefers-reduced-motion:reduce){#clearAir .lungs,#clearAir .speck svg{animation:none}#clearAir .speck.gone{visibility:hidden}}
 </style><header><a class=brand href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="BreatheSafe on Instagram @breathe.safe__ (opens in a new tab)"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#dash">Play</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
 <main><div class="sheet"><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><a class=cta href="#air">Check my air ↓</a>
-<svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
+<div id="clearAir" role="group" aria-label="Clear the Air mini game"><div class="airHead"><b>Clear the Air</b><span id="airScore" role="status">0 / 15</span></div><div id="airLine" aria-hidden="true"></div><div class="board"><svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
 <circle cx="267" cy="199" r="177" fill="#effff9" opacity=".55"/><path fill="#77b6c1" opacity=".36" d="M0 352V270h42v-54h23v-18h6v-40h3v40h7v18h10v76h30v-45h39v65h180v-80h41v38h24v-102h11v-21h5v-50h3v50h5v21h8v113h23v-57h37v128Z"/>
-<g fill="#269d9f" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path id="lung" d="M239 134Q227 66 187 105C125 156 106 323 151 320Q241 295 239 245Z"/><use href="#lung" transform="translate(510) scale(-1 1)"/></g>
+<g class="lungs" fill="#269d9f" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path id="lung" d="M239 134Q227 66 187 105C125 156 106 323 151 320Q241 295 239 245Z"/><use href="#lung" transform="translate(510) scale(-1 1)"/></g>
 <g stroke="white" fill="none" stroke-linecap="round"><path d="M255 52V142Q255 158 199 203M255 142Q255 158 311 203" stroke-width="15"/><path id="branch" stroke-width="6" d="M220 183Q195 155 182 159M196 166l-4 -21M201 201l-37 13M201 202l-13 51M194 225l19 21"/><use href="#branch" transform="translate(510) scale(-1 1)"/><path id="flow" d="M12 282C118 203 198 387 331 297S467 263 502 269" stroke-width="6" opacity=".8"/><use href="#flow" y="19"/></g></svg>
-<svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="mist"></div></div><div id="airHint" aria-live="polite"></div></div><svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=air><div class=tag>MALAYSIA • AIR QUALITY</div><div class=row><h2>Air near you</h2><a href="https://eqms.doe.gov.my/apims/main/" target=_blank rel=noopener>Malaysia’s official API ↗</a></div>
 <div class=controls><select id=place aria-label="Choose a location"></select><button id=loc>◎ Use my location</button><button class=alt id=refresh>Refresh</button></div>
 <style>
@@ -344,4 +379,62 @@ motionOff.addEventListener('change',measureDeck)
 $('mapMove').onclick=()=>{let on=mapBox.classList.toggle('moving');$('mapMove').textContent=on?'Done ✓':'Move map';$('mapMove').setAttribute('aria-pressed',on)}
 measureDeck()
 if(location.hash)requestAnimationFrame(()=>reveal(location.hash,false))
-</script></html>
+</script><script>;(function(){
+const root=document.getElementById('clearAir'),board=root.querySelector('.board'),hint=root.querySelector('#airHint'),line=root.querySelector('#airLine'),status=root.querySelector('#airScore')
+const rounds=[
+['Dust','#77604d','When dust is in the air, choose a route away from construction sites.'],
+['Exhaust','#51596c','At the bus stop, wait away from idling vehicles.'],
+['Smoke','#4c5361','On hazy days, check the local API before you head out.']
+]
+const spots=[[[19,32],[37,64],[54,39],[72,66],[84,24]],[[17,64],[32,28],[51,57],[68,25],[84,59]],[[16,26],[29,64],[49,33],[68,63],[85,31]]]
+let level=0,hits=0,finger=null,prev
+for(let i=0;i<15;i++)line.append(document.createElement('i'))
+function update(){
+let total=level*5+hits
+status.textContent=total+' / 15'
+Array.from(line.children).forEach((el,i)=>el.classList.toggle('lit',i<total))
+board.querySelector('.mist').style.opacity=1-hits/5
+}
+function start(n,focus=false){
+level=n;hits=0;root.classList.remove('clean');root.style.setProperty('--ink',rounds[level][1])
+board.querySelectorAll('button').forEach(b=>b.remove())
+hint.innerHTML='<b>'+rounds[level][0]+' · '+(level+1)+'/3</b><br>Tap or swipe across the dark particles.'
+spots[level].forEach(([x,y],i)=>{
+let b=document.createElement('button');b.className='speck';b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label','Clear '+rounds[level][0].toLowerCase()+' particle '+(i+1))
+b.innerHTML='<svg viewBox="0 0 60 60" aria-hidden="true" style="animation-delay:-'+i*.7+'s"><g fill="currentColor" stroke="#fff" stroke-width="1.8"><path d="M15 41C3 38 6 21 17 21C17 5 42 5 43 22C57 22 59 43 43 44C36 53 21 51 15 41Z"/><circle cx="10" cy="12" r="4"/><circle cx="51" cy="9" r="3"/><circle cx="48" cy="51" r="4"/></g><g fill="#fff" opacity=".58"><circle cx="22" cy="29" r="3"/><circle cx="31" cy="20" r="2"/><circle cx="37" cy="35" r="4"/></g></svg>'
+b.onclick=()=>clearOne(b);board.append(b)
+})
+update();if(focus)board.querySelector('button').focus({preventScroll:true})
+}
+function clearOne(b){
+if(b.disabled||!b.isConnected)return
+let focused=document.activeElement===b
+b.disabled=true;b.classList.add('gone');hits++;update()
+if(hits===5){
+root.classList.add('clean')
+hint.innerHTML='<b>'+(level===2?'All clear · 15/15':rounds[level][0]+' cleared!')+'</b><br>'+rounds[level][2]
+let next=document.createElement('button');next.textContent=level===2?'Play again ↻':'Next · '+rounds[level+1][0]+' →'
+next.onclick=e=>start((level+1)%3,e.detail===0);hint.append(next);if(focused)next.focus({preventScroll:true})
+}else if(focused)board.querySelector('button:not(:disabled)').focus({preventScroll:true})
+}
+function sweep(x,y){
+let [a,b]=prev,u=x-a,v=y-b
+for(let el of board.querySelectorAll('button:not(:disabled)')){
+let r=el.getBoundingClientRect(),cx=r.left+r.width/2-a,cy=r.top+r.height/2-b
+let p=Math.min(1,Math.max(0,(cx*u+cy*v)/(u*u+v*v||1)))
+if(Math.hypot(cx-p*u,cy-p*v)<r.width*.59)clearOne(el)
+}
+prev=[x,y]
+}
+board.onpointerdown=e=>{
+if(!e.isPrimary||e.button!==0)return
+let target=e.target.closest('.speck')
+if(!target&&e.pointerType!=='mouse')return
+finger=e.pointerId;board.setPointerCapture(finger);prev=[e.clientX,e.clientY]
+if(target)clearOne(target)
+}
+board.onpointermove=e=>{if(e.pointerId===finger)sweep(e.clientX,e.clientY)}
+board.onpointerup=e=>{if(e.pointerId===finger){sweep(e.clientX,e.clientY);finger=null}}
+board.onpointercancel=board.onlostpointercapture=()=>finger=null
+start(0)
+})()</script></html>
