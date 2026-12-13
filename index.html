@@ -196,7 +196,7 @@ let result=await res.json()
 if(id!==version)return
 if(result.counts?.length!==4||choice&&!result.mine)throw Error()
 view=result;markPoll(i,!!view.mine)
-$('message').textContent=view.mine?'✓ Your choice · Results refresh every 20 seconds.':'Choose one answer to see results, or skip this question.'
+$('message').textContent=view.mine?'✓ Your choice':'Choose one answer to see results, or skip this question.'
 }catch{
 if(id!==version)return
 if(choice)view=null
