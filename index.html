@@ -5,14 +5,65 @@
 @media(max-width:760px){.grid{grid-template-columns:1fr}.row{align-items:start;flex-direction:column;gap:4px}.metrics{grid-template-columns:repeat(3,1fr)}.art{position:relative;display:block;width:100%;height:165px;margin:0 auto -12px}#hero{padding-bottom:18px}.brand{font-size:21px}nav a{font-size:13px}nav a:first-child{display:none}.controls>*{flex:auto}h2{font-size:25px}body{font-size:15px}.chart{gap:2px}#out{padding:14px}}
 #about{background:linear-gradient(115deg,#e1f6ee,#c7ebeb);display:flex;align-items:center;gap:28px}#about p{max-width:630px;margin-bottom:0}#about .cta{padding:7px 16px 7px 7px;border-radius:40px;display:inline-flex;align-items:center;gap:10px;flex:none;font-size:16px}#about .cta:hover{background:#103e50}@media(max-width:880px){#about{flex-direction:column;align-items:start;gap:20px}}@media(max-width:510px){#about .cta{font-size:14px;gap:6px;padding-right:10px}#about .cta svg[width="24"]{width:18px}header{flex-direction:column;gap:18px;padding:18px 0}header nav{width:100%;gap:4px}header nav a:first-child{display:block}header nav a{font-size:clamp(11px,3.3vw,14px)}}
 #myths,#poll{margin-top:24px}#myths{background:linear-gradient(120deg,#e1f6ee,#bae6e3)}#quiz a{color:#b7f3e6}#myths h2{max-width:840px}#myths button{margin:4px 6px 4px 0}#quiz h2,#myths h2{font-size:clamp(21px,3vw,28px);line-height:1.25}#choices{display:grid;gap:9px}#choices button{background:#eff8f7;position:relative;color:#103e50;display:flex;justify-content:space-between;gap:10px;text-align:left;border-radius:14px;isolation:isolate;overflow:hidden;padding:14px;border:2px solid transparent}#choices button:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--bar,0%);background:#a7dfd3;z-index:-1;transition:width .4s}#choices button:hover:not(:disabled),#choices .mine{border-color:#08787a}#choices button:disabled{cursor:default;opacity:1}#choices span{flex:none}#choices b{font-weight:600}#total,#message{color:#08696c;font-size:14px;margin:12px 0}#pick{min-width:0;max-width:100%}#pExplain{margin-bottom:14px}#poll small{display:block;max-width:750px}nav{flex-wrap:wrap}@media(max-width:900px){header{flex-direction:column}header nav a:first-child{display:block}header nav{width:100%;justify-content:center;gap:10px 18px}}@media(max-width:540px){header nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:9px 0}header nav a{font-size:14px}}</style>
-<header><div class=brand><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></div><nav><a href="#air">Air quality</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#about">About Us</a></nav></header>
-<main><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><a class=cta href="#air">Check my air ↓</a>
+<style>
+:root{--head:78px;--room:calc(100svh - var(--head) - 16px)}
+html{scroll-padding-top:var(--head);scroll-snap-type:y proximity}
+body{background:linear-gradient(140deg,#eaf6f4,#d0e9e9) fixed}
+header{position:sticky;top:0;z-index:30;width:100%;height:var(--head);background:#f2faf9f7;padding:0 max(4%,(100% - 1170px)/2);flex-direction:row;box-shadow:0 1px 0 #103e5010}
+header .brand{color:#103e50;text-decoration:none}header nav{display:flex;width:auto;gap:clamp(10px,1.2vw,20px)}header nav a{font-size:14px;padding:7px 0;border-bottom:2px solid transparent}header nav a[aria-current]{border-color:#08787a}
+#menuBtn{display:none}#meter{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#15898a;transform-origin:left;transform:scaleX(0)}
+main{width:min(1190px,96%);position:relative;isolation:isolate}
+.sheet{position:relative;isolation:isolate}
+.sheet::before{content:"";position:absolute;inset:0 0 auto;height:1px;scroll-snap-align:start;pointer-events:none}
+@media(min-width:761px) and (max-width:960px){#hero .art{position:relative;width:100%}}
+
+.sheet:not(:last-child){padding-bottom:100lvh;margin-bottom:-100lvh;pointer-events:none}
+main .sheet>section{position:sticky;top:var(--lock,var(--head));min-height:var(--room);margin:0!important;pointer-events:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding:clamp(24px,4vw,60px) clamp(32px,7vw,104px);border-radius:32px;box-shadow:0 -8px 34px #103e5020;transform-origin:center bottom;scroll-margin:0}
+.sheet>section>*{flex-shrink:0}
+.sheet>section::after{content:"";position:absolute;inset:0;pointer-events:none;background:#062c3d;opacity:var(--shade,0);z-index:6}
+main .sheet>#hero{padding-bottom:80px;align-items:flex-start}
+main .sheet>#about{gap:10px;align-items:flex-start}
+main .sheet>#routine,main .sheet>#quiz,main .sheet>#myths,main .sheet>#poll,main .sheet>#help,main .sheet>#about{padding-inline:clamp(32px,12vw,180px)}
+main .sheet>#help{background:linear-gradient(145deg,#fff,#fff3ed)}
+#help h2,#about h2,#routine h2,#poll h2{font-size:clamp(30px,4vw,54px)}
+#quiz h2,#myths h2{font-size:clamp(25px,3vw,42px)}
+#reset{align-self:start}#hero .art{height:92%;bottom:3%;pointer-events:none}
+main #map{height:clamp(260px,36svh,405px)}
+#mapMove{display:none}
+#station select{font-size:14px}
+.sheet .turn{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px;position:relative;z-index:2;font-size:13px;font-weight:600;align-self:stretch}
+.turn a{text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+.turn i{font-style:normal;border:1px solid currentColor;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:19px;transition:transform .25s}
+.turn a:hover i{transform:translateY(3px)}#quiz .turn a{color:#fff}
+#hero .turn{max-width:410px}
+#about .turn{margin-top:24px}
+footer{position:relative;margin-top:0;scroll-snap-align:end}
+@media(max-width:960px){
+:root{--head:66px}
+header .brand{font-size:21px}header .brand svg{width:40px}
+#menuBtn{display:block;font-size:13px;padding:9px 14px}
+header nav{display:none;position:absolute;top:100%;right:3%;width:min(300px,94%);background:#fff;padding:16px 24px;border-radius:18px;box-shadow:0 16px 32px #103e5030}
+header nav.open{display:grid;grid-template-columns:1fr;text-align:left;gap:4px}header nav a:first-child{display:block}
+main .sheet>section{border-radius:24px;padding:28px 5%!important}
+#hero .art{height:clamp(155px,27svh,280px);bottom:auto;margin:10px auto 0}
+#hero .turn{margin:6px 0 26px;max-width:none}
+#hero .wave{height:45px}
+.sheet .turn{margin-top:22px}
+#quiz button{padding:12px 16px}
+}
+@media(pointer:coarse),(max-width:960px){
+main #map{touch-action:pan-y pinch-zoom}main #map.moving{touch-action:none}
+#mapMove{display:block;position:absolute;top:10px;right:10px;padding:9px 13px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.sheet:not(:last-child){padding:0;margin:0}main .sheet>section{position:relative;top:0}}
+</style><header><a class=brand href="#hero"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
+<main><div class="sheet"><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><a class=cta href="#air">Check my air ↓</a>
 <svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
 <circle cx="267" cy="199" r="177" fill="#effff9" opacity=".55"/><path fill="#77b6c1" opacity=".36" d="M0 352V270h42v-54h23v-18h6v-40h3v40h7v18h10v76h30v-45h39v65h180v-80h41v38h24v-102h11v-21h5v-50h3v50h5v21h8v113h23v-57h37v128Z"/>
 <g fill="#269d9f" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path id="lung" d="M239 134Q227 66 187 105C125 156 106 323 151 320Q241 295 239 245Z"/><use href="#lung" transform="translate(510) scale(-1 1)"/></g>
 <g stroke="white" fill="none" stroke-linecap="round"><path d="M255 52V142Q255 158 199 203M255 142Q255 158 311 203" stroke-width="15"/><path id="branch" stroke-width="6" d="M220 183Q195 155 182 159M196 166l-4 -21M201 201l-37 13M201 202l-13 51M194 225l19 21"/><use href="#branch" transform="translate(510) scale(-1 1)"/><path id="flow" d="M12 282C118 203 198 387 331 297S467 263 502 269" stroke-width="6" opacity=".8"/><use href="#flow" y="19"/></g></svg>
-<svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg></section>
-<section id=air><div class=tag>MALAYSIA • AIR QUALITY</div><div class=row><h2>Air near you</h2><a href="https://eqms.doe.gov.my/apims/main/" target=_blank rel=noopener>Malaysia’s official API ↗</a></div>
+<svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 09</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=air><div class=tag>MALAYSIA • AIR QUALITY</div><div class=row><h2>Air near you</h2><a href="https://eqms.doe.gov.my/apims/main/" target=_blank rel=noopener>Malaysia’s official API ↗</a></div>
 <div class=controls><select id=place aria-label="Choose a location"></select><button id=loc>◎ Use my location</button><button class=alt id=refresh>Refresh</button></div>
 <style>
 #map{height:clamp(300px,42vw,455px);position:relative;overflow:hidden;background:#d8eee9;border-radius:20px;touch-action:none;cursor:crosshair;isolation:isolate}
@@ -22,21 +73,21 @@
 #zoom{position:absolute;left:10px;top:10px;display:grid;gap:4px}#zoom button{padding:5px;width:38px;font-size:20px;border-radius:11px}
 #credit{position:absolute;bottom:0;right:0;font-size:11px;background:white;padding:3px}
 #station{background:linear-gradient(105deg,#103e50,#08787a);color:white;padding:20px;border-radius:18px;margin:14px 0;overflow-wrap:anywhere}#station b{font-size:28px}#station small{color:#cdf6ee}#station p{margin:5px 0}#station select{margin-top:12px;width:100%}#status{margin:8px 0;font-size:13px}#mapError{position:absolute;bottom:28px;left:8px;background:white;font-size:12px;max-width:85%}#model{margin:25px 0 10px}
-</style><div id=map aria-label="Map of monitoring stations"><div id=tiles></div><div id=dots></div><div id=pin></div><div id=zoom><button id=plus aria-label="Zoom in">+</button><button id=minus aria-label="Zoom out">−</button><button id=center aria-label="Recenter">◎</button></div><div id=mapError></div><a id=credit href="https://www.openstreetmap.org/copyright" target=_blank>© OpenStreetMap contributors</a></div>
+</style><div id=map aria-label="Map of monitoring stations"><div id=tiles></div><div id=dots></div><div id=pin></div><div id=zoom><button id=plus aria-label="Zoom in">+</button><button id=minus aria-label="Zoom out">−</button><button id=center aria-label="Recenter">◎</button></div><button id=mapMove aria-pressed=false>Move map</button><div id=mapError></div><a id=credit href="https://www.openstreetmap.org/copyright" target=_blank>© OpenStreetMap contributors</a></div>
 <div id=status role=status></div><small>Drag to explore · Tap to move the blue pin · Select a numbered station to see its API. Distances are in a straight line.</small>
 <div id=station aria-live=polite>Checking DOE Malaysia stations…</div>
 <small>Source: DOE Malaysia · APIMS · Hourly reports, hourly snapshot checked every 10 minutes while open. The station reading may differ from conditions at your pin. <a href="https://eqms.doe.gov.my/apims/main/" target=_blank>Verify on APIMS ↗</a></small>
-<h3 id=model>Regional forecast · US AQI</h3><div id=out aria-live=polite>Checking air quality…</div>
+<div class="turn"><span>02 &nbsp;/&nbsp; 09</span><a href="#forecast">Forecast <i aria-hidden="true">↓</i></a></div></section></div><div class="sheet"><section id=forecast><div class=tag>REGIONAL FORECAST</div><h2 id=model>Hourly air quality · US AQI</h2><p id=whereForecast></p><div id=out aria-live=polite>Checking air quality…</div>
 <small>Hourly model estimates · US AQI scale · Malaysia time (UTC+8). <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo / CAMS</a>. Malaysia’s official API uses a different scale. Check APIMS for local alerts.</small>
 <details><summary>How do I read these numbers?</summary><p>US AQI ranges from good (0–50) to moderate (51–100), unhealthy for sensitive groups (101–150), unhealthy (151–200), very unhealthy (201–300) and hazardous (301+). People with asthma may be more sensitive to pollution. A low reading cannot guarantee symptom-free exercise.</p>PM₂.₅ and PM₁₀ are airborne particles. The gases shown are ozone, nitrogen dioxide, sulphur dioxide and carbon monoxide. Regional models can miss local smoke and nearby traffic. Nearby towns may share the same estimate.</details>
-<details><summary>Location privacy</summary>Selected coordinates are sent to Open-Meteo for forecasts. Map tiles are requested from OpenStreetMap for the visible area. GPS is rounded to two decimal places. Station distances are calculated on this device. This page does not save your location, quiz answers or checklist. Community poll votes are saved separately.</details></section>
-<div class=grid><section id=routine><div class=tag>DAILY CHECKLIST</div><h2>Before you head out</h2><p id=count></p><progress max=4 value=0></progress>
-<label><input type=checkbox>I checked the local air quality.</label><label><input type=checkbox>I reviewed my asthma action plan.</label><label><input type=checkbox>I packed my prescribed reliever.</label><label><input type=checkbox>I have an indoor alternative if the haze gets worse.</label><br><button id=reset class=alt>Reset checklist</button></section>
-<section id=quiz><div class=tag>ASTHMA & HAZE QUIZ</div><div id=game aria-live=polite></div></section></div>
-<section id=myths><div class=tag>MYTH VS FACT</div><div id=card aria-live=polite></div></section>
-<section id=poll><div class=tag>COMMUNITY POLL</div><h2>What would you do?</h2><div class=controls><select id=pick aria-label="Choose a poll"></select><button class=alt id=nextPoll>Next poll →</button></div>
-<h3 id=pQuestion></h3><p id=total></p><div id=choices></div><p id=message role=status></p><div id=pExplain></div></section>
-<section style="margin-top:24px"><h2>When breathing gets difficult</h2>Follow your asthma action plan. If you’re struggling to breathe or can’t speak in full sentences, get emergency help immediately.<p><a style="background:#c32636" class=cta href="tel:999">Call 999 in Malaysia</a></p><small>For education only. Always follow your clinician’s advice.</small></section><section id="about" aria-labelledby="about-title"><div><div class="tag">BREATHE SAFE. LIVE FULLY.</div><h2 id="about-title">About Us</h2><p>We’re YDP203 Group 5, a team of communication students at Universiti Sains Malaysia. We created BreatheSafe in collaboration with Pusat Sejahtera USM to help people with asthma make checking the air part of their daily routine.</p><p>Follow us on Instagram for practical tips and quizzes about asthma and haze.</p></div><a class="cta" href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="Follow @breathe.safe__ on Instagram (opens in a new tab)"><svg aria-hidden="true" width="46" height="46" viewBox="0 0 1080 1080" style="flex:none"><circle cx="540" cy="540" r="540" fill="white"/><circle cx="540" cy="540" r="504" fill="#206e76"/><g fill="#e9f2ee"><g id="ig-wave"><circle cx="198" cy="396" r="18"/><circle cx="245" cy="361" r="18"/><circle cx="297" cy="336" r="18"/><circle cx="354" cy="323" r="18"/><circle cx="412" cy="326" r="18"/><path d="M441 310C554 346 587 448 708 448Q781 448 868 379A22 22 0 0 1 900 412Q800 493 708 493C577 493 525 387 441 358Z"/></g><use href="#ig-wave" y="288"/></g><g fill="#aad2c1"><circle cx="198" cy="540" r="18"/><circle cx="242" cy="502" r="18"/><circle cx="292" cy="471" r="18"/><circle cx="347" cy="454" r="18"/><circle cx="406" cy="456" r="18"/><path d="M441 442C554 480 587 605 708 605Q781 605 868 523A22 22 0 0 1 900 555Q800 650 708 650C577 650 525 531 441 491Z"/></g></svg><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>@breathe.safe__ ↗</a></section></main>
+<details><summary>Location privacy</summary>Selected coordinates are sent to Open-Meteo for forecasts. Map tiles are requested from OpenStreetMap for the visible area. GPS is rounded to two decimal places. Station distances are calculated on this device. This page does not save your location, quiz answers or checklist. Community poll votes are saved separately.</details><div class="turn"><span>03 &nbsp;/&nbsp; 09</span><a href="#routine">Checklist <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=routine><div class=tag>DAILY CHECKLIST</div><h2>Before you head out</h2><p id=count></p><progress max=4 value=0></progress>
+<label><input type=checkbox>I checked the local air quality.</label><label><input type=checkbox>I reviewed my asthma action plan.</label><label><input type=checkbox>I packed my prescribed reliever.</label><label><input type=checkbox>I have an indoor alternative if the haze gets worse.</label><br><button id=reset class=alt>Reset checklist</button><div class="turn"><span>04 &nbsp;/&nbsp; 09</span><a href="#quiz">Quiz <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=quiz><div class=tag>ASTHMA & HAZE QUIZ</div><div id=game aria-live=polite></div><div class="turn"><span>05 &nbsp;/&nbsp; 09</span><a href="#myths">Myth vs Fact <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=myths><div class=tag>MYTH VS FACT</div><div id=card aria-live=polite></div><div class="turn"><span>06 &nbsp;/&nbsp; 09</span><a href="#poll">Poll <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=poll><div class=tag>COMMUNITY POLL</div><h2>What would you do?</h2><div class=controls><select id=pick aria-label="Choose a poll"></select><button class=alt id=nextPoll>Next poll →</button></div>
+<h3 id=pQuestion></h3><p id=total></p><div id=choices></div><p id=message role=status></p><div id=pExplain></div><div class="turn"><span>07 &nbsp;/&nbsp; 09</span><a href="#help">Emergency help <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=help><h2>When breathing gets difficult</h2>Follow your asthma action plan. If you’re struggling to breathe or can’t speak in full sentences, get emergency help immediately.<p><a style="background:#c32636" class=cta href="tel:999">Call 999 in Malaysia</a></p><small>For education only. Always follow your clinician’s advice.</small><div class="turn"><span>08 &nbsp;/&nbsp; 09</span><a href="#about">About Us <i aria-hidden="true">↓</i></a></div></section></div><div class="sheet"><section id="about" aria-labelledby="about-title"><div><div class="tag">BREATHE SAFE. LIVE FULLY.</div><h2 id="about-title">About Us</h2><p>We’re YDP203 Group 5, a team of communication students at Universiti Sains Malaysia. We created BreatheSafe in collaboration with Pusat Sejahtera USM to help people with asthma make checking the air part of their daily routine.</p><p>Follow us on Instagram for practical tips and quizzes about asthma and haze.</p></div><a class="cta" href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="Follow @breathe.safe__ on Instagram (opens in a new tab)"><svg aria-hidden="true" width="46" height="46" viewBox="0 0 1080 1080" style="flex:none"><circle cx="540" cy="540" r="540" fill="white"/><circle cx="540" cy="540" r="504" fill="#206e76"/><g fill="#e9f2ee"><g id="ig-wave"><circle cx="198" cy="396" r="18"/><circle cx="245" cy="361" r="18"/><circle cx="297" cy="336" r="18"/><circle cx="354" cy="323" r="18"/><circle cx="412" cy="326" r="18"/><path d="M441 310C554 346 587 448 708 448Q781 448 868 379A22 22 0 0 1 900 412Q800 493 708 493C577 493 525 387 441 358Z"/></g><use href="#ig-wave" y="288"/></g><g fill="#aad2c1"><circle cx="198" cy="540" r="18"/><circle cx="242" cy="502" r="18"/><circle cx="292" cy="471" r="18"/><circle cx="347" cy="454" r="18"/><circle cx="406" cy="456" r="18"/><path d="M441 442C554 480 587 605 708 605Q781 605 868 523A22 22 0 0 1 900 555Q800 650 708 650C577 650 525 531 441 491Z"/></g></svg><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>@breathe.safe__ ↗</a><div class="turn"><span>09 &nbsp;/&nbsp; 09</span><a href="#hero">Back to top <i aria-hidden="true">↑</i></a></div></section></div></main>
 <footer><div><h3>BreatheSafe | Live fully.</h3>YDP203 Group 5 · In collaboration with Pusat Sejahtera USM<p><a href="https://www.airnow.gov/aqi/aqi-basics/">AirNow AQI guide</a> · <a href="https://asthma.org.au/triggers/air-quality/">Asthma Australia – Air quality</a> · <a href="https://asthma.org.au/medicines-treatment/asthma-first-aid/">Asthma first aid</a> · <a href="https://data.gov.my/data-catalogue/air_pollution">Malaysia historical data</a></p></div></footer>
 <script>
 const $=id=>document.getElementById(id), place=$('place'),out=$('out'),game=$('game')
@@ -44,7 +95,7 @@ for(let row of 'USM · Gelugor|5.36,100.30;George Town|5.414,100.329;Bayan Lepas
 let seq=0
 const keys=['us_aqi','pm2_5','pm10','ozone','nitrogen_dioxide','sulphur_dioxide','carbon_monoxide'],names=['US AQI','PM₂.₅','PM₁₀','O₃','NO₂','SO₂','CO']
 function grade(x){return ['Good','Moderate','Unhealthy for sensitive groups','Unhealthy','Very unhealthy','Hazardous'][[50,100,150,200,300].filter(t=>x>t).length]}
-async function load(){syncPoint();
+async function load(){syncPoint();$('whereForecast').textContent=place.selectedOptions[0].textContent;
 let n=++seq,[lat,lon]=place.value.split(',')
 out.textContent='Checking air quality…'
 try{
@@ -209,7 +260,7 @@ $('plus').onclick=()=>zoomBy(1);$('minus').onclick=()=>zoomBy(-1);$('center').on
 let drag=null
 mapBox.onpointerdown=e=>{if(e.target.closest('button,a')||!e.isPrimary)return;drag=[e.clientX,e.clientY,...xy(focusPt)];mapBox.setPointerCapture(e.pointerId)}
 mapBox.onpointercancel=()=>drag=null
-mapBox.onpointermove=e=>{if(!drag||!e.isPrimary)return;let [u,v,x,y]=drag,[a,b]=geo([x+u-e.clientX,y+v-e.clientY]);focusPt=[Math.max(0,Math.min(9,a)),Math.max(98,Math.min(121,b))];renderMap()}
+mapBox.onpointermove=e=>{if(!drag||!e.isPrimary||e.pointerType==='touch'&&!mapBox.classList.contains('moving'))return;let [u,v,x,y]=drag,[a,b]=geo([x+u-e.clientX,y+v-e.clientY]);focusPt=[Math.max(0,Math.min(9,a)),Math.max(98,Math.min(121,b))];renderMap()}
 mapBox.onpointerup=e=>{if(!drag||!e.isPrimary)return;let [u,v]=drag;drag=null;if(Math.hypot(u-e.clientX,v-e.clientY)>6)return
 let rect=mapBox.getBoundingClientRect(),[x,y]=xy(focusPt),[a,b]=geo([x+e.clientX-rect.left-rect.width/2,y+e.clientY-rect.top-rect.height/2])
 if(a<0||a>9||b<98||b>121){statusBox.textContent='Please select a point in Malaysia.';return}
@@ -219,4 +270,58 @@ $('refresh').onclick=()=>{load();checkDOE()}
 setInterval(()=>{if(!document.hidden){checkDOE();load()}},600000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>600000){checkDOE();load()}})
 load();checkDOE()
+const sheets=[...document.querySelectorAll('.sheet')],topbar=document.querySelector('header'),deckNav=topbar.querySelector('nav'),motionOff=matchMedia('(prefers-reduced-motion: reduce)')
+function toggleNav(on){deckNav.classList.toggle('open',on);$('menuBtn').setAttribute('aria-expanded',on);$('menuBtn').textContent=on?'Close ×':'Menu ☰'}
+$('menuBtn').onclick=()=>toggleNav(!deckNav.classList.contains('open'))
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleNav(false)})
+function reveal(hash,smooth){
+const target=sheets.find(w=>'#'+w.firstElementChild.id===hash)
+if(!target)return
+window.scrollTo({top:target.getBoundingClientRect().top+scrollY-topbar.offsetHeight,behavior:smooth&&!motionOff.matches?'smooth':'instant'})
+}
+document.addEventListener('click',e=>{
+if(!e.target.closest('#menuBtn'))toggleNav(false)
+const a=e.target.closest('a[href^="#"]')
+if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return
+e.preventDefault()
+if(location.hash!==a.hash)history.pushState(null,'',a.hash)
+reveal(a.hash,true)
+})
+window.addEventListener('popstate',()=>reveal(location.hash,false))
+let queued=false,activeIndex=-1
+function frame(){
+queued=false
+const H=topbar.offsetHeight,V=innerHeight-H
+let active=0
+const positions=sheets.map(w=>w.getBoundingClientRect().top-H)
+sheets.forEach((w,i)=>{
+let card=w.firstElementChild,dist=positions[i+1]??Infinity
+if(positions[i]<=V*.42)active=i
+let depth=motionOff.matches?0:Math.min(1,Math.max(0,1-dist/(V-16)))
+if(w.dataset.depth!==depth.toFixed(3)){
+w.dataset.depth=depth.toFixed(3)
+card.style.transform=depth?'scale('+(1-.048*depth)+')':''
+card.style.setProperty('--shade',String(.28*depth))
+}
+})
+if(active!==activeIndex){
+activeIndex=active
+for(let a of deckNav.querySelectorAll('a')){if(a.hash==='#'+sheets[active].firstElementChild.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
+$('meter').style.transform='scaleX('+((active+1)/sheets.length)+')'
+}
+}
+function queueFrame(){if(!queued){queued=true;requestAnimationFrame(frame)}}
+function measureDeck(){
+const top=topbar.offsetHeight
+for(const w of sheets){let card=w.firstElementChild;card.style.setProperty('--lock',Math.min(top,innerHeight-16-card.offsetHeight)+'px')}
+queueFrame()
+}
+const sizeWatch=new ResizeObserver(measureDeck)
+sheets.forEach(w=>sizeWatch.observe(w.firstElementChild))
+window.addEventListener('resize',measureDeck)
+window.addEventListener('scroll',queueFrame,{passive:true})
+motionOff.addEventListener('change',measureDeck)
+$('mapMove').onclick=()=>{let on=mapBox.classList.toggle('moving');$('mapMove').textContent=on?'Done ✓':'Move map';$('mapMove').setAttribute('aria-pressed',on)}
+measureDeck()
+if(location.hash)requestAnimationFrame(()=>reveal(location.hash,false))
 </script></html>
