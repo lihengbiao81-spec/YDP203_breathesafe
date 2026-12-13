@@ -93,8 +93,9 @@ jobs:
               await p.waitForTimeout(3000)
               p.on('requestfailed',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll connection:',r.failure()?.errorText)})
               p.on('response',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll HTTP:',r.status())})
+              console.log('Game link',await p.locator('#runNow').getAttribute('href'))
               await p.locator('#poll').scrollIntoViewIfNeeded()
-              await p.waitForFunction(()=>document.querySelector('#total')?.textContent.includes('Shared results'),null,{timeout:25000})
+              await p.waitForFunction(()=>document.querySelector('#choices button:not(:disabled),#choices .mine')!==null,null,{timeout:25000})
               console.log('Poll verified:',await p.locator('#pick option').count(),await p.locator('#total').innerText())
               console.log('Map tiles:',await p.locator('#tiles img').evaluateAll(els=>els.filter(i=>i.naturalWidth>0).length))
             }finally{await b.close()}
