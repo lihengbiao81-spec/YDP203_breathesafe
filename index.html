@@ -54,9 +54,9 @@ let h=(await r.json()).hourly,now=new Date(Date.now()+28800000).toISOString().sl
 if(n!==seq)return
 if(start<0||!Number.isFinite(h.us_aqi[start]))throw Error()
 let x=Math.round(h.us_aqi[start])
-out.innerHTML='<small>US AQI · '+now.replace('T',' ')+' MYT · Estimated</small><div><strong>'+x+'</strong> &nbsp; <b>'+grade(x)+'</b></div><p>'+(x>100?'Consider moving outdoor exercise indoors. Follow local alerts and your asthma action plan.':'Check how you feel and follow your asthma action plan before exercise.')+'</p><small>Pollutant concentrations · µg/m³</small><div class=metrics>'+keys.map((k,i)=>i?'<div><small>'+names[i]+'</small><br><b>'+(h[k]?.[start]??'—')+'</b></div>':'').join('')+'</div><div class=row><h3>Hourly trend</h3><select id=period aria-label="Time period"><option value="0">Next 24 hours</option><option value="-24">Previous 24 hours</option><option value="24">24–48 hours ahead</option><option value="48">48–72 hours ahead</option></select></div><select id=poll aria-label="Chart pollutant">'+names.map(t=>'<option>'+t+'</option>').join('')+'</select><div id=bars class=chart></div><div id=ticks style="display:flex;justify-content:space-between;font-size:12px"></div><p id=reading></p><small>Select a bar to see the hourly estimate. Gaps indicate missing data.</small>'
+out.innerHTML='<small>US AQI · '+now.replace('T',' ')+' MYT · Estimated</small><div><strong>'+x+'</strong> &nbsp; <b>'+grade(x)+'</b></div><p>'+(x>100?'Consider moving outdoor exercise indoors. Follow local alerts and your asthma action plan.':'Check how you feel and follow your asthma action plan before exercise.')+'</p><small>Pollutant concentrations · µg/m³</small><div class=metrics>'+keys.map((k,i)=>i?'<div><small>'+names[i]+'</small><br><b>'+(h[k]?.[start]??'—')+'</b></div>':'').join('')+'</div><div class=row><h3>Hourly trend</h3><select id=period aria-label="Time period"><option value="0">Next 24 hours</option><option value="-24">Previous 24 hours</option><option value="24">24–48 hours ahead</option><option value="48">48–72 hours ahead</option></select></div><select id=chartPollutant aria-label="Chart pollutant">'+names.map(t=>'<option>'+t+'</option>').join('')+'</select><div id=bars class=chart></div><div id=ticks style="display:flex;justify-content:space-between;font-size:12px"></div><p id=reading></p><small>Select a bar to see the hourly estimate. Gaps indicate missing data.</small>'
 function chart(){
-let a=start+Number($('period').value),j=$('poll').selectedIndex,values=h[keys[j]]?.slice(a,a+24)||[],max=Math.max(1,...values.filter(Number.isFinite))
+let a=start+Number($('period').value),j=$('chartPollutant').selectedIndex,values=h[keys[j]]?.slice(a,a+24)||[],max=Math.max(1,...values.filter(Number.isFinite))
 $('bars').replaceChildren()
 values.forEach((v,i)=>{let b=document.createElement('button'),t=h.time[a+i].replace('T',' '),s=t+' · '+names[j]+' '+(Number.isFinite(v)?j?v+' µg/m³':Math.round(v)+' · '+grade(Math.round(v)):'unavailable')
 b.title=s;b.setAttribute('aria-label',s);b.style.height=Number.isFinite(v)?Math.max(3,v/max*100)+'%':'0'
@@ -65,7 +65,7 @@ $('bars').append(b)})
 $('ticks').innerHTML=[0,6,12,18,23].map(i=>'<span>'+h.time[a+i].slice(11)+'</span>').join('')
 $('reading').textContent='No data';$('bars').firstChild?.click()
 }
-$('period').onchange=$('poll').onchange=chart;chart()
+$('period').onchange=$('chartPollutant').onchange=chart;chart()
 }catch{if(n===seq)out.innerHTML='<b>Air estimates unavailable</b><br>Try refreshing or <a href="https://eqms.doe.gov.my/apims/main/">check official readings on APIMS ↗</a>.'}}
 place.onchange=$('refresh').onclick=load;
 $('loc').onclick=()=>{let n=++seq;statusBox.textContent='Locating…'
