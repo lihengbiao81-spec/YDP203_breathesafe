@@ -84,6 +84,11 @@ jobs:
               await p.waitForSelector('#station select',{timeout:45000})
               console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
               await p.waitForTimeout(3000)
+              p.on('requestfailed',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll connection:',r.failure()?.errorText)})
+              p.on('response',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll HTTP:',r.status())})
+              await p.locator('#poll').scrollIntoViewIfNeeded()
+              await p.waitForFunction(()=>document.querySelector('#total')?.textContent.includes('Shared results'),null,{timeout:25000})
+              console.log('Poll verified:',await p.locator('#pick option').count(),await p.locator('#total').innerText())
               console.log('Map tiles:',await p.locator('#tiles img').evaluateAll(els=>els.filter(i=>i.naturalWidth>0).length))
             }finally{await b.close()}
           })()
