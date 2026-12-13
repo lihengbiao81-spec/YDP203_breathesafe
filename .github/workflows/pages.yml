@@ -22,7 +22,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Prepare site
-        run: mkdir public && cp index.html public/
+        run: |
+          mkdir -p public/game
+          cp index.html public/
+          cp game/index.html public/game/
+          base64 -d game/campus.b64 > public/game/campus.jpg
+          npm install --prefix /tmp/graphics --ignore-scripts three@0.160.0
+          cp /tmp/graphics/node_modules/three/build/three.min.js public/game/three.js
+          cp /tmp/graphics/node_modules/three/LICENSE public/game/three-license.txt
       - name: Fetch official station snapshot
         timeout-minutes: 3
         run: |
@@ -91,5 +98,25 @@ jobs:
               console.log('Poll verified:',await p.locator('#pick option').count(),await p.locator('#total').innerText())
               console.log('Map tiles:',await p.locator('#tiles img').evaluateAll(els=>els.filter(i=>i.naturalWidth>0).length))
             }finally{await b.close()}
+          })()
+          JS
+      - name: Check live game and public leaderboard
+        timeout-minutes: 2
+        run: |
+          node <<'JS'
+          const {chromium}=require('/tmp/doe/node_modules/playwright-core')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+            try{
+              const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
+              page.on('pageerror',e=>console.log('Game error',e.message))
+              await page.goto('https://lihengbiao81-spec.github.io/YDP203_breathesafe/game/?check='+Date.now())
+              await page.waitForSelector('#panel .primary')
+              await page.waitForFunction(()=>window.THREE && document.querySelector('canvas')?.width>0)
+              console.log('Dash ready',await page.locator('#station').innerText())
+              await page.getByText('Leaderboard',{exact:true}).click()
+              await page.waitForFunction(()=>!document.querySelector('#list')?.textContent.includes('Loading'))
+              console.log('Score service',await page.locator('#list').evaluate(el=>el.textContent.includes('unavailable')?'offline':'online'))
+            }finally{await browser.close()}
           })()
           JS
