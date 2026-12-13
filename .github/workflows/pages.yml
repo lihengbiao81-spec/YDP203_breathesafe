@@ -40,21 +40,19 @@ jobs:
                   const url=new URL(r.url())
                   if(!url.hostname.endsWith('.doe.gov.my'))return
                   const data=await r.json()
-                  if(url.pathname.endsWith('/mapcaqm')){
-                    console.log('DOE status',r.request().method(),JSON.stringify(data.data).slice(0,1200))
-                    found=true
-                  }
+                  if(!url.pathname.endsWith('/mapcaqm')||!Array.isArray(data.data))return
+                  data.features=data.data.map(t=>({attributes:{...t,DATETIME:t.RECORD_DT?Date.parse(t.RECORD_DT+'+08:00'):null}}))
                   const a=data.features?.[0]?.attributes
                   if(a?.STATION_ID&&a.LATITUDE&&'API' in a){
                     require('fs').writeFileSync('/tmp/doe.json',JSON.stringify(data))
                     found=true
                   }
-                  console.log(url.pathname,r.status(),Object.keys(data).slice(0,6))
+        
                 }catch{}
               })
               await p.goto('https://eqms.doe.gov.my/APIMS/main',{waitUntil:'domcontentloaded'})
               for(let i=0;i<20&&!found;i++)await p.waitForTimeout(1000)
-              console.log('DOE status',found,await p.title(),(await p.locator('body').innerText()).slice(0,240))
+              console.log('DOE status',found)
               if(!found)throw Error('No current station layer')
             }finally{await browser.close()}
           })()
@@ -64,7 +62,7 @@ jobs:
           const {features} = JSON.parse(fs.readFileSync('/tmp/doe.json'))
           if (!features?.some(f => f.attributes?.STATION_ID && f.attributes.API != null)) throw Error('No station data')
           const keys = 'STATION_ID STATION_LOCATION PLACE API CLASS LATITUDE LONGITUDE DATETIME'.split(' ')
-          console.log(features.length,"stations")
+          console.log(features.length,"stations",features[0].attributes.RECORD_DT)
           const clean = features.map(({attributes:a}) => ({attributes:Object.fromEntries(keys.map(k=>[k,a[k]]))}))
           fs.writeFileSync('public/apims.json',JSON.stringify({checkedAt:Date.now(),features:clean}))
           JS
