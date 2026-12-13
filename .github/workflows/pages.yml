@@ -40,6 +40,10 @@ jobs:
                   const url=new URL(r.url())
                   if(!url.hostname.endsWith('.doe.gov.my'))return
                   const data=await r.json()
+                  if(url.pathname.endsWith('/mapcaqm')){
+                    console.log('DOE status',r.request().method(),JSON.stringify(data.data).slice(0,1200))
+                    found=true
+                  }
                   const a=data.features?.[0]?.attributes
                   if(a?.STATION_ID&&a.LATITUDE&&'API' in a){
                     require('fs').writeFileSync('/tmp/doe.json',JSON.stringify(data))
