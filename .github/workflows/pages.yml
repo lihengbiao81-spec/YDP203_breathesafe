@@ -1,0 +1,42 @@
+name: BreatheSafe Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare site
+        run: mkdir public && cp index.html public/
+      - name: Fetch official station snapshot
+        continue-on-error: true
+        run: |
+          curl -fsSL --max-time 35 --retry 2 'https://eqms.doe.gov.my/api3/publicmapproxy/PUBLIC_DISPLAY/CAQM_MCAQM_Current_Reading/MapServer/0/query?f=json&outFields=*&returnGeometry=false&spatialRel=esriSpatialRelIntersects&where=1%3D1' -o /tmp/doe.json
+          node <<'JS'
+          const fs = require('node:fs')
+          const {features} = JSON.parse(fs.readFileSync('/tmp/doe.json'))
+          if (!features?.some(f => f.attributes?.STATION_ID && f.attributes.API != null)) throw Error('No station data')
+          const keys = 'STATION_ID STATION_LOCATION PLACE API CLASS LATITUDE LONGITUDE DATETIME'.split(' ')
+          const clean = features.map(({attributes:a}) => ({attributes:Object.fromEntries(keys.map(k=>[k,a[k]]))}))
+          fs.writeFileSync('public/apims.json',JSON.stringify({checkedAt:Date.now(),features:clean}))
+          JS
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
