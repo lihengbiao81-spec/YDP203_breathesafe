@@ -71,3 +71,20 @@ jobs:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Check public map on mobile
+        timeout-minutes: 2
+        run: |
+          node <<'JS'
+          const {chromium}=require('/tmp/doe/node_modules/playwright-core')
+          ;(async()=>{
+            const b=await chromium.launch({channel:'chrome'})
+            try{
+              const p=await b.newPage({viewport:{width:390,height:844}})
+              await p.goto('https://lihengbiao81-spec.github.io/YDP203_breathesafe/?check='+Date.now(),{waitUntil:'domcontentloaded'})
+              await p.waitForSelector('#station select',{timeout:45000})
+              console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
+              await p.waitForTimeout(3000)
+              console.log('Map tiles:',await p.locator('#tiles img').evaluateAll(els=>els.filter(i=>i.naturalWidth>0).length))
+            }finally{await b.close()}
+          })()
+          JS
