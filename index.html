@@ -95,6 +95,33 @@ main #map{touch-action:pan-y pinch-zoom}main #map.moving{touch-action:none}
 #airHint{font-size:13px} .airHead b{font-size:18px} 
 }
 @media(prefers-reduced-motion:reduce){#clearAir .lungs,#clearAir .speck svg{animation:none}#clearAir .speck.gone{visibility:hidden}}
+#poll .pollHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+#poll .pollHead h2{grid-column:1;margin:0;font-size:clamp(22px,3.6vw,40px)}
+#poll .pollHead .controls{grid-area:1/2/4/3;margin:0;display:block;position:relative}
+#poll .controls:after{content:"";position:absolute;right:14px;top:43%;width:6px;height:6px;border:solid #105461;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#poll #pick{appearance:none;width:212px;max-width:100%;padding:10px 30px 10px 14px;min-height:44px;font-size:14px}
+#poll #pProgress{grid-column:1;margin:0;font-size:13px}
+#poll #pQuestion{margin:18px 0 13px}
+#poll #total:empty,#poll #message:empty{display:none}
+#poll #total:not(:empty){margin:0 0 10px}
+#poll #choices{gap:7px}#poll #choices button{min-height:46px;padding:10px 13px;gap:3px 8px}
+#poll #message{margin:9px 0;font-size:13px}#poll #pExplain:empty{margin:0}
+#poll #nextPoll{min-height:44px;padding:9px 12px}
+#poll #nextPoll+p{margin:9px 0 0}#poll #nextPoll+p small{font-size:12px;line-height:1.45}
+#poll .turn{margin-top:16px}
+@media(max-width:600px){
+main .sheet>#poll{padding:20px 4.5%!important}
+#poll .pollHead{grid-template-columns:minmax(0,1fr) 49%;gap:4px 5px}
+#poll .pollHead h2{font-size:clamp(17px,5.1vw,26px);white-space:nowrap}
+#poll .tag{font-size:10px;letter-spacing:1.1px}
+#poll #pick{font-size:clamp(11px,3.25vw,14px);width:100%;padding:9px 21px 9px 10px}
+#poll .controls:after{right:10px;width:5px;height:5px}
+#poll #pProgress{font-size:12px}
+#poll #pQuestion{font-size:clamp(17px,4.9vw,21px);margin:15px 0 12px}
+#poll #choices button{font-size:14px;padding:9px 12px}
+#poll #message{font-size:12px;line-height:1.4}
+}
+@media(max-width:335px){#poll .pollHead h2{font-size:16px}#poll #pick{font-size:11px;padding-left:7px}}
 </style><header><a class=brand href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="BreatheSafe on Instagram @breathe.safe__ (opens in a new tab)"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#dash">Play</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
 <main><div class="sheet"><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><a class=cta href="#air">Check my air ↓</a>
 <div id="clearAir" role="group" aria-label="Clear the Air mini game"><div class="airHead"><b>Clear the Air</b><span id="airScore" role="status">0 / 15</span></div><div id="airLine" aria-hidden="true"></div><div class="board"><svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
@@ -131,7 +158,7 @@ main #map{touch-action:pan-y pinch-zoom}main #map.moving{touch-action:none}
 <label><input type=checkbox>I checked the local air quality.</label><label><input type=checkbox>I reviewed my asthma action plan.</label><label><input type=checkbox>I packed my prescribed reliever.</label><label><input type=checkbox>I have an indoor alternative if the haze gets worse.</label><br><button id=reset class=alt>Reset checklist</button><div class="turn"><span>05 &nbsp;/&nbsp; 10</span><a href="#quiz">Quiz <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=quiz><div class=tag>ASTHMA & HAZE QUIZ</div><div id=game aria-live=polite></div><div class="turn"><span>06 &nbsp;/&nbsp; 10</span><a href="#myths">Myth vs Fact <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=myths><div class=tag>MYTH VS FACT</div><div id=card aria-live=polite></div><div class="turn"><span>07 &nbsp;/&nbsp; 10</span><a href="#poll">Poll <i aria-hidden="true">↓</i></a></div></section></div>
-<div class="sheet"><section id=poll><div class=tag>COMMUNITY POLL</div><h2>Asthma &amp; haze</h2><p id=pProgress></p><div class=controls><select id=pick aria-label="Choose a poll"></select></div>
+<div class="sheet"><section id=poll><div class=pollHead><div class=tag>COMMUNITY POLL</div><h2>Asthma &amp; haze</h2><p id=pProgress></p><div class=controls><select id=pick aria-label="Choose a poll"></select></div></div>
 <h3 id=pQuestion></h3><p id=total></p><div id=choices></div><p id=message role=status></p><div id=pExplain></div><button id=nextPoll class=alt>Skip · Not applicable →</button><p><small>Optional. Each answer is saved with a separate random browser ID. One vote per question per browser profile. Skipping does not count as a vote.</small></p><div class="turn"><span>08 &nbsp;/&nbsp; 10</span><a href="#help">Emergency help <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=help><h2>When breathing gets difficult</h2>Follow your asthma action plan. If you’re struggling to breathe or can’t speak in full sentences, get emergency help immediately.<p><a style="background:#c32636" class=cta href="tel:999">Call 999 in Malaysia</a></p><small>For education only. Always follow your clinician’s advice.</small><div class="turn"><span>09 &nbsp;/&nbsp; 10</span><a href="#about">About Us <i aria-hidden="true">↓</i></a></div></section></div><div class="sheet"><section id="about" aria-labelledby="about-title"><div><div class="tag">BREATHE SAFE. LIVE FULLY.</div><h2 id="about-title">About Us</h2><p>We’re YDP203 Group 5, a team of communication students at Universiti Sains Malaysia. We created BreatheSafe in collaboration with Pusat Sejahtera USM to help people with asthma make checking the air part of their daily routine.</p><p>Follow us on Instagram for practical tips and quizzes about asthma and haze.</p></div><a class="cta" href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="Follow @breathe.safe__ on Instagram (opens in a new tab)"><svg aria-hidden="true" width="46" height="46" viewBox="0 0 1080 1080" style="flex:none"><circle cx="540" cy="540" r="540" fill="white"/><circle cx="540" cy="540" r="504" fill="#206e76"/><g fill="#e9f2ee"><g id="ig-wave"><circle cx="198" cy="396" r="18"/><circle cx="245" cy="361" r="18"/><circle cx="297" cy="336" r="18"/><circle cx="354" cy="323" r="18"/><circle cx="412" cy="326" r="18"/><path d="M441 310C554 346 587 448 708 448Q781 448 868 379A22 22 0 0 1 900 412Q800 493 708 493C577 493 525 387 441 358Z"/></g><use href="#ig-wave" y="288"/></g><g fill="#aad2c1"><circle cx="198" cy="540" r="18"/><circle cx="242" cy="502" r="18"/><circle cx="292" cy="471" r="18"/><circle cx="347" cy="454" r="18"/><circle cx="406" cy="456" r="18"/><path d="M441 442C554 480 587 605 708 605Q781 605 868 523A22 22 0 0 1 900 555Q800 650 708 650C577 650 525 531 441 491Z"/></g></svg><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg>@breathe.safe__ ↗</a><div class="turn"><span>10 &nbsp;/&nbsp; 10</span><a href="#hero">Back to top <i aria-hidden="true">↑</i></a></div></section></div></main>
 <footer><div><h3>BreatheSafe | Live fully.</h3>YDP203 Group 5 · In collaboration with Pusat Sejahtera USM<p><a href="https://www.airnow.gov/aqi/aqi-basics/">AirNow AQI guide</a> · <a href="https://asthma.org.au/triggers/air-quality/">Asthma Australia – Air quality</a> · <a href="https://asthma.org.au/medicines-treatment/asthma-first-aid/">Asthma first aid</a> · <a href="https://data.gov.my/data-catalogue/air_pollution">Malaysia historical data</a></p></div></footer>
