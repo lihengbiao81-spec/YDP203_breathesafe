@@ -1,0 +1,249 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BreatheSafe Dash · Campus run</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#22636c,#062333);font:600 15px/1.4 system-ui;color:#103e50}main{position:relative;isolation:isolate;max-width:590px;height:100vh;height:100dvh;margin:auto;overflow:hidden;background:#c8eeee}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-2}button,a,input{font:inherit;border:0;border-radius:18px;color:inherit;text-decoration:none;padding:11px 15px;cursor:pointer;background:#dcf5ee;touch-action:manipulation}button:active{transform:scale(.96)}button:disabled{opacity:.6}.primary{background:#087478;color:white;box-shadow:0 4px #084958}nav,.row{display:flex;align-items:center;gap:7px;justify-content:space-between}nav{padding:max(10px,env(safe-area-inset-top)) 12px 6px}nav>*{background:#0b3649ee;color:white;font-size:13px;padding:9px 13px}nav b{margin-right:auto;background:none;color:#123948;text-shadow:0 0 8px white}h1,h2,p{margin:6px 0 12px}h1{font:1000 italic clamp(48px,9vh,90px)/.95 system-ui;letter-spacing:-4px;color:#fff;text-shadow:0 5px #075863,0 8px 20px #103e5080}h2{font-size:26px;letter-spacing:-1px;line-height:1.1}small{font-size:12px;display:block}#title{text-align:center;pointer-events:none;padding-top:1vh}#title b,.tag{font-weight:900;letter-spacing:2px;font-size:12px;color:#096b6a}#title b{font-size:21px;letter-spacing:-.6px}#panel{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:4%;width:92%;background:#f8fffcf7;border:1px solid white;border-radius:26px;padding:17px;box-shadow:0 8px 35px #12394842;max-height:calc(100% - 80px);overflow:auto}#panel.center{bottom:48%;transform:translateY(50%)}#panel button{margin:4px 0;width:100%}.row>*{flex:1;min-width:0}#hud{margin:3px 12px;border-radius:18px;padding:10px 15px;color:white;background:#092f41ed;font-size:13px;pointer-events:none}#hud strong{color:#fadc89}progress{width:100%;accent-color:#55daba;height:9px}#tip,#controls{position:absolute;left:50%;transform:translateX(-50%);width:94%;text-align:center;bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none}#tip span{background:#103e50ed;color:white;display:inline-block;padding:8px 15px;border-radius:18px}#tip:empty{display:none}#controls{bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-evenly}#controls button{pointer-events:auto;font-size:23px;background:#082e43bc;color:white;border:1px solid #ffffff71;width:21%;padding:6px}#controls small{font-size:10px}input{width:100%;font-size:16px}#report{font-size:13px}#station{font-size:13px;margin-bottom:8px}button[aria-pressed=true]{background:#0d4153;color:white}#panel .row button{font-size:13px;padding:11px 5px}[hidden]{display:none!important}ol{padding-left:26px}li{padding:5px}li b{float:right}@media(max-height:680px){#panel{padding:11px 15px;font-size:13px}#title{padding:0}h1{font-size:46px}#panel button{padding:7px}nav{padding:5px}#hud{padding:4px 10px}}@media(orientation:landscape) and (max-height:500px){#title{display:none}#panel{max-height:74%;font-size:13px}#controls{width:60%}}
+</style>
+<main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
+<div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
+<div id=hud hidden></div><div id=tip role=status></div><div id=controls hidden></div><div id=panel>Loading the campus…</div></main>
+<script src="three.js"></script><script>
+const $=id=>document.getElementById(id),panel=$('panel'),T=window.THREE
+if(!T){panel.textContent='Could not load 3D graphics. Refresh to try again.';throw Error()}
+let renderer
+try{renderer=new T.WebGLRenderer({antialias:true})}catch(e){panel.textContent='WebGL is unavailable here. Open this game in Chrome or Safari with graphics enabled.';throw e}
+const canvas=renderer.domElement,app=document.querySelector('main'),scene=new T.Scene(),cam=new T.PerspectiveCamera(54,1,.1,110)
+app.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
+function resize(){cam.aspect=app.clientWidth/app.clientHeight;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight,false)}
+new ResizeObserver(resize).observe(app);resize()
+scene.background=new T.Color(0x99e1f3);scene.fog=new T.Fog(0xdaf3ef,18,73)
+scene.add(new T.HemisphereLight(0xfffaff,0xb8d7df,1.86))
+const sun=new T.DirectionalLight(0xffead1,2.05);sun.position.set(-6,10,4);scene.add(sun)
+const box=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),cone=new T.ConeGeometry(.6,1,7),tube=new T.CylinderGeometry(.5,.5,1,10),materials={}
+function group(p,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
+function shape(p,c,x,y,z,w,h,d,geo=box,rz=0){
+let mat=materials[c]??=new T.MeshStandardMaterial({color:c,flatShading:true,roughness:.93})
+let m=new T.Mesh(geo,mat);m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.z=rz;p.add(m);return m}
+function batch(p){
+p.updateWorldMatrix(true,true);let inv=p.matrixWorld.clone().invert(),sets=new Map()
+p.traverse(o=>{if(o.isMesh){if(!sets.has(o.geometry))sets.set(o.geometry,[]);sets.get(o.geometry).push(o)}})
+p.clear()
+for(let [geo,arr] of sets){let m=new T.InstancedMesh(geo,materials.white??new T.MeshStandardMaterial({flatShading:true}),arr.length);arr.forEach((a,i)=>{m.setMatrixAt(i,inv.clone().multiply(a.matrixWorld));m.setColorAt(i,a.material.color)});p.add(m)}
+}
+const navy=0x11374b,green=0x098986,mint=0x8edccb,cream=0xfff4d9,gold=0xffc049,red=0xee6244,white=0xffffff
+function sign(p,t,x,y,z,w,c='#105061'){
+let a=document.createElement('canvas');a.width=512;a.height=96;let b=a.getContext('2d');b.fillStyle=c;b.fillRect(0,0,512,96);b.fillStyle='white';b.font='bold 48px sans-serif';b.textAlign='center';b.fillText(t,256,66,480)
+let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace
+let m=new T.Mesh(new T.PlaneGeometry(w,w*96/512),new T.MeshBasicMaterial({map:tex}));p.add(m);m.position.set(x,y,z);return m}
+const street=group(scene),hall=group(scene),land=group(scene)
+function tree(g,x,z,k){
+let t=group(g,x,0,z);t.scale.setScalar(k)
+shape(t,0x885e44,0,2,0,.29,4,.29,tube)
+for(let i=0;i<8;i++){let f=group(t,0,4,0);f.rotation.y=i*.785;shape(f,[0x177964,0x3a9e62,0x70b759][i%3],1,0,0,2.4,.4,.85,ball,-.33+i%2*.58)}
+}
+for(let i=0;i<10;i++){
+let z=-i*10
+shape(land,0x526b78,0,-.14,z,7.6,.28,10)
+shape(street,0x8ec36e,0,-.25,z,80,.35,10)
+for(let s of [-1,1]){
+shape(land,cream,3.51*s,.012,z,.1,.025,10)
+for(let j of [0,5])shape(land,0xdceae3,s*1.1,.014,z+j-2, .09,.02,2)
+shape(land,0xc2d4ce,s*4.75,.04,z,2.1,.18,10)
+shape(land,mint,s*3.78,.12,z,.22,.27,10)
+tree(street,s*(5.5+i%2),z+1,.96+(i%3)*.2)
+for(let j=0;j<5;j++)shape(street,0x39976b,6.8*s,.5,z-j*1.85+4,1.7,1.35,2.5,ball)
+let x=12*s,h=7+(i%3)*1.7
+shape(street,i%2?cream:0xe9ede8,x,h/2,z,8,h,9.8)
+shape(street,0xce6646,x,h+.5,z,11,2,12,cone).rotation.y=.5
+for(let j=1;j<h-1;j+=2.5){
+shape(street,0x327484,x-4*s,j+.6,z,.1,1.35,9)
+shape(street,0xf7dfb8,x-4*s,j-.2,z,1,.2,10)
+for(let a=-4;a<5;a+=2)shape(street,cream,x-4*s,j+.6,z+a,.2,1.6,.17)
+}
+shape(hall,0xe7eadf,s*5,3,z,.4,6,10)
+shape(hall,green,s*4.76,2.8,z,.2,2.3,8.5)
+shape(hall,navy,s*4.5,3,z+4,.6,6,.6)
+shape(hall,0xbededb,0,6,z,10,.4,10)
+shape(hall,white,0,5.69,z,4,.25,1)
+}
+if(i%3===0){for(let s of [-1,1])shape(land,navy,s*4.1,2.6,z,.16,5.2,.16);shape(land,green,0,5.3,z,8.5,.2,.4)}
+if(i%4===2){let bus=group(street,-6,0,z);shape(bus,0xffb94e,0,1.4,0,2.4,2.25,6);shape(bus,navy,0,1.9,0,2.46,.9,6.05);for(let a of [-2,2])shape(bus,navy,1.2,.48,a,1,1,1,ball)}
+}
+for(let g of [land,street,hall])batch(g)
+for(let i=0;i<4;i++)sign(land,['USM   /   CAMPUS','PERPUSTAKAAN','PUSAT SEJAHTERA','DEWAN KULIAH'][i],0,5.1,-30*i+.25,5.4)
+for(let i=0;i<16;i++)shape(scene,0xffffff,Math.sin(i*13)*34,9+(i%4)*2,-45+i%3*5,11,3.5,5,ball)
+const player=group(scene),body=group(player),skin=0xb97957,hair=0x302839
+shape(body,green,0,1.1,0,.74,.85,.5,ball)
+shape(body,skin,0,1.76,0,.63,.69,.63,ball)
+shape(body,hair,0,1.93,0,.72,.54,.72,ball)
+shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
+const pony=shape(body,hair,0,1.78,.48,.36,.68,.36,ball,.18)
+const cap=group(body,0,2.03,0)
+shape(cap,red,0,0,0,.77,.35,.77,ball);shape(cap,red,0,-.05,-.33,.7,.08,.5,ball)
+const limbs=[]
+for(let s of [-1,1]){
+let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
+shape(arm,mint,0,-.16,0,.22,.38,.24);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
+shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
+shape(knee,white,0,-.36,-.07,.27,.18,.45);shape(knee,red,0,-.42,-.07,.28,.06,.46)
+limbs.push({s,arm,leg,knee})
+}
+shape(body,gold,0,1.16,.29,.58,.71,.29);shape(body,0xe68832,0,1.05,.46,.48,.28,.12)
+shape(body,white,0,1.36,.45,.22,.07,.04);shape(body,white,0,1.36,.45,.07,.22,.04)
+let shadow=shape(scene,0x344e5a,0,.047,0,1.4,.04,1,ball)
+const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
+function obstacle(i){
+let p=group(scene),kind=i%3===0?'item':['jump','slide','smoke','jump','smoke','slide'][Math.floor(i/3)%6],j=Math.floor(i/3)%5
+if(i%3===2)kind=['smoke','jump','slide','smoke','slide','jump'][Math.floor(i/3)%6]
+if(kind==='item'){
+let ring=shape(p,gold,0,0,0,1,1,1,new T.TorusGeometry(.67,.06,7,24))
+if(j===0){shape(p,0x39b6ea,0,0,0,.31,.72,.33);shape(p,white,.12,-.26,0,.52,.22,.35);shape(p,navy,0,.38,0,.27,.13,.3)}
+if(j===1||j===2){shape(p,navy,0,0,0,.56,.86,.12);shape(p,j===1?mint:white,0,0,.07,.46,.71,.05);for(let v of [-.16,0,.16])shape(p,green,0,v,.11,.33,.053,.03)}
+if(j===3){shape(p,0x56ddfa,0,0,0,.41,.74,.4,tube);shape(p,white,0,0,0,.43,.32,.43,tube);shape(p,green,0,.4,0,.24,.14,.24)}
+if(j===4){shape(p,red,0,0,0,.85,.65,.35);for(let k of [0,1])shape(p,white,0,0,.19,k?.13:.45,k?.45:.13,.04)}
+}else if(kind==='smoke'){
+for(let u=0;u<9;u++)shape(p,[0x998b7a,0x6a7176,0xb8aba1][u%3],Math.cos(u*4)*.47,.5+u*.23,Math.sin(u)*.45,1.23,1.3,1.4,ball)
+}else{
+let y=kind==='jump'?.6:1.52
+for(let s of [-1,1])shape(p,navy,s*.89,y/2,0,.14,y,.24)
+shape(p,red,0,y,0,1.97,.45,.22)
+for(let x of [-.7,-.23,.23,.7])shape(p,white,x,y,.12,.2,.43,.03,box,-.38)
+}
+batch(p)
+if(kind!=='item')sign(p,kind==='jump'?'JUMP ↑':kind==='slide'?'SLIDE ↓':['DUST','EXHAUST','SMOKE'][Math.floor(i/3)%3],0,kind==='jump'?1.13:kind==='slide'?2.03:2.8,1,1.95,'#9f392a')
+objects.push({p,kind,j,d:24+i*12,lan:0})
+}
+for(let i=0;i<45;i++)obstacle(i)
+let mode='menu',avatar=0,d=0,lane=0,jump=0,slide=0,items=0,clear=0,answers=[],combo=0,clock=0,session,station,indoor=false,sfx=false,audio,toastEnd=0,hit=0,lastTick=-1,best=0,runKey=0,ready=false
+const api='https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash',key='sb_publishable_3mtX5rIK-WEVmY3OiFkNOg_vudqcu93'
+async function rpc(action,args={}){let r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_action:action,...args}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
+function btn(label,fn,main=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(main)b.className='primary';panel.append(b);return b}
+function ui(next,html=''){
+mode=next;panel.innerHTML=html;panel.hidden=next==='run';panel.classList.toggle('center',!['menu','run'].includes(next))
+$('title').hidden=next!=='menu';$('pause').hidden=$('controls').hidden=$('hud').hidden=next!=='run';$('tip').innerHTML=''
+}
+function note(freq=560,len=.14){if(!sfx||!audio)return;let osc=audio.createOscillator(),vol=audio.createGain();osc.frequency.value=freq;vol.gain.value=.045;vol.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+len);osc.connect(vol);vol.connect(audio.destination);osc.start();osc.stop(audio.currentTime+len)}
+$('sound').onclick=()=>{audio??=new AudioContext();audio.resume();sfx=!sfx;$('sound').textContent=sfx?'Sound on':'Sound off';note()}
+function showAir(){
+let el=$('station');if(!el)return
+let a=station
+if(!a||!a.DATETIME||Math.abs(Date.now()-a.DATETIME)>7200000||a.API==null){el.textContent='No fresh reading · Simulated campus conditions';return}
+el.textContent=a.STATION_LOCATION+' · API '+a.API+' · '+new Date(a.DATETIME).toLocaleTimeString('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit'})+' MYT'
+}
+async function air(){
+try{let data=await(await fetch('../apims.json',{cache:'no-store'})).json(),id=new URLSearchParams(location.search).get('station'),all=data.features.map(f=>f.attributes)
+station=all.find(a=>a.STATION_ID===id)||all.find(a=>/minden|universiti sains malaysia/i.test(a.STATION_LOCATION));showAir()}catch{}
+}
+function menu(){
+d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false;answers=[]
+ui('menu','<div class=tag>01 — HOSTEL TO LECTURE HALL</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
+function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
+choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
+btn('Start run  →',instructions,true);btn('Leaderboard',()=>ranking(menu))
+showAir();air()
+}
+function instructions(){
+ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Slide ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Three decisions pause the clock. Every player can finish.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts, scores and game decisions are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
+btn('Let’s go',start,true);btn('Back',menu)
+}
+function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
+function start(){
+runKey++;ready=false;lastTick=-1;session=rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;answers=[];lastTick=-1
+indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
+objects.forEach((o,i)=>{o.done=false;o.lan=i?Math.floor(Math.random()*3)-1:0})
+ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
+}
+const qs=[
+['Before leaving','What belongs in your bag?',['Only water','My prescribed reliever','Just a face covering'],1,'Carry your prescribed reliever and know your asthma action plan.'],
+['Route choice','Simulated API 155. Where next?',['Indoor campus building','Outdoor track','Open sports field'],0,'Avoid outdoor exertion during haze. The route continues indoors.'],
+['A friend needs help','They are too breathless to speak in full sentences. What comes first?',['Wait for the haze to clear','Keep walking to class','Call 999 immediately'],2,'Call 999 in Malaysia. Stay with them and help them follow their asthma action plan.']]
+function challenge(){
+let n=answers.length,[label,t,opts,correct,why]=qs[n]
+ui('choice','<div class=tag>SCENARIO '+(n+1)+' / 3 · '+label+'</div><h2>'+t+'</h2>')
+opts.forEach((v,i)=>btn(v,()=>{answers.push(i);note(i===correct?880:245);ui('explain','<div class=tag>'+(i===correct?'SMART CHOICE · +300':'REMEMBER')+'</div><h2>'+opts[correct]+'</h2><p>'+why+'</p>');btn(n===2?'Help has arrived · Continue':'Continue →',()=>{ui('run');toast(['Campus road','Indoor route','Final stretch'][n])},true)}))
+}
+function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Slide</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
+$('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+function move(i){if(mode!=='run')return;if(i<2)lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));else if(i===2&&!jump){slide=0;jump=.82;note(430)}else if(i===3){jump=0;slide=.8}}
+let finger
+canvas.onpointerdown=e=>{finger=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointerup=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;if(Math.max(Math.abs(x),Math.abs(y))>17)move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))}
+document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')return pause();let i=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].indexOf(e.key.toLowerCase());if(i>=0&&mode==='run'){e.preventDefault();if(!e.repeat)move(i%4)}}
+;['← Left','↑ Jump','↓ Slide','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
+function smart(){return answers.filter((v,i)=>v===qs[i][3]).length}
+function score(){return items*100+clear*50+smart()*300}
+async function ranking(back){
+ui('ranking','<div class=tag>CAMPUS DASH</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
+let el=$('list')
+try{let rows=await rpc('top');el.textContent=rows.length?'':'Be the first to share a score.'
+for(let r of rows){let li=document.createElement('li'),b=document.createElement('b');li.textContent=r.nickname;b.textContent=r.points;li.append(b);el.append(li)}}catch{el.textContent='Leaderboard unavailable. Try again later.'}}
+function share(){
+let c=document.createElement('canvas');c.width=1080;c.height=1920;let ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#103e50');g.addColorStop(1,'#08787a');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)
+ctx.textAlign='center';function line(t,y,size,color='white'){ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.fillText(t,540,y,950)}
+for(let i=0;i<5;i++){ctx.strokeStyle='#99dfd8';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-20,185+i*28);ctx.bezierCurveTo(360,-110+i*28,700,460+i*28,1120,140+i*28);ctx.stroke()}
+line('BreatheSafe Dash',510,91);line('USM   /   PENANG',610,42);line(score(),950,226,'#ffda80');line('POINTS   •   570 M',1050,52);line(items+'/15 items   ·   '+clear+'/30 obstacles',1240,46);line(smart()+'/3 smart choices',1330,46);line('You can’t outrun haze.',1550,62);line('Make smarter choices.',1640,62);line('@breathe.safe__',1810,45,'#b1e6d3')
+c.toBlob(async blob=>{let f=new File([blob],'BreatheSafe-Dash.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)})}
+let submitted=false,saveJob
+function finish(){
+note(950,.6);submitted=false;best=Math.max(best,score());try{localStorage.setItem('bsDashBest',best)}catch{}
+let payload={p_items:items,p_clear:clear,p_answers:answers}
+saveJob=session.then(k=>k?rpc('finish',{p_id:k,...payload}):null).catch(()=>null)
+result()
+}
+function result(){
+ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score()+' pts · Best '+best+'</h2><p>'+items+'/15 items · '+clear+'/30 hazards avoided<br>'+smart()+'/3 smart decisions</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
+let report=$('report')
+if(!submitted){
+report.textContent='Saving score…'
+saveJob.then(v=>{if(v==null){report.textContent='Offline score · Personal best stays on this device.';return}
+report.innerHTML='<input maxlength=14 placeholder="Public nickname (optional)" aria-label="Public nickname"><small>2–14 letters, numbers, _ or -</small>'
+let b=document.createElement('button');b.textContent='Post to leaderboard';report.append(b);b.onclick=async()=>{let name=report.querySelector('input').value.trim();if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name)){report.querySelector('small').textContent='Use 2–14 characters: A–Z, 0–9, _ or -';return}
+b.disabled=true;let current=runKey;try{await rpc('publish',{p_id:await session,p_name:name});if(current===runKey){submitted=true;report.textContent='Score posted ✓'}}catch{b.disabled=false;b.textContent='Could not post · Retry'}}})
+}
+btn('Play again',start,true);btn('Leaderboard',()=>ranking(result));btn('Share or save card',share);btn('Main menu',menu)
+}
+try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
+function step(dt){
+d=Math.min(570,d+dt*8.6);jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
+let x=player.position.x;player.position.x=x+Math.min(1,dt*13)*(lane*2.2-x)
+player.position.y=1.75*Math.sin(jump/.82*Math.PI)
+if(clock>toastEnd)$('tip').innerHTML=''
+for(let o of objects){
+if(o.done||o.d>d)continue;o.done=true
+let close=Math.abs(player.position.x-o.lan*2.2)<1.03
+if(o.kind==='item'){if(close){items++;note(660+items*18);toast(icons[o.j]+' +100',.85)}}
+else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&slide>0){clear++;combo++;note(375,.065)}
+else{combo=0;hit=.4;note(120,.27);toast(o.kind==='smoke'?'Switch lanes to avoid smoke':o.kind==='slide'?'Swipe down to slide':'Swipe up to jump',1.1)}
+}
+if(d>=[78,258,426][answers.length])challenge()
+if(d>=570)return finish()
+let stage=answers.length
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+['01 · Hostel','02 · Campus road','03 · Haze alert','04 · Lecture hall'][stage]+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+if(Math.floor(d/2)!==Math.floor((d-8.6*dt)/2)&&!jump&&sfx){note(85,.035);if(Math.floor(d/2)%4===0)note([262,330,392,494,440,392,330,294][Math.floor(d/8)%8],.24)}
+}
+let last=0,smog=new T.Color(0xcbbfa6),sky=new T.Color(0x9de3f8)
+function render(t){
+requestAnimationFrame(render)
+if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
+if(mode==='run')step(dt)
+let intro=mode==='menu'||mode==='guide',indoors=indoor||answers.length>=2
+let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,(d-140)/110))
+scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
+land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
+for(let o of objects){
+let z=d-o.d;o.p.visible=!intro&&!o.done&&z>-58&&z<1
+if(!o.p.visible)continue
+o.p.position.set(o.lan*2.2,o.kind==='item'?1.18+Math.sin(clock*4+o.d)*.12:0,z)
+if(o.kind==='item')o.p.rotation.y=Math.sin(clock*3)*.7
+}
+let stride=intro?0:Math.sin(d*1.7)
+for(let {leg,arm,knee,s} of limbs){leg.rotation.x=jump?s*.68:s*stride*.78;arm.rotation.x=-leg.rotation.x;knee.rotation.x=-Math.max(0,s*stride)*.9}
+body.position.y=intro?.025*Math.sin(clock*3):Math.abs(stride)*.095
+body.scale.y=slide?.46:1;body.rotation.z=hit?Math.sin(clock*39)*.22:(player.position.x-lane*2.2)*.11
+body.rotation.y=intro?-.37+Math.sin(clock)*.13:0
+shadow.position.x=player.position.x;shadow.scale.x=1.35-player.position.y*.27
+cam.position.set(intro?0:player.position.x*.35,intro?2.7:3.75,intro?5.4:7.7)
+cam.lookAt(intro?0:player.position.x*.26,intro?.94:.78,intro?0:-4.4)
+renderer.render(scene,cam)
+}
+menu();requestAnimationFrame(render)
+</script></html>
