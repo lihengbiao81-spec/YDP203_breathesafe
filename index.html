@@ -129,10 +129,10 @@ renderMap()}
 async function checkDOE(){
 if(busy)return;busy=true;statusBox.textContent='Checking DOE stations…'
 try{
-for(let url of [...(location.protocol.startsWith('http')?['./apims.json']:[]),'https://eqms.doe.gov.my/api3/publicmapproxy/PUBLIC_DISPLAY/CAQM_MCAQM_Current_Reading/MapServer/0/query?f=json&outFields=*&returnGeometry=false&spatialRel=esriSpatialRelIntersects&where=1%3D1']){
+for(let url of [...(location.protocol.startsWith('http')?['./apims.json']:[]),'https://eqms.doe.gov.my/api3/publicportalapims/mapcaqm']){
 try{let r=await fetch(url,{signal:AbortSignal.timeout(12000),cache:'no-store'})
 if(!r.ok)continue
-let data=await r.json(),rows=(data.features||[]).map(f=>f.attributes).filter(t=>t&&+t.LATITUDE>0&&+t.LATITUDE<9&&+t.LONGITUDE>98&&+t.LONGITUDE<121).map(t=>({a:+t.LATITUDE,b:+t.LONGITUDE,id:String(t.STATION_ID||t.STATION_LOCATION),name:t.STATION_LOCATION||t.PLACE||t.STATION_ID,api:t.API!=null&&String(t.API).trim()&&+t.API>=0?Number(t.API):null,cls:t.CLASS||'',time:Number(t.DATETIME)||0}))
+let data=await r.json();if(Array.isArray(data.data))data.features=data.data.map(t=>({attributes:{...t,DATETIME:Date.parse(t.RECORD_DT+'+08:00')}}));let rows=(data.features||[]).map(f=>f.attributes).filter(t=>t&&+t.LATITUDE>0&&+t.LATITUDE<9&&+t.LONGITUDE>98&&+t.LONGITUDE<121).map(t=>({a:+t.LATITUDE,b:+t.LONGITUDE,id:String(t.STATION_ID||t.STATION_LOCATION),name:t.STATION_LOCATION||t.PLACE||t.STATION_ID,api:t.API!=null&&String(t.API).trim()&&+t.API>=0?Number(t.API):null,cls:t.CLASS||'',time:Number(t.DATETIME)||0}))
 if(!rows.length||data.checkedAt&&Date.now()-data.checkedAt>7200000)continue
 stations=rows;last=data.checkedAt||Date.now();failed=false;return
 }catch{}}
