@@ -86,7 +86,7 @@ shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
 shape(knee,white,0,-.36,-.07,.27,.18,.45);shape(knee,red,0,-.42,-.07,.28,.06,.46)
 limbs.push({s,arm,leg,knee})
 }
-shape(body,gold,0,1.16,.29,.58,.71,.29);shape(body,0xe68832,0,1.05,.46,.48,.28,.12)
+shape(body,0x087b79,0,1.16,.29,.58,.71,.29);shape(body,gold,0,1.05,.46,.48,.28,.12)
 shape(body,white,0,1.36,.45,.22,.07,.04);shape(body,white,0,1.36,.45,.07,.22,.04)
 let shadow=shape(scene,0x344e5a,0,.047,0,1.4,.04,1,ball)
 const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
@@ -112,7 +112,7 @@ if(kind!=='item')sign(p,kind==='jump'?'JUMP ↑':kind==='slide'?'SLIDE ↓':['DU
 objects.push({p,kind,j,d:24+i*12,lan:0})
 }
 for(let i=0;i<45;i++)obstacle(i)
-let mode='menu',avatar=0,d=0,lane=0,jump=0,slide=0,items=0,clear=0,answers=[],combo=0,clock=0,session,station,indoor=false,sfx=false,audio,toastEnd=0,hit=0,lastTick=-1,best=0,runKey=0,ready=false
+let mode='menu',avatar=new URLSearchParams(location.search).get('runner')==='b'?1:0,d=0,lane=0,jump=0,slide=0,items=0,clear=0,answers=[],combo=0,clock=0,session,station,indoor=false,sfx=false,audio,toastEnd=0,hit=0,lastTick=-1,best=0,runKey=0,ready=false
 const api='https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash',key='sb_publishable_3mtX5rIK-WEVmY3OiFkNOg_vudqcu93'
 async function rpc(action,args={}){let r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_action:action,...args}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
 function btn(label,fn,main=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(main)b.className='primary';panel.append(b);return b}
