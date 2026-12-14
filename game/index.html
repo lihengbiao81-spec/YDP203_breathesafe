@@ -112,7 +112,7 @@ if(kind!=='item')sign(p,kind==='jump'?'JUMP ↑':kind==='slide'?'SLIDE ↓':['DU
 objects.push({p,kind,j,d:24+i*12,lan:0})
 }
 for(let i=0;i<45;i++)obstacle(i)
-let mode='menu',avatar=new URLSearchParams(location.search).get('runner')==='b'?1:0,d=0,lane=0,jump=0,slide=0,items=0,clear=0,answers=[],combo=0,clock=0,session,station,indoor=false,sfx=false,audio,toastEnd=0,hit=0,lastTick=-1,best=0,runKey=0,ready=false
+let mode='menu',avatar=new URLSearchParams(location.search).get('runner')==='b'?1:0,d=0,lane=0,jump=0,slide=0,items=0,clear=0,combo=0,clock=0,session,station,indoor=false,sfx=false,audio,toastEnd=0,hit=0,lastTick=-1,best=0,runKey=0,ready=false
 const api='https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash',key='sb_publishable_3mtX5rIK-WEVmY3OiFkNOg_vudqcu93'
 async function rpc(action,args={}){let r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_action:action,...args}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
 function btn(label,fn,main=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(main)b.className='primary';panel.append(b);return b}
@@ -137,7 +137,7 @@ function newCourse(){
   for(let i=0;i<count-pairs;i++)sequence.push(i<pairs?2:1)
   for(let i=0;i<gifts-(stage===0?1:0);i++)sequence.push(0)
   mixUp(sequence);if(!stage)sequence.unshift(0)
-  let lo=ends[stage]+(stage?19:21),hi=ends[stage+1]-11,spacing=(hi-lo)/(sequence.length-1)
+  let lo=ends[stage]+(stage?6:21),hi=ends[stage+1]-6,spacing=(hi-lo)/(sequence.length-1)
   sequence.forEach((n,i)=>{
    const dist=lo+i*spacing+(i&&i<sequence.length-1?(Math.random()-.5)*Math.min(3,spacing-8):0)
    const lanes=mixUp([-1,0,1])
@@ -281,7 +281,7 @@ try{let data=await(await fetch('../apims.json',{cache:'no-store'})).json(),id=ne
 station=all.find(a=>a.STATION_ID===id)||all.find(a=>/minden|universiti sains malaysia/i.test(a.STATION_LOCATION));showAir()}catch{}
 }
 function menu(){
-d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false;answers=[]
+d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
 ui('menu','<div class=tag>01 — HOSTEL TO LECTURE HALL</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
@@ -289,24 +289,15 @@ btn('Start run  →',instructions,true);btn('Leaderboard',()=>ranking(menu))
 showAir();air()
 }
 function instructions(){
-ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Three decisions pause the clock. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts, scores and game decisions are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
+ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
 btn('Let’s go',start,true);btn('Back',menu)
 }
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
 function start(){
-runKey++;ready=false;lastTick=-1;session=rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;answers=[];lastTick=-1
+runKey++;ready=false;lastTick=-1;session=rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
-}
-const qs=[
-['Before leaving','What belongs in your bag?',['Only water','My prescribed reliever','Just a face covering'],1,'Carry your prescribed reliever and know your asthma action plan.'],
-['Route choice','Simulated API 155. Where next?',['Indoor campus building','Outdoor track','Open sports field'],0,'Avoid outdoor exertion during haze. The route continues indoors.'],
-['A friend needs help','They are too breathless to speak in full sentences. What comes first?',['Wait for the haze to clear','Keep walking to class','Call 999 immediately'],2,'Call 999 in Malaysia. Stay with them and help them follow their asthma action plan.']]
-function challenge(){
-let n=answers.length,[label,t,opts,correct,why]=qs[n]
-ui('choice','<div class=tag>SCENARIO '+(n+1)+' / 3 · '+label+'</div><h2>'+t+'</h2>')
-opts.forEach((v,i)=>btn(v,()=>{answers.push(i);note(i===correct?880:245);ui('explain','<div class=tag>'+(i===correct?'SMART CHOICE · +300':'REMEMBER')+'</div><h2>'+opts[correct]+'</h2><p>'+why+'</p>');btn(n===2?'Help has arrived · Continue':'Continue →',()=>{ui('run');toast(['Campus road','Indoor route','Final stretch'][n])},true)}))
 }
 function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Duck</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
@@ -316,8 +307,7 @@ canvas.onpointerdown=e=>{finger=[e.clientX,e.clientY];canvas.setPointerCapture(e
 canvas.onpointerup=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;if(Math.max(Math.abs(x),Math.abs(y))>17)move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')return pause();let i=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].indexOf(e.key.toLowerCase());if(i>=0&&mode==='run'){e.preventDefault();if(!e.repeat)move(i%4)}}
 ;['← Left','↑ Jump','↓ Duck','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
-function smart(){return answers.filter((v,i)=>v===qs[i][3]).length}
-function score(){return items*100+clear*50+smart()*300}
+function score(){return items*100+clear*50+(d>=570?900:0)}
 async function ranking(back){
 ui('ranking','<div class=tag>CAMPUS DASH</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
 let el=$('list')
@@ -327,18 +317,18 @@ function share(){
 let c=document.createElement('canvas');c.width=1080;c.height=1920;let ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#103e50');g.addColorStop(1,'#08787a');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)
 ctx.textAlign='center';function line(t,y,size,color='white'){ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.fillText(t,540,y,950)}
 for(let i=0;i<5;i++){ctx.strokeStyle='#99dfd8';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-20,185+i*28);ctx.bezierCurveTo(360,-110+i*28,700,460+i*28,1120,140+i*28);ctx.stroke()}
-line('BreatheSafe Dash',510,91);line('USM   /   PENANG',610,42);line(score(),950,226,'#ffda80');line('POINTS   •   570 M',1050,52);line(items+'/15 items   ·   '+clear+'/30 obstacles',1240,46);line(smart()+'/3 smart choices',1330,46);line('You can’t outrun haze.',1550,62);line('Make smarter choices.',1640,62);line('@breathe.safe__',1810,45,'#b1e6d3')
+line('BreatheSafe Dash',510,91);line('USM   /   PENANG',610,42);line(score(),950,226,'#ffda80');line('POINTS   •   570 M',1050,52);line(items+'/15 items   ·   '+clear+'/30 obstacles',1240,46);line('Finish bonus +900',1330,46);line('You can’t outrun haze.',1550,62);line('Make smarter choices.',1640,62);line('@breathe.safe__',1810,45,'#b1e6d3')
 c.toBlob(async blob=>{let f=new File([blob],'BreatheSafe-Dash.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)})}
 let submitted=false,saveJob
 function finish(){
 note(950,.6);submitted=false;best=Math.max(best,score());try{localStorage.setItem('bsDashBest',best)}catch{}
-let payload={p_items:items,p_clear:clear,p_answers:answers}
+let payload={p_items:items,p_clear:clear}
 saveJob=session.then(k=>k?rpc('finish',{p_id:k,...payload}):null).catch(()=>null)
 result()
 }
 function result(){
-ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score()+' pts · Best '+best+'</h2><p>'+items+'/15 items · '+clear+'/30 hazards avoided<br>'+smart()+'/3 smart decisions</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
+ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score()+' pts · Best '+best+'</h2><p>'+items+'/15 items · '+clear+'/30 hazards avoided<br>Finish bonus +900</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
 let report=$('report')
 if(!submitted){
 report.textContent='Saving score…'
@@ -362,10 +352,9 @@ if(o.kind==='item'){if(close){items++;note(660+items*18);toast(icons[o.j]+' +100
 else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(375,.065)}
 else{return crash(o)}
 }
-if(d>=gates[answers.length])challenge()
 if(d>=570)return finish()
-let stage=answers.length
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+['01 · Hostel','02 · Campus road','03 · Haze alert','04 · Lecture hall'][stage]+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+let stage=gates.filter(g=>d>=g).length
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+['01 · Hostel','02 · Campus road','03 · Indoor route','04 · Lecture hall'][stage]+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
 
 }
 let last=0,smog=new T.Color(0xcbbfa6),sky=new T.Color(0x9de3f8)
@@ -373,7 +362,7 @@ function render(t){
 requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
-let intro=mode==='menu'||mode==='guide',indoors=indoor||answers.length>=2
+let intro=mode==='menu'||mode==='guide',indoors=indoor||d>=gates[1]
 let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,(d-140)/110))
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
