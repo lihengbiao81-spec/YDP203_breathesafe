@@ -170,13 +170,20 @@ for(let p of [land,hall,street,...objects.map(o=>o.p)])p.traverse(m=>{
  }
 })
 function curve(){
- const a=d/50,i=Math.floor(a),f=(1-Math.cos((a-i)*Math.PI))/2
- bend.value=(bends[i]*(1-f)+bends[i+1]*f)*Math.min(1,d/24)
+ const a=d/50,n=Math.floor(a),i=n%12,f=(1-Math.cos((a-n)*Math.PI))/2
+ bend.value=(bends[i]*(1-f)+bends[endless?(i+1)%12:i+1]*f)*Math.min(1,d/24)
  sway.value=Math.sin(d*.052+bends[0]*4)*Math.min(1,d/28)
 }
 function crash(o){
  let hint={jump:'Jump over the low barrier.',slide:'Duck under the high bar.',smoke:'Switch lanes to avoid the cloud.'}[o.kind]
  note(98,.38);navigator.vibrate?.(65)
+ if(endless){
+  const meters=Math.floor(d),won=meters>record
+  record=Math.max(record,meters)
+  try{localStorage.setItem('bsDashEndlessMeters',record)}catch{}
+  ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW BEST':'RUN OVER')+'</div><h2>'+meters+' m</h2><p>Best '+record+' m · '+pace(d).toFixed(2)+'× speed</p><p>'+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
+  btn('Run again →',start,true);btn('Main menu',menu);return
+ }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
  btn('Try a new route →',start,true);btn('Main menu',menu)
 }
@@ -196,7 +203,7 @@ for(let l of limbs){
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function duckAmount(){return smooth((.88-slide)/.125)*smooth(slide/.16)}
 function pose(intro){
- const cycle=d*1.67,stride=intro?0:Math.sin(cycle),air=Math.sin(Math.PI*jump/.88),low=duckAmount()
+ const cycle=endless?stridePhase:d*1.67,stride=intro?0:Math.sin(cycle),air=Math.sin(Math.PI*jump/.88),low=duckAmount()
  const tuck=Math.pow(Math.max(0,air),.7),run=(1-low)*(1-tuck)
  let ground=0
  for(let {leg,arm,knee,s,elbow,ankle} of limbs){
@@ -280,23 +287,48 @@ async function air(){
 try{let data=await(await fetch('../apims.json',{cache:'no-store'})).json(),id=new URLSearchParams(location.search).get('station'),all=data.features.map(f=>f.attributes)
 station=all.find(a=>a.STATION_ID===id)||all.find(a=>/minden|universiti sains malaysia/i.test(a.STATION_LOCATION));showAir()}catch{}
 }
+let endless=false,record=0,tail=0,safeLane=0,sequence=[],stridePhase=0
+try{record=Number(localStorage.getItem('bsDashEndlessMeters'))||0}catch{}
+const pace=m=>1+1.5*(1-Math.exp(-m/950))
+function extendRoad(){
+ while(tail<d+95){
+  if(!sequence.length)sequence=mixUp([0,0,0,1,1,1,1,1,tail>150?2:1,tail>420?2:1])
+  const count=tail===0?0:sequence.pop(),lanes=mixUp([-1,0,1])
+  const open=tail===0?0:lanes.find(l=>Math.abs(l-safeLane)<=1)
+  const free=mixUp(objects.filter(o=>o.done&&(count?o.kind!=='item':o.kind==='item')))
+  tail+=tail===0?21:(9.6+Math.random()*4)*Math.pow(pace(tail),.68)
+  const targets=count?lanes.filter(l=>l!==open).slice(0,count):[open]
+  for(const lan of targets)Object.assign(free.pop(),{d:tail,lan,done:false})
+  safeLane=open
+ }
+}
+function beginEndless(){
+ tail=safeLane=stridePhase=0;sequence=[]
+ for(const o of objects)o.done=true
+ bends=Array.from({length:13},()=>Math.random()*2-1)
+ extendRoad()
+}
 function menu(){
+endless=false
 d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
-ui('menu','<div class=tag>01 — HOSTEL TO LECTURE HALL</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
+ui('menu','<div class=tag>CHOOSE YOUR RUNNER</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
-btn('Start run  →',instructions,true);btn('Leaderboard',()=>ranking(menu))
+btn('Start run · 570 m →',()=>instructions(false),true)
+btn('∞  Endless run'+(record?' · Best '+record+' m':''),()=>instructions(true)).style.cssText='background:#ffda80;color:#0a3746;font-weight:850'
+btn('570 m leaderboard',()=>ranking(menu))
 showAir();air()
 }
-function instructions(){
-ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
+function instructions(infinite=false){
+endless=infinite
+ui('guide',endless?'<div class=tag>∞ ENDLESS RUN</div><h2>How far can you go?</h2><p>Swipe left or right to change lanes. Swipe up to jump or down to duck. You can also use the arrows.</p><p>The pace builds as you run. One collision ends your streak.</p><small>Best on this device · '+record+' m</small>':'<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
 btn('Let’s go',start,true);btn('Back',menu)
 }
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
 function start(){
-runKey++;ready=false;lastTick=-1;session=rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
+runKey++;ready=false;lastTick=-1;session=endless?null:rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
-player.position.set(0,0,0);newCourse();offset=0;soundOn(!muted)
+player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
 }
 function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Duck</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
@@ -341,7 +373,12 @@ btn('Play again',start,true);btn('Leaderboard',()=>ranking(result));btn('Share o
 }
 try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
 function step(dt){
-d=Math.min(570,d+dt*8.6);jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
+const previous=d
+if(endless){
+ const speed=pace(d)
+ d+=dt*8.6*speed;stridePhase+=dt*14.36*Math.sqrt(speed);extendRoad()
+}else d=Math.min(570,d+dt*8.6)
+jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
 let x=player.position.x;player.position.x=x+Math.min(1,dt*13)*(lane*2.2-x)
 player.position.y=1.75*Math.sin(jump/.88*Math.PI)
 if(clock>toastEnd)$('tip').innerHTML=''
@@ -351,6 +388,14 @@ let close=Math.abs(player.position.x-o.lan*2.2)<=1.12
 if(o.kind==='item'){if(close){items++;note(660+items*18);toast(icons[o.j]+' +100',.85)}}
 else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(375,.065)}
 else{return crash(o)}
+}
+if(endless){
+ if(Math.floor(d)!==lastTick){
+  lastTick=Math.floor(d)
+  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m</div>'
+  if(lastTick>=500&&Math.floor(lastTick/500)>Math.floor(previous/500))toast(Math.floor(d/500)*500+' m!',1)
+ }
+ return
 }
 if(d>=570)return finish()
 let stage=gates.filter(g=>d>=g).length
@@ -362,8 +407,8 @@ function render(t){
 requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
-let intro=mode==='menu'||mode==='guide',indoors=indoor||d>=gates[1]
-let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,(d-140)/110))
+let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=gates[1])
+let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110))
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
 for(let o of objects){
