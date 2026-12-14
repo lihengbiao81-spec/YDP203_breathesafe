@@ -117,11 +117,159 @@ const api='https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash',key='sb
 async function rpc(action,args={}){let r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_action:action,...args}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
 function btn(label,fn,main=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(main)b.className='primary';panel.append(b);return b}
 function ui(next,html=''){
-mode=next;panel.innerHTML=html;panel.hidden=next==='run';panel.classList.toggle('center',!['menu','run'].includes(next))
+mode=next;syncMusic();panel.innerHTML=html;panel.hidden=next==='run';panel.classList.toggle('center',!['menu','run'].includes(next))
 $('title').hidden=next!=='menu';$('pause').hidden=$('controls').hidden=$('hud').hidden=next!=='run';$('tip').innerHTML=''
 }
-function note(freq=560,len=.14){if(!sfx||!audio)return;let osc=audio.createOscillator(),vol=audio.createGain();osc.frequency.value=freq;vol.gain.value=.045;vol.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+len);osc.connect(vol);vol.connect(audio.destination);osc.start();osc.stop(audio.currentTime+len)}
-$('sound').onclick=()=>{audio??=new AudioContext();audio.resume();sfx=!sfx;$('sound').textContent=sfx?'Sound on':'Sound off';note()}
+function note(freq=560,len=.14){if(!sfx||!audio)return;let osc=audio.createOscillator(),vol=audio.createGain();osc.frequency.value=freq;vol.gain.value=.026;vol.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+len);osc.connect(vol);vol.connect(audio.destination);osc.start();osc.stop(audio.currentTime+len)}
+
+let gates=[78,258,426],trackName='',lastRoute='',bend={value:0},sway={value:0}
+const mixUp=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newCourse(){
+ let supplies=mixUp(objects.filter(o=>o.kind==='item')),traps=mixUp(objects.filter(o=>o.kind!=='item'))
+ gates=[75+Math.random()*21,232+Math.random()*36,393+Math.random()*40]
+ let ends=[0,...gates,570],name
+ do{name=Math.floor(Math.random()*9000)+1000}while(name===lastRoute)
+ lastRoute=name;trackName='Route '+name
+ bends=Array.from({length:13},()=>Math.random()*2-1)
+ let lastLane=0
+ for(let stage=0;stage<4;stage++){
+  let sequence=[],pairs=[0,1,2,2][stage],count=[4,9,9,8][stage],gifts=[2,5,4,4][stage]
+  for(let i=0;i<count-pairs;i++)sequence.push(i<pairs?2:1)
+  for(let i=0;i<gifts-(stage===0?1:0);i++)sequence.push(0)
+  mixUp(sequence);if(!stage)sequence.unshift(0)
+  let lo=ends[stage]+(stage?19:21),hi=ends[stage+1]-11,spacing=(hi-lo)/(sequence.length-1)
+  sequence.forEach((n,i)=>{
+   const dist=lo+i*spacing+(i&&i<sequence.length-1?(Math.random()-.5)*Math.min(3,spacing-8):0)
+   const lanes=mixUp([-1,0,1])
+   let open=lanes.find(l=>Math.abs(l-lastLane)<=1)
+   if(!n){
+    let item=supplies.pop()
+    if(!stage&&!i)open=0
+    Object.assign(item,{lan:open,d:dist,done:false})
+   }else{
+    for(let l of lanes.filter(v=>v!==open).slice(0,n))Object.assign(traps.pop(),{lan:l,d:dist,done:false})
+   }
+   lastLane=open
+  })
+ }
+ objects.sort((a,b)=>a.d-b.d)
+}
+let bends=Array(13).fill(0)
+const roads=new Set()
+for(let p of [land,hall,street,...objects.map(o=>o.p)])p.traverse(m=>{
+ if(!m.isMesh)return
+ m.frustumCulled=false
+ if(roads.has(m.material))return
+ roads.add(m.material)
+ m.material.onBeforeCompile=shader=>{
+  shader.uniforms.campusBend=bend;shader.uniforms.campusSway=sway
+  shader.vertexShader='uniform float campusBend; uniform float campusSway;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  float zRoad=clamp(-mvPosition.z-8.5,0.0,60.0);
+  mvPosition.x+=campusBend*zRoad*zRoad*.009+campusSway*zRoad*.065*sin(zRoad*.11);
+  gl_Position=projectionMatrix*mvPosition;`)
+ }
+})
+function curve(){
+ const a=d/50,i=Math.floor(a),f=(1-Math.cos((a-i)*Math.PI))/2
+ bend.value=(bends[i]*(1-f)+bends[i+1]*f)*Math.min(1,d/24)
+ sway.value=Math.sin(d*.052+bends[0]*4)*Math.min(1,d/28)
+}
+function crash(o){
+ let hint={jump:'Jump over the low barrier.',slide:'Duck under the high bar.',smoke:'Switch lanes to avoid the cloud.'}[o.kind]
+ note(98,.38);navigator.vibrate?.(65)
+ ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
+ btn('Try a new route →',start,true);btn('Main menu',menu)
+}
+const waist=group(body,0,.8),headJoint=group(waist,0,.68)
+for(let node of [...body.children]){
+ if(node===waist||limbs.some(l=>l.leg===node))continue
+ const head=node.position.y>1.5
+ node.position.y-=head?1.48:.8
+ ;(head?headJoint:waist).add(node)
+}
+for(let l of limbs){
+ l.elbow=group(l.arm,0,-.32)
+ const fore=l.arm.children[1];l.elbow.add(fore);fore.position.y=.0;fore.position.z=-.145
+ l.ankle=group(l.knee,0,-.36)
+ for(let foot of l.knee.children.slice(1,3)){l.ankle.add(foot);foot.position.y+=.36}
+}
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function duckAmount(){return smooth((.88-slide)/.125)*smooth(slide/.16)}
+function pose(intro){
+ const cycle=d*1.67,stride=intro?0:Math.sin(cycle),air=Math.sin(Math.PI*jump/.88),low=duckAmount()
+ const tuck=Math.pow(Math.max(0,air),.7),run=(1-low)*(1-tuck)
+ let ground=0
+ for(let {leg,arm,knee,s,elbow,ankle} of limbs){
+  let beat=s*stride,back=Math.max(0,-s*Math.cos(cycle))
+  let hip=(beat*.73+.18)*run+(.98+s*.55)*tuck+(1.35+s*.22)*low
+  let shin=-(.19+back*.96)*run-(1.38-s*.27)*tuck-2.14*low
+  if(intro)hip=shin=0
+  leg.rotation.x=hip;knee.rotation.x=shin
+  ankle.rotation.x=-(hip+shin)*(1-tuck*.62)
+  leg.rotation.z=s*(low*.25+tuck*.14)
+  arm.rotation.x=-beat*.87*run+(s*.99+.15)*tuck+(.62+s*.48)*low
+  arm.rotation.z=s*(.1+low*.36+tuck*.22)
+  elbow.rotation.x=.25*beat*run+.34*tuck-.52*low
+  ground=Math.max(ground,.34*Math.cos(hip)+.36*Math.cos(hip+shin)+.1)
+ }
+ body.position.y=intro?.018*Math.sin(clock*3):(ground-.8)*(1-tuck)+.035*run*stride*stride
+ waist.rotation.x=intro?0:-.12*run-.32*tuck-1.32*low
+ headJoint.rotation.x=.75*low+.15*tuck
+ waist.rotation.y=stride*.17*run+.21*low
+ body.rotation.z=(player.position.x-lane*2.2)*.075
+ body.rotation.y=intro?-.37+Math.sin(clock)*.13:0
+ pony.rotation.x=.22*stride+.5*low
+}
+let song,source,bus,offset=0,began=0,muted=false
+function compose(){
+ const rate=22050,N=rate*16,buf=audio.createBuffer(1,N,rate),out=buf.getChannelData(0),tau=2*Math.PI
+ function play(t,m,d,v,type='keys'){
+  const hz=440*2**((m-69)/12),start=Math.round(t*rate)
+  let prev=0
+  for(let i=0;i<rate*d;i++){
+   const a=i/rate,u=a/d,x=tau*hz*a,noise=Math.random()*2-1
+   let wave=type==='kick'?Math.sin(tau*(53*a+2*(1-Math.exp(-60*a)))):type==='hat'?(noise-prev)*.6:type==='snare'?noise*.72+.28*Math.sin(x):Math.sin(x+.35*Math.sin(2*x)*(1-u))+.19*Math.sin(2*x)
+   prev=noise
+   const val=v*wave*Math.min(1,a/.006)*(1-u)**2
+   out[(start+i)%N]+=val
+   if(type==='lead')out[(start+i+Math.round(.375*rate))%N]+=val*.23
+  }
+ }
+ const chords=[[50,66,69,73],[45,64,69,71],[47,62,66,69],[43,62,66,71]]
+ const hooks=[[78,81,85,83,81],[76,81,83,85,81],[78,74,78,81,83],[86,83,81,78,76],[81,85,90,88,85],[83,81,76,81,85],[86,85,81,78,74],[71,74,78,76,73]]
+ hooks.forEach((notes,i)=>{
+  const t=i*2,[root,...ch]=chords[i%4]
+  for(let j=0;j<8;j++)play(t+j*.25,0,.075,j%2?.045:.022,'hat')
+  for(let j of [0,1,i%2?1.75:.75])play(t+j,0,.24,.28,'kick')
+  for(let j of [.5,1.5])play(t+j,52,.16,.13,'snare')
+  ;[0,.375,1,1.375].forEach((a,k)=>play(t+a,root-12+[0,7,0,12][k],.35,.15))
+  for(let a of [.25,.875,1.5])for(let m of ch)play(t+a,m,.31,.043)
+  notes.forEach((m,k)=>play(t+(i%2?[0,.375,.75,1.25,1.625]:[0,.25,.625,1,1.5])[k],m,k===4?.58:.39,.085,'lead'))
+ })
+ return buf
+}
+function syncMusic(){
+ const active=mode==='run'&&sfx&&!document.hidden
+ if(source&&!active){
+  const now=audio.currentTime
+  offset=(offset+now-began)%song.duration
+  bus.gain.cancelScheduledValues(now);bus.gain.setTargetAtTime(0,now,.012);source.stop(now+.08);source=null
+ }
+ if(active&&!source){
+  song??=compose();source=audio.createBufferSource();source.buffer=song;source.loop=true
+  bus=audio.createGain();bus.gain.value=0;source.connect(bus);bus.connect(audio.destination)
+  began=audio.currentTime;source.start(began,offset);bus.gain.linearRampToValueAtTime(.48,began+.06)
+ }
+}
+function soundOn(enable){
+ try{
+  if(enable){audio??=new AudioContext();audio.resume().catch(()=>soundOn(false))}
+  sfx=enable;syncMusic()
+ }catch{ sfx=false }
+ $('sound').textContent=sfx?'♫ Sound on':'Sound off'
+}
+$('sound').onclick=()=>{muted=sfx;soundOn(!muted)}
+document.addEventListener('visibilitychange',syncMusic)
 function showAir(){
 let el=$('station');if(!el)return
 let a=station
@@ -141,14 +289,14 @@ btn('Start run  →',instructions,true);btn('Leaderboard',()=>ranking(menu))
 showAir();air()
 }
 function instructions(){
-ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Slide ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Three decisions pause the clock. Every player can finish.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts, scores and game decisions are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
+ui('guide','<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Three decisions pause the clock. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts, scores and game decisions are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
 btn('Let’s go',start,true);btn('Back',menu)
 }
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
 function start(){
 runKey++;ready=false;lastTick=-1;session=rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;answers=[];lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
-objects.forEach((o,i)=>{o.done=false;o.lan=i?Math.floor(Math.random()*3)-1:0})
+player.position.set(0,0,0);newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
 }
 const qs=[
@@ -160,14 +308,14 @@ let n=answers.length,[label,t,opts,correct,why]=qs[n]
 ui('choice','<div class=tag>SCENARIO '+(n+1)+' / 3 · '+label+'</div><h2>'+t+'</h2>')
 opts.forEach((v,i)=>btn(v,()=>{answers.push(i);note(i===correct?880:245);ui('explain','<div class=tag>'+(i===correct?'SMART CHOICE · +300':'REMEMBER')+'</div><h2>'+opts[correct]+'</h2><p>'+why+'</p>');btn(n===2?'Help has arrived · Continue':'Continue →',()=>{ui('run');toast(['Campus road','Indoor route','Final stretch'][n])},true)}))
 }
-function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Slide</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
+function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Duck</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-function move(i){if(mode!=='run')return;if(i<2)lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));else if(i===2&&!jump){slide=0;jump=.82;note(430)}else if(i===3){jump=0;slide=.8}}
+function move(i){if(mode!=='run')return;if(i<2)lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));else if(i===2&&!jump&&!slide){slide=0;jump=.88;note(430)}else if(i===3&&!slide&&!jump){slide=.88}}
 let finger
 canvas.onpointerdown=e=>{finger=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
 canvas.onpointerup=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;if(Math.max(Math.abs(x),Math.abs(y))>17)move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')return pause();let i=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].indexOf(e.key.toLowerCase());if(i>=0&&mode==='run'){e.preventDefault();if(!e.repeat)move(i%4)}}
-;['← Left','↑ Jump','↓ Slide','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
+;['← Left','↑ Jump','↓ Duck','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
 function smart(){return answers.filter((v,i)=>v===qs[i][3]).length}
 function score(){return items*100+clear*50+smart()*300}
 async function ranking(back){
@@ -205,20 +353,20 @@ try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
 function step(dt){
 d=Math.min(570,d+dt*8.6);jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
 let x=player.position.x;player.position.x=x+Math.min(1,dt*13)*(lane*2.2-x)
-player.position.y=1.75*Math.sin(jump/.82*Math.PI)
+player.position.y=1.75*Math.sin(jump/.88*Math.PI)
 if(clock>toastEnd)$('tip').innerHTML=''
 for(let o of objects){
 if(o.done||o.d>d)continue;o.done=true
-let close=Math.abs(player.position.x-o.lan*2.2)<1.03
+let close=Math.abs(player.position.x-o.lan*2.2)<=1.12
 if(o.kind==='item'){if(close){items++;note(660+items*18);toast(icons[o.j]+' +100',.85)}}
-else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&slide>0){clear++;combo++;note(375,.065)}
-else{combo=0;hit=.4;note(120,.27);toast(o.kind==='smoke'?'Switch lanes to avoid smoke':o.kind==='slide'?'Swipe down to slide':'Swipe up to jump',1.1)}
+else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(375,.065)}
+else{return crash(o)}
 }
-if(d>=[78,258,426][answers.length])challenge()
+if(d>=gates[answers.length])challenge()
 if(d>=570)return finish()
 let stage=answers.length
 if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+['01 · Hostel','02 · Campus road','03 · Haze alert','04 · Lecture hall'][stage]+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
-if(Math.floor(d/2)!==Math.floor((d-8.6*dt)/2)&&!jump&&sfx){note(85,.035);if(Math.floor(d/2)%4===0)note([262,330,392,494,440,392,330,294][Math.floor(d/8)%8],.24)}
+
 }
 let last=0,smog=new T.Color(0xcbbfa6),sky=new T.Color(0x9de3f8)
 function render(t){
@@ -235,11 +383,7 @@ if(!o.p.visible)continue
 o.p.position.set(o.lan*2.2,o.kind==='item'?1.18+Math.sin(clock*4+o.d)*.12:0,z)
 if(o.kind==='item')o.p.rotation.y=Math.sin(clock*3)*.7
 }
-let stride=intro?0:Math.sin(d*1.7)
-for(let {leg,arm,knee,s} of limbs){leg.rotation.x=jump?s*.68:s*stride*.78;arm.rotation.x=-leg.rotation.x;knee.rotation.x=-Math.max(0,s*stride)*.9}
-body.position.y=intro?.025*Math.sin(clock*3):Math.abs(stride)*.095
-body.scale.y=slide?.46:1;body.rotation.z=hit?Math.sin(clock*39)*.22:(player.position.x-lane*2.2)*.11
-body.rotation.y=intro?-.37+Math.sin(clock)*.13:0
+pose(intro);curve()
 shadow.position.x=player.position.x;shadow.scale.x=1.35-player.position.y*.27
 cam.position.set(intro?0:player.position.x*.35,intro?2.7:3.75,intro?5.4:7.7)
 cam.lookAt(intro?0:player.position.x*.26,intro?.94:.78,intro?0:-4.4)
