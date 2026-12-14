@@ -316,7 +316,7 @@ function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((i
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
 btn('Start run · 570 m →',()=>instructions(false),true)
 btn('∞  Endless run'+(record?' · Best '+record+' m':''),()=>instructions(true)).style.cssText='background:#ffda80;color:#0a3746;font-weight:850'
-btn('570 m leaderboard',()=>ranking(menu))
+btn('Leaderboard',()=>ranking(menu))
 showAir();air()
 }
 function instructions(infinite=false){
@@ -341,7 +341,7 @@ document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')
 ;['← Left','↑ Jump','↓ Duck','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
 function score(){return items*100+clear*50+(d>=570?900:0)}
 async function ranking(back){
-ui('ranking','<div class=tag>CAMPUS DASH</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
+ui('ranking','<div class=tag>CAMPUS DASH · 570 M</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
 let el=$('list')
 try{let rows=await rpc('top');el.textContent=rows.length?'':'Be the first to share a score.'
 for(let r of rows){let li=document.createElement('li'),b=document.createElement('b');li.textContent=r.nickname;b.textContent=r.points;li.append(b);el.append(li)}}catch{el.textContent='Leaderboard unavailable. Try again later.'}}
