@@ -134,7 +134,7 @@ main .sheet>#poll{padding:20px 4.5%!important}
 #controlCard h3{font-size:clamp(18px,2vw,24px);line-height:1.35;margin:12px 0;outline:none}
 #controlCard small,#controlPanel>small{display:block;margin:9px 0;color:#395e66}
 #controlPanel a{color:#09686a;text-decoration:underline}
-#controlCard .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#controlCard .reviewTips{margin:10px 0;padding:0 0 0 20px}#controlCard .reviewTips li{margin:7px 0}#controlCard .reviewTips li::marker{color:#08787a}#controlCard .reviewText{margin:10px 0 16px;font-size:15px}#controlCard .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #controlCard .devices{grid-template-columns:1fr}
 #controlCard button{min-height:44px;padding:10px 14px}
 #controlCard .devices button{border-radius:14px;text-align:left;font-size:14px}
@@ -219,7 +219,6 @@ main .sheet>#poll{padding:20px 4.5%!important}
 ;(()=>{
 const card=document.getElementById('controlCard'),modes=document.querySelectorAll('#checkModes button')
 const questions=['Did you have daytime asthma symptoms more than twice a week?','Did asthma wake you up at night, even once?','Did you use your SABA reliever for symptoms more than twice a week?','Did asthma limit any activity, such as walking to class or playing sports?']
-const labels=['frequent daytime symptoms','night waking','frequent SABA use','limits on daily activities']
 let step=0,answers=[],device=''
 modes.forEach((b,i)=>b.onclick=()=>{
  modes.forEach((x,k)=>{x.setAttribute('aria-pressed',String(i===k));document.getElementById(x.getAttribute('aria-controls')).hidden=i!==k})
@@ -234,15 +233,25 @@ function render(focus=true){
  options=['SABA (e.g. salbutamol)','ICS-formoterol (e.g. budesonide-formoterol)','Other, none or not sure']
  }else if(step===3)note='Do not count doses taken before exercise to prevent symptoms.'
  if(done){
- const signs=labels.filter((_,i)=>answers[i]),count=signs.length
- const scored=device==='saba'
- title=!scored?'Your symptom review':count===0?'Well controlled':count<3?'Partly controlled':'Uncontrolled'
- note=scored?'You answered Yes to '+count+' of 4 questions. ':device==='ics'?'The SABA question does not apply to your reliever. No four-question score is shown. ':'We skipped the SABA question because the reliever type was not confirmed. No score is shown. '
- note+=count?'You reported '+signs.join(', ')+'. ':''
- note+=count?'Arrange '+(count>=3?'a prompt':'an')+' asthma review with your healthcare professional.':scored?'Keep following your prescribed treatment and asthma action plan.':'Review your symptoms and reliever with a healthcare professional.'
+ const count=answers.filter(Boolean).length,scored=device==='saba'
+ const tips=[
+ 'Track daytime symptoms. Note when they start and what you were doing, such as walking to class during haze.',
+ 'Even one night waking matters. Record how many nights asthma woke you and what helped you breathe more easily.',
+ 'Using a SABA for symptoms more than twice a week can signal poor control. Bring your inhalers and ask for a technique check.',
+ 'If asthma limits your activities, note what made you slow down or stop. Ask how to return to those activities safely.'
+ ]
+ title=scored?(count===0?'Well controlled':count<3?'Partly controlled':'Uncontrolled'):
+ !count?'No concerns on the three symptom questions':count>1?'Several signs need attention':answers[1]?'Asthma is interrupting your sleep':answers[3]?'Asthma is limiting daily life':'Daytime symptoms are frequent'
+ note=count?(count>=3?'Arrange a prompt asthma review at your campus clinic or with your doctor.':'Book an asthma review at your campus clinic or with your doctor.'):'You reported no night waking or activity limits, and daytime symptoms at most twice a week. Keep following your prescribed asthma plan.'
+ const detail=tips.filter((_,i)=>answers[i]).map(t=>'<li>'+t+'</li>').join('')
+ if(detail)note+='<ul class="reviewTips">'+detail+'</ul>'
+ if(device==='other')note+=' <b>Check your reliever.</b> Show a pharmacist your inhaler or a photo of its label. Ask which medicine to use if symptoms start. If you have no reliever, contact your clinic to make a plan.'
+ if(device==='ics')note+=' <b>ICS-formoterol:</b> Track extra doses for symptoms separately from scheduled doses. If you need more than usual, contact your clinician.'
+ if(!scored)note+='<small>This review covers three symptom questions only. The reliever frequency question applies only to SABA.</small>'
+ if(count)note+='<small>If symptoms are getting worse now, follow your action plan and seek urgent medical help.</small>'
  options=['Start again']
  }
- card.innerHTML='<article><div class=tag>'+(done?'PAST FOUR WEEKS':'0'+(n+1)+' / 04'+(type?' · RELIEVER TYPE':''))+'</div><div class=steps aria-hidden=true>'+[0,1,2,3].map(i=>'<i class="'+(i<=n?'done':'')+'"></i>').join('')+'</div><h3 tabindex="-1">'+title+'</h3>'+(note?'<p>'+note+'</p>':'')+'<div class="answers'+(type||done?' devices':'')+'">'+options.map(t=>'<button>'+t+'</button>').join('')+'</div>'+(step?'<button class=back>← Back</button>':'')+'</article>'
+ card.innerHTML='<article><div class=tag>'+(done?'PAST FOUR WEEKS':'0'+(n+1)+' / 04'+(type?' · RELIEVER TYPE':''))+'</div><div class=steps aria-hidden=true>'+[0,1,2,3].map(i=>'<i class="'+(i<=n?'done':'')+'"></i>').join('')+'</div><h3 tabindex="-1">'+title+'</h3>'+(note?'<div class=reviewText>'+note+'</div>':'')+'<div class="answers'+(type||done?' devices':'')+'">'+options.map(t=>'<button>'+t+'</button>').join('')+'</div>'+(step?'<button class=back>← Back</button>':'')+'</article>'
  card.querySelectorAll('.answers button').forEach((b,i)=>b.onclick=()=>{
  if(done){answers=[];device='';step=0}
  else if(type){device=['saba','ics','other'][i];answers[2]=null;step=i===0?3:4}
