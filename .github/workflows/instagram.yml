@@ -32,21 +32,60 @@ jobs:
                       return max((x['shortcode_media'] for x in posts if x['shortcode_media']['owner']['username']=='breathe.safe__'),key=lambda x:x['taken_at_timestamp'])
                   except (ValueError,KeyError,TypeError): continue
               raise ValueError('Public Instagram feed unavailable; retaining previous snapshot')
+          def kind(v):
+              if v.get('__typename')=='GraphSidecar' or v.get('edge_sidecar_to_children') or v.get('carousel_media'): return 'album'
+              if v.get('is_video') or v.get('__typename')=='GraphVideo' or v.get('product_type')=='clips': return 'video'
+              return 'image'
+          def children(v):
+              if not isinstance(v,dict): return []
+              return [e['node'] for e in (v.get('edge_sidecar_to_children') or {}).get('edges',[]) if e.get('node')] or v.get('carousel_media') or []
+          def find_album(obj):
+              if isinstance(obj,dict):
+                  if children(obj): return children(obj)
+                  obj=list(obj.values())
+              if isinstance(obj,list):
+                  for value in obj:
+                      result=find_album(value)
+                      if result:return result
+              return []
+          def album(v):
+              group=children(v)
+              if group:return group
+              html=get('https://www.instagram.com/p/'+code+'/embed/').decode()
+              for m in re.finditer(r'"contextJSON":\s*',html):
+                  data=json.JSONDecoder().raw_decode(html[m.end():])[0]
+                  if isinstance(data,str): data=json.loads(data)
+                  group=find_album(data)
+                  if group:return group
+              return []
+          def photo(url):
+              host=urllib.parse.urlsplit(url)
+              assert host.scheme=='https' and host.hostname.endswith(('.cdninstagram.com','.fbcdn.net'))
+              image=get(url)
+              assert 1000<len(image)<2200000 and image.startswith(b'\xff\xd8')
+              return 'data:image/jpeg;base64,'+base64.b64encode(image).decode()
           v=latest(s)
           path=pathlib.Path('instagram-latest.json')
           code=v['shortcode']
           assert re.fullmatch('[A-Za-z0-9_-]{5,32}',code)
           caption=next((e['node']['text'] for e in v['edge_media_to_caption']['edges']),'')
-          post=dict(code=code,caption=caption[:2400],timestamp=v['taken_at_timestamp'])
+          post=dict(kind=kind(v),code=code,caption=caption[:2400],timestamp=v['taken_at_timestamp'])
           if path.exists():
               old=json.loads(path.read_text())
-              if all(old.get(k)==val for k,val in post.items()): quit()
-          url=v['display_url']
-          host=urllib.parse.urlsplit(url)
-          assert host.scheme=='https' and host.hostname.endswith(('.cdninstagram.com','.fbcdn.net'))
-          image=get(url)
-          assert 1000<len(image)<2200000 and image.startswith(b'\xff\xd8')
-          post['image']='data:image/jpeg;base64,'+base64.b64encode(image).decode()
+              if all(old.get(k)==val for k,val in post.items()) and (post['kind']!='album' or old.get('photos')): quit()
+          post['image']=photo(v['display_url'])
+          if post['kind']=='album':
+              try:
+                  group=album(v)
+                  if 1<len(group)<=20 and all(kind(entry)=='image' for entry in group):
+                      images=[]
+                      for entry in group:
+                          url=entry.get('display_url') or entry['image_versions2']['candidates'][-1]['url']
+                          images.append(post['image'] if url==v['display_url'] else photo(url))
+                          if sum(map(len,images))>7500000: raise ValueError('Use native Instagram gallery')
+                      post['photos']=images
+              except Exception:
+                  print('Showing the Instagram embed for this album')
           path.write_text(json.dumps(post,ensure_ascii=False))
       - name: Save only changed posts
         run: |
