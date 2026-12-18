@@ -76,10 +76,6 @@ main #map{touch-action:pan-y pinch-zoom}main #map.moving{touch-action:none}
 #airScore{border-radius:20px;background:#103e50;color:#fff;padding:5px 13px;font-variant-numeric:tabular-nums}
 #airHint{text-align:center;font-size:14px;line-height:1.45;max-width:410px;padding:0 6px;min-height:42px}
 #airHint b{color:#075d62}#airHint button{display:block;margin:7px auto 0;padding:8px 18px;font-size:14px}
-#airLine{width:min(94%,410px);display:flex;gap:5px;margin:7px auto 0}
-#airLine i{height:5px;border-radius:6px;background:#103e5024;flex:1;transition:background .25s}
-#airLine i.lit{background:#08787a}
-#airLine i:nth-child(5n):not(:last-child){margin-right:6px}
 #clearAir.clean .lungs{fill:#078d81;filter:drop-shadow(0 0 14px #76ffe4)}
 @keyframes airBreathe{50%{transform:scale(1.045,1.025)}}
 @keyframes airDrift{from{transform:translate(-4%,6%) rotate(-9deg)}to{transform:translate(4%,-7%) rotate(9deg)}}
@@ -214,11 +210,11 @@ main .sheet>#poll{padding:20px 4.5%!important}
  })
 })()
 </script>
-<div id="clearAir" role="group" aria-label="Clear the Air mini game"><div class="airHead"><b>Clear the Air</b><span id="airScore" role="status">0 / 15</span></div><div id="airLine" aria-hidden="true"></div><div class="board"><svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
+<div id="clearAir" role="group" aria-label="Clear the Air mini game"><div class="airHead"><b>Clear the Air</b><span id="airScore" role="status">0 / 15</span></div><div class="board"><svg class=art viewBox="0 0 510 400" preserveAspectRatio="xMidYMid meet" aria-hidden=true>
 <circle cx="267" cy="199" r="177" fill="#effff9" opacity=".55"/><path fill="#77b6c1" opacity=".36" d="M0 352V270h42v-54h23v-18h6v-40h3v40h7v18h10v76h30v-45h39v65h180v-80h41v38h24v-102h11v-21h5v-50h3v50h5v21h8v113h23v-57h37v128Z"/>
 <g class="lungs" fill="#269d9f" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path id="lung" d="M239 134Q227 66 187 105C125 156 106 323 151 320Q241 295 239 245Z"/><use href="#lung" transform="translate(510) scale(-1 1)"/></g>
 <g stroke="white" fill="none" stroke-linecap="round"><path d="M255 52V142Q255 158 199 203M255 142Q255 158 311 203" stroke-width="15"/><path id="branch" stroke-width="6" d="M220 183Q195 155 182 159M196 166l-4 -21M201 201l-37 13M201 202l-13 51M194 225l19 21"/><use href="#branch" transform="translate(510) scale(-1 1)"/><path id="flow" d="M12 282C118 203 198 387 331 297S467 263 502 269" stroke-width="6" opacity=".8"/><use href="#flow" y="19"/></g></svg>
-<div class="mist"></div></div><div id="airHint" aria-live="polite"></div></div><svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="mist"></div></div><div id="airHint" aria-live="polite"></div><article id="storyCard" hidden></article><div id="featureNav" hidden><button id="featurePrev" aria-label="Previous slide">‹</button><button id="featurePause">Pause</button><button id="featureNext" aria-label="Next slide">›</button></div></div><svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=air><div class=tag>MALAYSIA • AIR QUALITY</div><div class=row><h2>Air near you</h2><a href="https://eqms.doe.gov.my/apims/main/" target=_blank rel=noopener>Malaysia’s official API ↗</a></div>
 <div class=controls><select id=place aria-label="Choose a location"></select><button id=loc>◎ Use my location</button><button class=alt id=refresh>Refresh</button></div>
 <style>
@@ -582,7 +578,7 @@ $('mapMove').onclick=()=>{let on=mapBox.classList.toggle('moving');$('mapMove').
 measureDeck()
 if(location.hash)requestAnimationFrame(()=>reveal(location.hash,false))
 </script><script>;(function(){
-const root=document.getElementById('clearAir'),board=root.querySelector('.board'),hint=root.querySelector('#airHint'),line=root.querySelector('#airLine'),status=root.querySelector('#airScore')
+const root=document.getElementById('clearAir'),board=root.querySelector('.board'),hint=root.querySelector('#airHint'),status=root.querySelector('#airScore')
 const rounds=[
 ['Dust','#77604d','When dust is in the air, choose a route away from construction sites.'],
 ['Exhaust','#51596c','At the bus stop, wait away from idling vehicles.'],
@@ -590,11 +586,11 @@ const rounds=[
 ]
 const spots=[[[19,32],[37,64],[54,39],[72,66],[84,24]],[[17,64],[32,28],[51,57],[68,25],[84,59]],[[16,26],[29,64],[49,33],[68,63],[85,31]]]
 let level=0,hits=0,finger=null,prev
-for(let i=0;i<15;i++)line.append(document.createElement('i'))
+
 function update(){
 let total=level*5+hits
 status.textContent=total+' / 15'
-Array.from(line.children).forEach((el,i)=>el.classList.toggle('lit',i<total))
+
 board.querySelector('.mist').style.opacity=1-hits/5
 }
 function start(n,focus=false){
@@ -739,7 +735,7 @@ book.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefau
 leaf.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null}
 leaf.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start.clientX,dy=t.clientY-start.clientY;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*2){if(e.cancelable)e.preventDefault();show(pos+(dx<0?1:-1))}}
 })()
-</script><style>
+</script><style id="staffStyles">
 #staffDesk{background:#f1f8f6;color:#103e50;border:0;padding:0;margin:auto;width:96vw;max-width:1080px;top:0;bottom:0;max-height:94vh;max-height:94dvh;border-radius:22px;overscroll-behavior:contain;font:500 15px/1.5 Poppins,Arial,sans-serif}
 #staffDesk::backdrop{background:#082f40ca}
 #staffDesk [hidden]{display:none!important}
@@ -792,11 +788,37 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 #staffDesk a{color:#103e50}
 }
 </style>
+<dialog id="storyReader" aria-label="Campus blog"><button id="storyClose">Close</button><article id="storyPage"></article></dialog>
+<style>
+#clearAir.reading>:is(.board,.airHead,#airHint){visibility:hidden;pointer-events:none}
+#featureNav{margin:8px auto 0}
+#featureNav button{padding:6px 15px;min-height:36px;background:#ffffff99;color:#103e50;font:600 14px Poppins,sans-serif;margin:0 3px;border-radius:30px}
+#storyCard,#storyReader{background:#fbfffd;color:#103e50;border:none;border-radius:26px;box-shadow:0 12px 35px #103e5014;font-family:Poppins,Arial,sans-serif;overflow-wrap:anywhere}
+#storyCard:not([hidden]){position:absolute;inset:0 3% 50px;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;overflow:auto}
+#storyCard h2,#storyCard p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.35;margin:0}
+#storyCard h2{font-size:clamp(22px,3vw,38px)}
+#storyCard small,#storyPage small{color:#08777a;font-weight:700;letter-spacing:1px}
+#storyReader{width:min(92vw,740px);max-height:88svh;padding:clamp(20px,5vw,54px);overscroll-behavior:contain;margin:auto}
+#storyReader::backdrop{background:#103e5099}
+#storyClose{position:sticky;top:0;display:block;margin:0 0 12px auto}
+#storyPage{font-size:17px;line-height:1.8}
+#storyPage h2{font-size:clamp(28px,4vw,46px);line-height:1.15;margin:14px 0 26px}
+#storyPage h3{font-size:22px;margin:1.4em 0 .4em;color:#08777a}
+#storyPage p,#storyPage ul{margin:0 0 1em}
+#storyPage a{display:block}
+#staffDesk #blogFields{min-width:0;border:0;padding:0;margin:12px 0}
+#staffDesk #blogFields :is(input,textarea,select){display:block;width:100%;max-width:100%;padding:12px;border:1px solid #add5d1;border-radius:12px;font:inherit;background:white;color:#103e50;margin:8px 0}
+#staffDesk #blogFields label{display:block}
+#blogRemove[hidden]{display:none}
+#staffDesk details{margin-bottom:16px;background:white;border-radius:15px;padding:14px}
+#staffDesk summary{cursor:pointer;font-weight:700}
+</style>
 <dialog id="staffDesk" aria-label="BreatheSafe admin">
 <div class="staffHead tools"><b>BreatheSafe · Admin</b><button id="staffBack" hidden>Back to site</button><button id="staffExit">Close</button></div>
 <div role=status id="staffStatus"></div>
 <form id="staffForm" method="dialog"><h2>Campaign insights</h2><p>Team access only</p><label>Username<input id="staffName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label><label>Password<input type="password" id="staffPass" autocomplete="current-password" required maxlength="72"></label><button type="submit">Sign in</button></form>
 <div class="bodyBox" hidden id="staffPanel">
+<details id="blogEditor"><summary>Campus blog · Write or edit</summary><form id="blogForm"><fieldset id="blogFields"><select id="blogPick" aria-label="Article"><option value="">New article</option></select><label>Title<input required maxlength="120" id="blogTitle"></label><label>Article<textarea required maxlength="18000" rows="9" id="blogText" placeholder="Write or paste your article here."></textarea></label><p>Start a heading with ## and a list item with - followed by a space. Put links on separate lines.</p><div class="tools"><button type="button" class="alt" id="blogPreview">Preview</button><button id="blogSave">Publish article</button><button hidden type="button" id="blogRemove">Delete article</button></div></fieldset><span id="blogNote" role="status"></span></form></details>
 <div class="tools filters"><label>From<input type=date id="bsFrom"></label><label>Through<input type=date id="bsTo"></label><button id="bsRefresh">Apply / refresh</button><button id="bsReset" class="alt">All dates</button><button id="bsExport">Export poster</button><button id="bsPrint">Print / PDF</button></div>
 <div id="bsPreview" hidden><div class="tools"><a id="bsPNG" download>Save PNG ↓</a><button id="bsHide" class="alt">Hide preview</button></div><img id="bsImage" alt="BreatheSafe engagement report poster" style="display:block;width:100%;max-width:540px;margin:16px auto"></div><div class="tools jump" id="staffTab"><button data-jump="equiz">Quiz</button><button data-jump="epoll">Poll</button><button data-jump="eother">Daily activity</button><button data-jump="edetail">Learning tools</button></div>
 <div id="staffResult"></div></div></dialog><script>
@@ -856,7 +878,7 @@ function report(d,from,to){
 }
 
 function clear(){
- seq++;clearTimeout(timer)
+ seq++;clearInterval(timer);editor.reset();choosePost();el("blogEditor").open=false;if(reader.open)reader.close()
  if(key)rpc('bs_report',{p_action:'logout',p_key:key}).catch(()=>{})
  discardPoster();key='';el('staffBack').hidden=true;el('staffExit').textContent='Close';form.reset();panel.hidden=true;form.hidden=false;result.textContent='';status.textContent='';form.querySelector('button').disabled=false
 }
@@ -891,7 +913,7 @@ form.onsubmit=async e=>{
  if(run!==seq)return
  if(!d.key){status.textContent=d.error||'Unable to sign in.';return}
  key=d.key;el('staffBack').hidden=false;form.hidden=true;panel.hidden=false;el('staffExit').textContent='Sign out'
- timer=setTimeout(()=>{clear();status.textContent='Session expired. Sign in again.'},1800000)
+ renew();timer=setInterval(renew,300000);schedule()
  await refresh()
  }catch{status.textContent='Could not sign in. Check your connection.'}
  finally{form.querySelector('button').disabled=false}
@@ -973,8 +995,91 @@ el('bsPrint').onclick=()=>{
  if(!posterData)return
  const p=window.open('','_blank')
  if(!p){window.print();return}
- p.document.open();p.document.write('<!doctype html><title>BreatheSafe engagement evidence</title><style>body{font:15px Arial;color:#103e50;margin:0}'+dlg.previousElementSibling.textContent+' #staffDesk{max-height:none;overflow:visible;width:100%;background:white}</style><div id="staffDesk">'+result.innerHTML+'</div>');p.document.close();p.focus();p.print()
+ p.document.open();p.document.write('<!doctype html><title>BreatheSafe engagement evidence</title><style>body{font:15px Arial;color:#103e50;margin:0}'+el('staffStyles').textContent+' #staffDesk{max-height:none;overflow:visible;width:100%;background:white}</style><div id="staffDesk">'+result.innerHTML+'</div>');p.document.close();p.focus();p.print()
 }
+const air=el('clearAir'),nav=el('featureNav'),card=el('storyCard'),reader=el('storyReader'),editor=el('blogForm'),titleField=el('blogTitle'),bodyField=el('blogText'),picker=el('blogPick'),note=el('blogNote')
+let posts=[],slide=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,cycle,version=0
+function put(parent,tag,str){const node=document.createElement(tag);node.textContent=str;parent.append(node);return node}
+function dateLabel(p){return p.published?new Date(p.published).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}):'Preview'}
+function readPost(p){
+ const page=el('storyPage');page.textContent=''
+ put(page,'small','BREATHE SAFE   /   '+dateLabel(p));put(page,'h2',p.title)
+ let list
+ for(let raw of p.body.split(/\r?\n/)){
+ let t=raw.trim();if(!t)continue
+ if(/^[-*] /.test(t)){if(!list)list=put(page,'ul','');put(list,'li',t.slice(2));continue}
+ list=null
+ if(/^#{1,3} /.test(t))put(page,'h3',t.replace(/^#+ /,''))
+ else if(/^https?:\/\/\S+$/i.test(t)){let a=put(page,'a',t);a.href=t;a.target='_blank';a.rel='noopener noreferrer'}
+ else put(page,'p',t)
+ }
+ reader.showModal();reader.scrollTop=0
+}
+el('storyClose').onclick=()=>reader.close()
+function schedule(){
+ clearTimeout(cycle)
+ if(!posts.length||paused||document.hidden||reader.open||dlg.open)return
+ cycle=setTimeout(()=>{if(air.querySelector('.board:focus-within,#airHint:focus-within')||!air.getClientRects().length||air.getBoundingClientRect().bottom<0)return schedule();showSlide(slide+1)},8500)
+}
+function showSlide(n){
+ slide=(n+posts.length+1)%(posts.length+1)
+ nav.hidden=!posts.length;air.classList.toggle('reading',!!slide)
+ el('featurePause').textContent=paused?'Play':'Pause'
+ card.hidden=!slide
+ if(slide){
+ let p=posts[slide-1];card.textContent=''
+ put(card,'small','CAMPUS BLOG   /   '+dateLabel(p));put(card,'h2',p.title)
+ put(card,'p',p.body.replace(/^#+ /gm,'').slice(0,240))
+ put(card,'button','Read article →').onclick=()=>readPost(p)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:340})
+ }
+ schedule()
+}
+reader.onclose=schedule;dlg.addEventListener('close',schedule)
+document.addEventListener('visibilitychange',schedule)
+el('featurePrev').onclick=()=>showSlide(slide-1)
+el('featureNext').onclick=()=>showSlide(slide+1)
+el('featurePause').onclick=()=>{paused=!paused;el('featurePause').textContent=paused?'Play':'Pause';schedule()}
+function pauseGame(e){if(e.target.closest('.board,#airHint')){paused=true;el('featurePause').textContent='Play';schedule()}}
+air.addEventListener('pointerdown',pauseGame,true);air.addEventListener('keydown',pauseGame,true)
+function choosePost(){
+ let p=posts.find(x=>x.id===picker.value)
+ titleField.value=p?p.title:'';bodyField.value=p?p.body:''
+ el('blogRemove').hidden=!p;el('blogSave').textContent=p?'Update article':'Publish article'
+ note.textContent=''
+}
+picker.onchange=choosePost
+function syncPosts(data){
+ posts=data.posts;picker.options.length=1
+ for(let p of posts)picker.add(new Option(p.title,p.id))
+ picker.value='';choosePost();showSlide(0)
+}
+async function loadBlog(){
+ let v=++version
+ try{let data=await rpc('bs_blog',{p_action:'list'});if(v===version&&data.posts){let draft=[titleField.value,bodyField.value];syncPosts(data);[titleField.value,bodyField.value]=draft}}
+ catch{note.textContent='Could not load articles. Reload the page to try again.'}
+}
+loadBlog()
+el('blogPreview').onclick=()=>{if(editor.reportValidity())readPost({title:titleField.value,body:bodyField.value})}
+async function saveBlog(action){
+ if(!key)return
+ let v=++version;el('blogFields').disabled=true;note.textContent='Saving…'
+ try{
+ let data=await rpc('bs_blog',{p_action:action,p_key:key,p_id:picker.value||null,p_title:titleField.value.trim(),p_body:bodyField.value.trim()})
+ if(v!==version)return
+ if(data.error){note.textContent=data.error;return}
+ syncPosts(data);note.textContent=action==='publish'?'Published on the homepage.':'Article deleted.'
+ }catch{note.textContent='Could not confirm the change. Check the website before retrying.'}
+ finally{el('blogFields').disabled=false}
+}
+editor.onsubmit=e=>{e.preventDefault();if(titleField.value.trim()&&bodyField.value.trim())saveBlog('publish');else note.textContent='Enter a title and article.'}
+el('blogRemove').onclick=()=>{if(picker.value&&confirm('Delete this published article permanently?'))saveBlog('withdraw')}
+async function renew(){
+ let k=key;if(!k)return
+ try{let r=await rpc('bs_blog',{p_action:'renew',p_key:k});if(k===key&&r.error){clear();status.textContent=r.error}}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renew()})
+
 if(location.hash==='#admin')open()
 window.addEventListener('hashchange',()=>{if(location.hash==='#admin')open()})
 window.addEventListener('pagehide',()=>{if(key||dlg.open)clear();if(dlg.open)dlg.close()})
