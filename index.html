@@ -214,7 +214,7 @@ main .sheet>#poll{padding:20px 4.5%!important}
 <circle cx="267" cy="199" r="177" fill="#effff9" opacity=".55"/><path fill="#77b6c1" opacity=".36" d="M0 352V270h42v-54h23v-18h6v-40h3v40h7v18h10v76h30v-45h39v65h180v-80h41v38h24v-102h11v-21h5v-50h3v50h5v21h8v113h23v-57h37v128Z"/>
 <g class="lungs" fill="#269d9f" stroke="#fff" stroke-width="6" stroke-linejoin="round"><path id="lung" d="M239 134Q227 66 187 105C125 156 106 323 151 320Q241 295 239 245Z"/><use href="#lung" transform="translate(510) scale(-1 1)"/></g>
 <g stroke="white" fill="none" stroke-linecap="round"><path d="M255 52V142Q255 158 199 203M255 142Q255 158 311 203" stroke-width="15"/><path id="branch" stroke-width="6" d="M220 183Q195 155 182 159M196 166l-4 -21M201 201l-37 13M201 202l-13 51M194 225l19 21"/><use href="#branch" transform="translate(510) scale(-1 1)"/><path id="flow" d="M12 282C118 203 198 387 331 297S467 263 502 269" stroke-width="6" opacity=".8"/><use href="#flow" y="19"/></g></svg>
-<div class="mist"></div></div><div id="airHint" aria-live="polite"></div><article id="storyCard" hidden></article><div id="featureNav" hidden><button id="featurePrev" aria-label="Previous slide">‹</button><button id="featurePause">Pause</button><button id="featureNext" aria-label="Next slide">›</button></div></div><svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="mist"></div></div><div id="airHint" aria-live="polite"></div><article id="storyCard" hidden></article><div id="featureNav" hidden><button id="featurePrev" aria-label="Previous slide">‹</button><button id="featurePause">Pause</button><button id="featureNext" aria-label="Next slide">›</button><button id="openArchive" hidden>Campus blog</button></div></div><svg class=wave viewBox="0 0 1000 63" preserveAspectRatio="none"><path fill="#7bc9ba" d="M0 35Q180 0 440 39T1000 0V63H0"/><path fill="#137c83" d="M0 53Q160 16 470 48T1000 15V63H0"/><path fill="#103e50" d="M0 62Q230 34 480 58T1000 36V63H0"/></svg><div class="turn"><span>01 &nbsp;/&nbsp; 10</span><a href="#air">Air quality <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=air><div class=tag>MALAYSIA • AIR QUALITY</div><div class=row><h2>Air near you</h2><a href="https://eqms.doe.gov.my/apims/main/" target=_blank rel=noopener>Malaysia’s official API ↗</a></div>
 <div class=controls><select id=place aria-label="Choose a location"></select><button id=loc>◎ Use my location</button><button class=alt id=refresh>Refresh</button></div>
 <style>
@@ -843,7 +843,15 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 <dialog id="storyReader" aria-label="Campus blog"><button id="storyClose">Close</button><article id="storyPage"></article></dialog>
 <style>
 #clearAir.reading>:is(.board,.airHead,#airHint){visibility:hidden;pointer-events:none}
-#featureNav{margin:8px auto 0}
+#featureNav{margin:8px auto 0;text-align:center}
+#featureNav #openArchive{background:#103e50;color:white}
+@media(max-width:420px){#clearAir #featureNav button{padding:6px 10px;margin:0 2px;font-size:13px}}
+#storyPage .blogEntry{display:block;width:100%;text-align:left;background:#e9f7f4;color:#103e50;border-radius:18px;padding:18px;margin:12px 0;white-space:normal;overflow-wrap:anywhere}
+#storyPage .blogEntry:hover{background:#d6efea}
+#storyPage .blogEntry strong{display:block;font-size:1.2em;line-height:1.3;margin:6px 0}
+#storyPage .blogEntry span{display:block;font:400 15px/1.5 Poppins,sans-serif}
+#storyPage .blogReturn{display:block;margin:0 0 16px;background:#e2f4f0;color:#086d70}
+#storyClose{z-index:2}
 #featureNav button{padding:6px 15px;min-height:36px;background:#ffffff99;color:#103e50;font:600 14px Poppins,sans-serif;margin:0 3px;border-radius:30px}
 #storyCard,#storyReader{background:#fbfffd;color:#103e50;border:none;border-radius:26px;box-shadow:0 12px 35px #103e5014;font-family:Poppins,Arial,sans-serif;overflow-wrap:anywhere}
 #storyCard:not([hidden]){position:absolute;inset:0 3% 50px;padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;overflow:auto}
@@ -1289,8 +1297,26 @@ el('blogPhoto').onchange=async e=>{
  }catch(err){note.textContent=err.message==='space'?'Make space in your article first.':'Upload failed. Try a smaller JPEG or PNG.'}
  finally{URL.revokeObjectURL(url);input.value='';el('blogFields').disabled=false}
 }
+function archive(){
+ clearTimeout(cycle)
+ const page=el('storyPage');page.textContent=''
+ put(page,'small','BREATHE SAFE   /   ALL ARTICLES')
+ put(page,'h2','Campus blog')
+ for(const p of posts){
+ const entry=put(page,'button','');entry.className='blogEntry'
+ put(entry,'small',dateLabel(p))
+ put(entry,'strong',p.title+' →')
+ const excerpt=p.body.replace(/^!\[photo:[^\]]+\].*$/gm,'').replace(/^#+ /gm,'').trim()
+ if(excerpt)put(entry,'span',excerpt.slice(0,110)+(excerpt.length>110?'…':''))
+ entry.onclick=()=>{measure('card_open','article');readPost(p)}
+ }
+ if(!reader.open)reader.showModal()
+ el('storyClose').focus({preventScroll:true});reader.scrollTop=0
+}
+el('openArchive').onclick=archive
 function readPost(p){
  const page=el('storyPage');page.textContent=''
+ if(p.id)addBtn(page,'← All articles',archive).className='blogReturn'
  put(page,'small','BREATHE SAFE   /   '+dateLabel(p));put(page,'h2',p.title)
  let list
  for(let raw of p.body.split(/\r?\n/)){
@@ -1303,7 +1329,7 @@ function readPost(p){
  else if(/^https?:\/\/\S+$/i.test(t)){let a=put(page,'a',t);a.href=t;a.target='_blank';a.rel='noopener noreferrer'}
  else put(page,'p',t)
  }
- reader.showModal();reader.scrollTop=0
+ if(!reader.open)reader.showModal();el("storyClose").focus({preventScroll:true});reader.scrollTop=0
  if(p.id){articleFeedback(p.id,page);addBtn(block(page,'bsInline'),'Share article ↗',()=>share('article',p));comments(page,p.id)}
 }
 const tokenCache=new Map()
@@ -1441,7 +1467,7 @@ function choosePost(){
 }
 picker.onchange=choosePost
 function syncPosts(data){
- posts=data.posts;picker.options.length=1
+ posts=data.posts;el("openArchive").hidden=!posts.length;picker.options.length=1
  for(let p of posts)picker.add(new Option(p.title,p.id))
  picker.value='';choosePost();showSlide(0)
 }
