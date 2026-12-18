@@ -122,6 +122,27 @@ main .sheet>#poll{padding:20px 4.5%!important}
 #poll #message{font-size:12px;line-height:1.4}
 }
 @media(max-width:335px){#poll .pollHead h2{font-size:16px}#poll #pick{font-size:11px;padding-left:7px}}
+</style><style>
+#routine [hidden]{display:none!important}
+#checkModes{display:flex;gap:4px;padding:4px;border-radius:30px;background:#e5f5f1;margin:9px 0 16px;max-width:460px}
+#checkModes button{flex:1;background:transparent;color:#15515a;font-size:clamp(12px,3.4vw,15px);padding:10px 3px;min-height:44px}
+#checkModes [aria-pressed=true]{background:#103e50;color:white}
+#dailyPanel{display:flex;flex-direction:column}
+#routine #controlPanel h2{font-size:clamp(25px,3.1vw,40px);line-height:1.15;margin:0}
+#controlPanel p{margin:9px 0 14px}
+#controlCard{background:#edf8f5;border-radius:20px;padding:clamp(15px,3vw,25px)}
+#controlCard h3{font-size:clamp(18px,2vw,24px);line-height:1.35;margin:12px 0;outline:none}
+#controlCard small,#controlPanel>small{display:block;margin:9px 0;color:#395e66}
+#controlPanel a{color:#09686a;text-decoration:underline}
+#controlCard .answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#controlCard .devices{grid-template-columns:1fr}
+#controlCard button{min-height:44px;padding:10px 14px}
+#controlCard .devices button{border-radius:14px;text-align:left;font-size:14px}
+#controlCard .back{background:transparent;color:#145960;padding:8px 0 0}
+#controlCard .steps{display:flex;gap:5px;margin-top:8px}
+#controlCard i{height:5px;flex:1;background:#cfe5df;border-radius:8px}
+#controlCard i.done{background:#08787a}
+@media(prefers-reduced-motion:no-preference){#controlCard article{animation:checkIn .22s ease-out}@keyframes checkIn{from{opacity:.3;transform:translateY(5px)}}}
 </style><header><a class=brand href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="BreatheSafe on Instagram @breathe.safe__ (opens in a new tab)"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#dash">Play</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
 <main><div class="sheet"><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><a class=cta href="#air">Check my air ↓</a> <button type=button id=siteAudio aria-pressed=false style="font-size:13px;padding:10px 13px;margin:5px 0;background:#e5f5ef;color:#105461;border:1px solid #93c8be">♫ Sound off</button><script>
 ;(()=>{
@@ -187,14 +208,52 @@ main .sheet>#poll{padding:20px 4.5%!important}
 <details><summary>How do I read these numbers?</summary><p>US AQI ranges from good (0–50) to moderate (51–100), unhealthy for sensitive groups (101–150), unhealthy (151–200), very unhealthy (201–300) and hazardous (301+). People with asthma may be more sensitive to pollution. A low reading cannot guarantee symptom-free exercise.</p>PM₂.₅ and PM₁₀ are airborne particles. The gases shown are ozone, nitrogen dioxide, sulphur dioxide and carbon monoxide. Regional models can miss local smoke and nearby traffic. Nearby towns may share the same estimate.</details>
 <details><summary>Location privacy</summary>Selected coordinates are sent to Open-Meteo for forecasts. Map tiles are requested from OpenStreetMap for the visible area. GPS is rounded to two decimal places. Station distances are calculated on this device. This page does not save your location, quiz answers or checklist. Community poll votes are saved separately.</details><div class="turn"><span>03 &nbsp;/&nbsp; 10</span><a href="#dash">Campus Dash <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=dash><div class=tag>3D CAMPUS RUN · 2 MODES</div><h2>BreatheSafe<br><em>DASH</em></h2><p>Race 570 m to class or try Endless Run. How far can you go as the pace picks up?</p><a class=cta id=runNow href="./game/">Play now &nbsp; ▶</a><small>Swipe on mobile · Arrow keys on desktop</small><div class="turn"><span>04 &nbsp;/&nbsp; 10</span><a href="#routine">Checklist <i aria-hidden="true">↓</i></a></div></section></div>
-<div class="sheet"><section id=routine><div class=tag>DAILY CHECKLIST</div><h2>Before you head out</h2><button id=openBag aria-haspopup="dialog"><span><svg viewBox="0 0 220 186" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="sea" x2=".85" y2="1"><stop stop-color="#34bdb1"/><stop offset="1" stop-color="#006168"/></linearGradient><linearGradient id="pouch" x2=".1" y2="1"><stop stop-color="#ffdb81"/><stop offset="1" stop-color="#ec9c36"/></linearGradient></defs>
+<div class="sheet"><section id=routine><div class=tag>MY ASTHMA CHECK</div><div id=checkModes role=group aria-label="Choose a check"><button aria-pressed=true aria-controls=dailyPanel>Daily Checklist</button><button aria-pressed=false aria-controls=controlPanel>Asthma Control</button></div><div id=dailyPanel><h2>Before you head out</h2><button id=openBag aria-haspopup="dialog"><span><svg viewBox="0 0 220 186" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="sea" x2=".85" y2="1"><stop stop-color="#34bdb1"/><stop offset="1" stop-color="#006168"/></linearGradient><linearGradient id="pouch" x2=".1" y2="1"><stop stop-color="#ffdb81"/><stop offset="1" stop-color="#ec9c36"/></linearGradient></defs>
 <ellipse cx="110" cy="166" rx="103" ry="15" fill="#644935" opacity=".2"/>
 <g stroke="#093f4b" stroke-width="10" fill="none"><rect x="84" y="10" width="52" height="48" rx="17"/><path d="M65 42Q9 12 30 145M155 42Q211 12 190 145"/></g>
 <g fill="#0b747a"><rect x="11" y="99" width="42" height="63" rx="12"/><rect x="167" y="99" width="42" height="63" rx="12"/></g>
 <path fill="url(#sea)" stroke="#0d515b" stroke-width="3" d="M31 61Q32 23 110 22Q188 23 189 61L191 146Q192 173 110 175Q28 173 29 146Z"/>
 <g id="mouth"><ellipse cx="110" cy="56" rx="78" ry="34" fill="#155961" stroke="#82dfc8" stroke-width="5"/><ellipse cx="110" cy="61" rx="69" ry="25" fill="#0b3646"/><path d="M44 69Q110 102 176 69" fill="none" stroke="#ffe3a1" stroke-width="3" stroke-dasharray="3 3"/><rect x="168" y="64" width="9" height="23" rx="4" fill="#ffc85a" transform="rotate(-23 170 68)"/></g>
 <rect x="51" y="104" width="118" height="56" rx="16" fill="#084952"/><rect x="51" y="99" width="118" height="56" rx="16" fill="url(#pouch)"/><path d="M57 112H163" stroke="#ad652a" stroke-width="3"/><rect x="67" y="110" width="6" height="15" rx="3" fill="white"/><circle cx="110" cy="133" r="16" fill="#116872"/><path d="M100 128q5-4 10 0t10 0m-20 5q5-4 10 0t10 0m-20 5q5-4 10 0t10 0" stroke="white" fill="none" stroke-width="2.3" stroke-linecap="round"/></svg></span><span><b>My Little Desasiswa</b><small>Haze &amp; asthma · Practise 5 campus situations</small></span><i aria-hidden=true>▶︎</i></button><p id=count></p><progress max=4 value=0></progress>
-<label><input type=checkbox>I checked the local air quality.</label><label><input type=checkbox>I reviewed my asthma action plan.</label><label><input type=checkbox>I packed my prescribed reliever.</label><label><input type=checkbox>I have an indoor alternative if the haze gets worse.</label><br><button id=reset class=alt>Reset checklist</button><div class="turn"><span>05 &nbsp;/&nbsp; 10</span><a href="#quiz">Quiz <i aria-hidden="true">↓</i></a></div></section></div>
+<label><input type=checkbox>I checked the local air quality.</label><label><input type=checkbox>I reviewed my asthma action plan.</label><label><input type=checkbox>I packed my prescribed reliever.</label><label><input type=checkbox>I have an indoor alternative if the haze gets worse.</label><br><button id=reset class=alt>Reset checklist</button></div><div id=controlPanel hidden><h2>How well is your asthma controlled?</h2><p>Think about the past four weeks.</p><div id=controlCard></div><small>For adults with asthma. This check cannot diagnose asthma or assess an attack. If you’re struggling to breathe or speak, call <b>999</b> now.</small><small>Answers stay on this page only. · <a href="https://ginasthma.org/wp-content/uploads/2025/11/GINA-Summary-Guide-2025-WEB_FINAL-WMS.pdf#page=12" target="_blank" rel="noopener noreferrer">GINA symptom check ↗</a></small></div><div class="turn"><span>05 &nbsp;/&nbsp; 10</span><a href="#quiz">Quiz <i aria-hidden="true">↓</i></a></div></section></div><script>
+;(()=>{
+const card=document.getElementById('controlCard'),modes=document.querySelectorAll('#checkModes button')
+const questions=['Did you have daytime asthma symptoms more than twice a week?','Did asthma wake you up at night, even once?','Did you use your SABA reliever for symptoms more than twice a week?','Did asthma limit any activity, such as walking to class or playing sports?']
+const labels=['frequent daytime symptoms','night waking','frequent SABA use','limits on daily activities']
+let step=0,answers=[],device=''
+modes.forEach((b,i)=>b.onclick=()=>{
+ modes.forEach((x,k)=>{x.setAttribute('aria-pressed',String(i===k));document.getElementById(x.getAttribute('aria-controls')).hidden=i!==k})
+ if(i&&!card.children.length)render(false)
+})
+function render(focus=true){
+ const n=step===3?2:Math.min(step,3),type=step===2,done=step===5
+ let title=questions[n],note='',options=['Yes','No']
+ if(type){
+ title='Which inhaler do you use for quick relief?'
+ note='Check the medicine name on the label. If you use both or are unsure, choose the last option.'
+ options=['SABA (e.g. salbutamol)','ICS-formoterol (e.g. budesonide-formoterol)','Other, none or not sure']
+ }else if(step===3)note='Do not count doses taken before exercise to prevent symptoms.'
+ if(done){
+ const signs=labels.filter((_,i)=>answers[i]),count=signs.length
+ const scored=device==='saba'
+ title=!scored?'Your symptom review':count===0?'Well controlled':count<3?'Partly controlled':'Uncontrolled'
+ note=scored?'You answered Yes to '+count+' of 4 questions. ':device==='ics'?'The SABA question does not apply to your reliever. No four-question score is shown. ':'We skipped the SABA question because the reliever type was not confirmed. No score is shown. '
+ note+=count?'You reported '+signs.join(', ')+'. ':''
+ note+=count?'Arrange '+(count>=3?'a prompt':'an')+' asthma review with your healthcare professional.':scored?'Keep following your prescribed treatment and asthma action plan.':'Review your symptoms and reliever with a healthcare professional.'
+ options=['Start again']
+ }
+ card.innerHTML='<article><div class=tag>'+(done?'PAST FOUR WEEKS':'0'+(n+1)+' / 04'+(type?' · RELIEVER TYPE':''))+'</div><div class=steps aria-hidden=true>'+[0,1,2,3].map(i=>'<i class="'+(i<=n?'done':'')+'"></i>').join('')+'</div><h3 tabindex="-1">'+title+'</h3>'+(note?'<p>'+note+'</p>':'')+'<div class="answers'+(type||done?' devices':'')+'">'+options.map(t=>'<button>'+t+'</button>').join('')+'</div>'+(step?'<button class=back>← Back</button>':'')+'</article>'
+ card.querySelectorAll('.answers button').forEach((b,i)=>b.onclick=()=>{
+ if(done){answers=[];device='';step=0}
+ else if(type){device=['saba','ics','other'][i];answers[2]=null;step=i===0?3:4}
+ else{answers[n]=i===0;step++}
+ render()
+ })
+ if(step)card.querySelector('.back').onclick=()=>{step=step===4&&device!=='saba'?2:step-1;render()}
+ if(focus)card.querySelector('h3').focus({preventScroll:true})
+}
+})()
+</script>
 <div class="sheet"><section id=quiz><div class=tag>ASTHMA & HAZE QUIZ</div><div id=game aria-live=polite></div><div class="turn"><span>06 &nbsp;/&nbsp; 10</span><a href="#myths">Myth vs Fact <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=myths><div class=tag>MYTH VS FACT</div><div id=card aria-live=polite></div><div class="turn"><span>07 &nbsp;/&nbsp; 10</span><a href="#poll">Poll <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=poll><div class=pollHead><div class=tag>COMMUNITY POLL</div><h2>Asthma &amp; haze</h2><p id=pProgress></p><div class=controls><select id=pick aria-label="Choose a poll"></select></div></div>
