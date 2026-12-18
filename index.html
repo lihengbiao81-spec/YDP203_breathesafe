@@ -746,7 +746,8 @@ leaf.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-st
 #staffDesk *{box-sizing:border-box}
 #staffDesk .tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #staffDesk .staffHead{background:#103e50;padding:14px 4%;color:white;justify-content:space-between}
-#staffDesk .staffHead b{font-size:18px}
+#staffDesk .staffHead b{font-size:18px;margin-right:auto}#staffDesk #staffBack[hidden]{display:none}
+@media(max-width:520px){#staffDesk .staffHead b{flex-basis:100%}#staffDesk .staffHead{flex-wrap:wrap}}
 #staffDesk button,#staffDesk input{font:600 14px Poppins,Arial,sans-serif;min-height:42px;padding:9px 15px}
 #staffDesk input{border-radius:12px;border:1px solid #96bfbb;max-width:100%;background:white;color:#103e50}
 #staffDesk label{display:block;padding:0;margin:0;border:none;font-weight:600}
@@ -792,7 +793,7 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 }
 </style>
 <dialog id="staffDesk" aria-label="BreatheSafe admin">
-<div class="staffHead tools"><b>BreatheSafe · Admin</b><button id="staffExit">Close</button></div>
+<div class="staffHead tools"><b>BreatheSafe · Admin</b><button id="staffBack" hidden>Back to site</button><button id="staffExit">Close</button></div>
 <div role=status id="staffStatus"></div>
 <form id="staffForm" method="dialog"><h2>Campaign insights</h2><p>Team access only</p><label>Username<input id="staffName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label><label>Password<input type="password" id="staffPass" autocomplete="current-password" required maxlength="72"></label><button type="submit">Sign in</button></form>
 <div class="bodyBox" hidden id="staffPanel">
@@ -857,16 +858,17 @@ function report(d,from,to){
 function clear(){
  seq++;clearTimeout(timer)
  if(key)rpc('bs_report',{p_action:'logout',p_key:key}).catch(()=>{})
- discardPoster();key='';el('staffExit').textContent='Close';form.reset();panel.hidden=true;form.hidden=false;result.textContent='';status.textContent='';form.querySelector('button').disabled=false
+ discardPoster();key='';el('staffBack').hidden=true;el('staffExit').textContent='Close';form.reset();panel.hidden=true;form.hidden=false;result.textContent='';status.textContent='';form.querySelector('button').disabled=false
 }
 function open(){
  if(dlg.open)return
  before=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden'
- dlg.showModal();el('staffName').focus()
+ dlg.showModal();el(key?'staffBack':'staffName').focus()
 }
-dlg.onclose=()=>{clear();document.documentElement.style.overflow=before;if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}
+dlg.onclose=()=>{if(!key)clear();document.documentElement.style.overflow=before;if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}
 el('staffEntry').onclick=open
-el('staffExit').onclick=()=>dlg.close()
+el('staffBack').onclick=()=>dlg.close()
+el('staffExit').onclick=()=>{if(key)clear();dlg.close()}
 async function refresh(){
  const from=el('bsFrom').value,to=el('bsTo').value,run=++seq
  if(from&&to&&from>to){status.textContent='Check your date range.';return}
@@ -888,7 +890,7 @@ form.onsubmit=async e=>{
  const d=await p
  if(run!==seq)return
  if(!d.key){status.textContent=d.error||'Unable to sign in.';return}
- key=d.key;form.hidden=true;panel.hidden=false;el('staffExit').textContent='Sign out'
+ key=d.key;el('staffBack').hidden=false;form.hidden=true;panel.hidden=false;el('staffExit').textContent='Sign out'
  timer=setTimeout(()=>{clear();status.textContent='Session expired. Sign in again.'},1800000)
  await refresh()
  }catch{status.textContent='Could not sign in. Check your connection.'}
@@ -975,6 +977,6 @@ el('bsPrint').onclick=()=>{
 }
 if(location.hash==='#admin')open()
 window.addEventListener('hashchange',()=>{if(location.hash==='#admin')open()})
-window.addEventListener('pagehide',()=>{if(dlg.open){clear();dlg.close()}})
+window.addEventListener('pagehide',()=>{if(key||dlg.open)clear();if(dlg.open)dlg.close()})
 })()
 </script></html>
