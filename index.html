@@ -787,7 +787,7 @@ dialog #quickFeedback span{display:none}
 </style>
 <button id="quickFeedback" type="button" aria-label="Exit feedback" title="Exit feedback" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H10l-6 4v-4a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3Z"/><path d="M8 9h.1M16 9h.1M8 12q4 4 8 0"/></svg><span>Feedback</span></button>
 <dialog id="exitDialog" aria-labelledby="exitHeading"><div id="exitTop"><b class="tag">EXIT FEEDBACK</b><button id="exitClose" class="alt">Close</button></div><div id="exitBody"></div></dialog>
-<dialog id="bsSocial" aria-labelledby="socialTitle"><div id="socialTop"><b class="tag">BREATHE SAFE</b><button id="socialClose" class="alt">Close</button></div><div id="socialBody"></div></dialog><style id="staffStyles">
+<style>.commentBox{margin-top:24px;padding-top:18px;border-top:1px solid #beded9;overflow-wrap:anywhere}.commentBox input,.commentBox textarea{display:block;width:100%;box-sizing:border-box;border-radius:14px;padding:12px;font:inherit;font-size:16px;color:#103e50;background:white;border:1px solid #a3c9c4;margin:12px 0}.commentBox textarea{min-height:90px}.commentBox article{background:#e9f7f5;padding:16px;border-radius:18px;margin-top:12px}.commentBox article p{white-space:pre-wrap;margin:8px 0}#storyPage figcaption{font-size:.9em;margin-top:8px;color:#35615e}#modNotes article{overflow-wrap:anywhere}</style><dialog id="bsSocial" aria-labelledby="socialTitle"><div id="socialTop"><b class="tag">BREATHE SAFE</b><button id="socialClose" class="alt">Close</button></div><div id="socialBody"></div></dialog><style id="staffStyles">
 #staffDesk{background:#f1f8f6;color:#103e50;border:0;padding:0;margin:auto;width:96vw;max-width:1080px;top:0;bottom:0;max-height:94vh;max-height:94dvh;border-radius:22px;overscroll-behavior:contain;font:500 15px/1.5 Poppins,Arial,sans-serif}
 #staffDesk::backdrop{background:#082f40ca}
 #staffDesk [hidden]{display:none!important}
@@ -904,7 +904,7 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 <div role=status id="staffStatus"></div>
 <form id="staffForm" method="dialog"><h2>Campaign insights</h2><p>Team access only</p><label>Username<input id="staffName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label><label>Password<input type="password" id="staffPass" autocomplete="current-password" required maxlength="72"></label><button type="submit">Sign in</button></form>
 <div class="bodyBox" hidden id="staffPanel">
-<details id="modWall"><summary>Community wall · Review notes</summary><div id="modNotes"></div></details><details id="blogEditor"><summary>Campus blog · Write or edit</summary><form id="blogForm"><fieldset id="blogFields"><select id="blogPick" aria-label="Article"><option value="">New article</option></select><label>Title<input required maxlength="120" id="blogTitle"></label><label>Article<textarea required maxlength="18000" rows="9" id="blogText" placeholder="Write or paste your article here."></textarea></label><p>Start a heading with ## and a list item with - followed by a space. Put links on separate lines.</p><div class="tools"><button type="button" class="alt" id="blogPreview">Preview</button><button id="blogSave">Publish article</button><button hidden type="button" id="blogRemove">Delete article</button></div></fieldset><span id="blogNote" role="status"></span></form></details>
+<details id="modWall"><summary>Blog & community · Manage comments</summary><div id="modNotes"></div></details><details id="blogEditor"><summary>Campus blog · Write or edit</summary><form id="blogForm"><fieldset id="blogFields"><select id="blogPick" aria-label="Article"><option value="">New article</option></select><label>Title<input required maxlength="120" id="blogTitle"></label><label>Article<textarea required maxlength="18000" rows="9" id="blogText" placeholder="Write or paste your article here."></textarea></label><label>Insert photo at cursor<input id="blogPhoto" type="file" accept="image/*"></label><p>Keep the photo marker on its own line. Add a caption after the marker or delete the line to remove it.</p><p>Start a heading with ## and a list item with - followed by a space. Put links on separate lines.</p><div class="tools"><button type="button" class="alt" id="blogPreview">Preview</button><button id="blogSave">Publish article</button><button hidden type="button" id="blogRemove">Delete article</button></div></fieldset><span id="blogNote" role="status"></span></form></details>
 <div class="tools filters"><label>From<input type=date id="bsFrom"></label><label>Through<input type=date id="bsTo"></label><button id="bsRefresh">Apply / refresh</button><button id="bsReset" class="alt">All dates</button><button id="bsExport">Reach poster</button><button id="bsImpact">Impact poster</button><button id="bsPrint">Print / PDF</button></div>
 <div id="bsPreview" hidden><div class="tools"><a id="bsPNG" download>Save PNG ↓</a><button id="bsHide" class="alt">Hide preview</button></div><img id="bsImage" alt="BreatheSafe engagement report poster" style="display:block;width:100%;max-width:540px;margin:16px auto"></div><div class="tools jump" id="staffTab"><button data-jump="ecommunity">Engagement</button><button data-jump="equiz">Quiz</button><button data-jump="epoll">Poll</button><button data-jump="eother">Daily activity</button><button data-jump="edetail">Learning tools</button></div>
 <div id="staffResult"></div></div></dialog><script>
@@ -954,11 +954,11 @@ function report(d,from,to){
  const interactions=responses+shares+cm.comments+cm.hearts+views+likes+['aircta','station','refresh','dust','run','check','room','discover','care','postcard','book','myth','ig','vote','skip','answer','retry'].reduce((n,k)=>n+Number(stat(k).n),0)
  let html='<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>'+range+' · Generated '+stamp+' MYT</p><h3>Website activity</h3>'+cards([['Interactions',interactions],['Visitors',stat('visit').n]])+
  '<p class="reportNote">Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.</p>'
- html+='<div class="sBlock" id="ecommunity"><h2>Reach &amp; engagement</h2>'+cards([['Feature impressions',impressions],['Likes',allLikes],['Approved comments',cm.comments],['Share actions',shares],['Shared link visits',events.referral||0]])+
- '<p>Feature impressions count homepage slides at least 50% visible for one second. Likes include articles and approved notes. Share actions are not confirmed deliveries.</p><p>Engagement per feature impression: '+rate+' (sitewide likes + approved comments + share actions divided by feature impressions). This is an activity ratio, not a percentage of people.</p>'+
+ html+='<div class="sBlock" id="ecommunity"><h2>Reach &amp; engagement</h2>'+cards([['Feature impressions',impressions],['Likes',allLikes],['Comments',cm.comments],['Share actions',shares],['Shared link visits',events.referral||0]])+
+ '<p>Feature impressions count homepage slides at least 50% visible for one second. Likes include articles and comments. Share actions are not confirmed deliveries.</p><p>Engagement per feature impression: '+rate+' (sitewide likes + comments + share actions divided by feature impressions). This is an activity ratio, not a percentage of people.</p>'+
  table(['Sharing','Actions'],[['WhatsApp clicks',events.wa||0],['Links copied',events.copy||0],['System shares returned',events.native||0],['QR displays',events.qr||0]])+
  '<p>Share actions by location</p>'+table(['Location','Actions'],['home','quiz','article','room','wall'].map((v,i)=>[['Homepage','Quiz','Blog','Dorm','Wall'][i],cm.shares[v]||0]))+
- '<p>Approved comments are grouped by submission date. Pending review: '+cm.pending+'. Wall likes: '+cm.hearts+'.</p>'+
+ '<p>Comments are grouped by submission date. Wall likes: '+cm.hearts+'.</p>'+
  '<h3>Exit feedback · '+responses+' responses</h3>'+cards([['Reported better understanding',awareness],['Plan to check air quality',intent]])+
  feedbackRows.map((rows,i)=>'<h4>'+survey[i][0]+'</h4>'+table(['Response','Count','Share'],rows)).join('')+'<p>Better understanding includes “Yes, a lot” and “A little”. Intent counts “Yes”. These are self-reports.</p></div>'
  html+=section(0,'Asthma & haze quiz','quiz',49116467412)+cards([['Sessions answering',sn('answer')],['Answers incl. retries',attempts],['Correct answers',ticks],['Accuracy',pct(ticks,attempts)],['Finished rounds',complete],['Mean score / 4',complete?(fin.reduce((a,x)=>a+x.n*x.val,0)/complete).toFixed(2):'—'],['All 3 rounds · sessions',d.full],['3-round completion',pct(d.full,sn('answer'))],['Retry taps',stat('retry').n]])
@@ -1083,7 +1083,7 @@ async function exportEvidence(impact){
  }
  if(!impact){
  section(521,'01','Homepage visibility','One impression per slide exposure of at least 50% for one second.',[[d.impressions,'Impressions'],[d.articleImpressions,'Article impressions'],[d.views,'Article views'],[d.ctr,'Card click rate']])
- section(677,'02','Community engagement','Share actions include copies, WhatsApp clicks and system shares.',[[d.allLikes,'Likes'],[d.comments,'Approved comments'],[d.shares,'Share actions'],[d.referrals,'Shared link visits']])
+ section(677,'02','Community engagement','Share actions include copies, WhatsApp clicks and system shares.',[[d.allLikes,'Likes'],[d.comments,'Comments'],[d.shares,'Share actions'],[d.referrals,'Shared link visits']])
  text('Share actions do not confirm delivery. Likes include articles and community notes.',40,868,16,720,teal)
  }else{
  section(521,'01','Asthma & haze quiz','Completion counts answering sessions finishing all three rounds.',[[d.quiz,'Quiz sessions'],[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.completion,'Completion']])
@@ -1156,27 +1156,36 @@ el('bsShareHome').onclick=()=>share()
 function wall(){
  panelTitle('Community wall')
  put(sb,'p','What would you like other students to know about haze and asthma?')
- put(sb,'small','Anonymous notes are reviewed before publication. Leave out names, contact details and private health information.')
- let field=put(sb,'textarea','');field.placeholder='Leave a note for other students…';field.maxLength=280;field.setAttribute('aria-label','Your anonymous note')
- let row=block(sb),out=message(sb),notes=block(sb,'notes'),request=uid(),run=++wallRun
- const submit=addBtn(row,'Send for review',async()=>{
+ comments(sb,null)
+}
+function comments(parent,id){
+ const sb=block(parent,'commentBox')
+ if(id)put(sb,'h3','Comments')
+ put(sb,'small','Comments appear publicly right away. Keep contact and health details private.')
+ const name=put(sb,'input','');name.placeholder='Nickname (optional) · Anonymous if blank';name.maxLength=32;name.setAttribute('aria-label','Optional nickname')
+ let field=put(sb,'textarea','');field.placeholder='Write a comment…';field.maxLength=280;field.setAttribute('aria-label','Your comment')
+ let row=block(sb),out=message(sb),notes=block(sb,'notes'),request=uid(),run=0
+ const submit=addBtn(row,'Post comment',async()=>{
  if(field.value.trim().length<2){out.textContent='Write at least two characters.';return}
  submit.disabled=true;field.readOnly=true
- try{await community('submit',{who:request,body_text:field.value.trim()});field.value='';field.hidden=true;field.style.display='none';submit.hidden=true;out.textContent='Thank you. Your note is waiting for review.'}
+ try{await community('submit',{who:request,item:id,src:name.value.trim(),body_text:field.value.trim()});request=uid();field.value='';out.textContent='Comment posted.';refresh()}
+
  catch{submit.disabled=false;field.readOnly=false;out.textContent='Could not confirm your note. Try again.'}
+ finally{submit.disabled=false;field.readOnly=false}
  },false)
- addBtn(row,'Share',()=>share('wall'))
+ if(!id)addBtn(row,'Share',()=>share('wall'))
  const who=ident('wallID')
  function draw(data){
- if(run!==wallRun)return
+ if(!sb.isConnected)return
  notes.textContent=''
- if(!data.notes.length)put(notes,'p','Be the first to leave a note.')
+ if(!data.notes.length)put(notes,'p','Be the first to comment.')
  for(const n of data.notes){
- let a=put(notes,'article','');put(a,'small','Anonymous · '+n.day);put(a,'p',n.body)
- const b=addBtn(a,(n.liked?'♥ Liked':'♡ Like')+' · '+n.likes,async()=>{b.disabled=true;try{let result=await community(n.liked?'undo':'heart',{item:n.id,who});if(run!==wallRun)return;let x=result.notes.find(t=>t.id===n.id);if(x){Object.assign(n,x);b.textContent=(n.liked?'♥ Liked':'♡ Like')+' · '+n.likes;b.setAttribute('aria-pressed',String(n.liked))}else a.remove()}catch{b.textContent='Try again'}finally{b.disabled=false}})
+ let a=put(notes,'article','');put(a,'small',(n.nickname||'Anonymous')+' · '+n.day);put(a,'p',n.body)
+ const b=addBtn(a,(n.liked?'♥ Liked':'♡ Like')+' · '+n.likes,async()=>{b.disabled=true;try{let result=await community(n.liked?'undo':'heart',{item:n.id,who});if(!sb.isConnected)return;let x=result.notes.find(t=>t.id===n.id);if(x){Object.assign(n,x);b.textContent=(n.liked?'♥ Liked':'♡ Like')+' · '+n.likes;b.setAttribute('aria-pressed',String(n.liked))}else a.remove()}catch{b.textContent='Try again'}finally{b.disabled=false}})
  b.setAttribute('aria-pressed',String(n.liked))
  }}
- community('list',{who}).then(draw).catch(()=>put(notes,'p','Unable to load notes. Reopen to retry.'))
+ function refresh(){let seq=++run;community('list',{who,item:id}).then(data=>{if(seq===run)draw(data)}).catch(()=>{if(seq===run)put(notes,'p','Unable to load comments. Reopen to retry.')})}
+ refresh()
 }
 el('visitWall').onclick=wall
 const exitBox=el('exitDialog'),quick=el('quickFeedback')
@@ -1242,14 +1251,44 @@ async function moderate(act='queue',item=null){
  mod.textContent='Loading…'
  try{let data=await community(act,{k:current,item});if(current!==key)return;mod.textContent=''
  if(!data.notes.length)put(mod,'p','No notes yet.')
- for(let n of data.notes){const a=put(mod,'article','');put(a,'b',(n.approved?'Published':'Pending')+' · '+n.day);put(a,'p',n.body)
- if(!n.approved)addBtn(a,'Approve',()=>moderate('approve',n.id),false)
+ for(let n of data.notes){const a=put(mod,'article','');put(a,'b',(n.article||'Community wall')+' · '+(n.nickname||'Anonymous')+' · '+n.day);put(a,'p',n.body)
+
  addBtn(a,'Delete',()=>{if(confirm('Delete this note and its likes?'))moderate('delete',n.id)})}
  if(act!=='queue')refresh()
  }catch{mod.textContent='Could not load notes. Reopen to retry.'}
 }
 el('modWall').ontoggle=()=>{if(el('modWall').open)moderate()}
 function dateLabel(p){return p.published?new Date(p.published).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}):'Preview'}
+async function showPhoto(parent,id,caption){
+ const fig=put(parent,'figure','');fig.style.margin='24px 0'
+ const img=put(fig,'img','');img.alt=caption||'Campus blog photo';img.style.cssText='width:100%;height:auto;border-radius:18px;display:block'
+ if(caption)put(fig,'figcaption',caption)
+ try{let data=await rpc('bs_blog',{p_action:'image',p_id:id,p_key:key||null});if(!data.url.startsWith('data:image/jpeg;base64,'))throw Error();img.src=data.url}catch{img.replaceWith('Photo unavailable')}
+}
+el('blogPhoto').onchange=async e=>{
+ const input=e.target,file=input.files[0];if(!file||!key)return
+ const start=bodyField.selectionStart,session=key
+ el('blogFields').disabled=true;note.textContent='Preparing photo…'
+ const url=URL.createObjectURL(file)
+ try{
+ if(bodyField.value.length+50>18000)throw Error('space')
+ const im=new Image();im.src=url;await im.decode()
+ let canvas=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(im.naturalWidth,im.naturalHeight))
+ let jpeg
+ for(let i=0;i<4;i++){
+ canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));canvas.height=Math.max(1,Math.round(im.naturalHeight*scale))
+ let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)
+ jpeg=canvas.toDataURL('image/jpeg',.84);if(jpeg.length<1400000)break;scale*=.72
+ }
+ if(session!==key)return
+ const res=await rpc('bs_blog',{p_action:'upload',p_key:key,p_body:jpeg})
+ if(session!==key)return
+ if(!res.id)throw Error()
+ bodyField.setRangeText('\n![photo:'+res.id+'] \n',start,start,'end')
+ note.textContent='Photo inserted. Preview before publishing.'
+ }catch(err){note.textContent=err.message==='space'?'Make space in your article first.':'Upload failed. Try a smaller JPEG or PNG.'}
+ finally{URL.revokeObjectURL(url);input.value='';el('blogFields').disabled=false}
+}
 function readPost(p){
  const page=el('storyPage');page.textContent=''
  put(page,'small','BREATHE SAFE   /   '+dateLabel(p));put(page,'h2',p.title)
@@ -1258,12 +1297,14 @@ function readPost(p){
  let t=raw.trim();if(!t)continue
  if(/^[-*] /.test(t)){if(!list)list=put(page,'ul','');put(list,'li',t.slice(2));continue}
  list=null
+ const pic=t.match(/^!\[photo:([0-9a-f-]{36})\](.*)$/i)
+ if(pic){showPhoto(page,pic[1],pic[2].trim());continue}
  if(/^#{1,3} /.test(t))put(page,'h3',t.replace(/^#+ /,''))
  else if(/^https?:\/\/\S+$/i.test(t)){let a=put(page,'a',t);a.href=t;a.target='_blank';a.rel='noopener noreferrer'}
  else put(page,'p',t)
  }
  reader.showModal();reader.scrollTop=0
- if(p.id){articleFeedback(p.id,page);addBtn(block(page,'bsInline'),'Share article ↗',()=>share('article',p))}
+ if(p.id){articleFeedback(p.id,page);addBtn(block(page,'bsInline'),'Share article ↗',()=>share('article',p));comments(page,p.id)}
 }
 const tokenCache=new Map()
 function articleFeedback(id,page){
@@ -1378,7 +1419,7 @@ function showSlide(n){
  if(isIG()){drawInstagram(igPost)}else{
  const p=currentStory()
  put(card,'small','CAMPUS BLOG   /   '+dateLabel(p));put(card,'h2',p.title)
- put(card,'p',p.body.replace(/^#+ /gm,'').slice(0,240))
+ put(card,'p',p.body.replace(/^!\[photo:[^\]]+\].*$/gm,'').trim().replace(/^#+ /gm,'').slice(0,240))
  put(card,'button','Read article →').onclick=()=>{measure('card_open','article');readPost(p)}
  }
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:340})
@@ -1423,7 +1464,7 @@ async function saveBlog(action){
  finally{el('blogFields').disabled=false}
 }
 editor.onsubmit=e=>{e.preventDefault();if(titleField.value.trim()&&bodyField.value.trim())saveBlog('publish');else note.textContent='Enter a title and article.'}
-el('blogRemove').onclick=()=>{if(picker.value&&confirm('Delete this published article permanently?'))saveBlog('withdraw')}
+el('blogRemove').onclick=()=>{if(picker.value&&confirm('Delete this article and its comments permanently?'))saveBlog('withdraw')}
 async function renew(){
  let k=key;if(!k)return
  try{let r=await rpc('bs_blog',{p_action:'renew',p_key:k});if(k===key&&r.error){clear();status.textContent=r.error}}catch{}
