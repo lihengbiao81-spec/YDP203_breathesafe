@@ -333,7 +333,7 @@ ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
 }
 function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Duck</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-function move(i){if(mode!=='run')return;if(i<2)lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));else if(i===2&&!jump&&!slide){slide=0;jump=.88;note(430)}else if(i===3&&!slide&&!jump){slide=.88}}
+function move(i){if(mode!=='run')return;if(i<2){let prev=lane;lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));if(prev!==lane)note(i?320:270,.065)}else if(i===2&&!jump&&!slide){slide=0;jump=.88;note(430)}else if(i===3&&!slide&&!jump){slide=.88;note(185,.17)}}
 let finger
 canvas.onpointerdown=e=>{finger=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
 canvas.onpointerup=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;if(Math.max(Math.abs(x),Math.abs(y))>17)move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))}
