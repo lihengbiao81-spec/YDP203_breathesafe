@@ -855,7 +855,8 @@ function report(d,from,to){
  return '<div class="response"><span>'+(right?'✓ ':'')+safe(v)+'</span><b>'+n+' · '+pct(n,sum)+'</b></div><div class="countbar"><i style="width:'+(sum?100*n/sum:0)+'%"></i></div>'
  }).join('')+'</div>'
  }
- const interactions=['aircta','station','refresh','dust','run','check','room','discover','care','postcard','book','myth','ig','vote','skip','answer','retry'].reduce((n,k)=>n+Number(stat(k).n),0)
+ const articles=d.articles||[],views=articles.reduce((n,a)=>n+a.views,0),likes=articles.reduce((n,a)=>n+a.likes,0)
+ const interactions=views+likes+['aircta','station','refresh','dust','run','check','room','discover','care','postcard','book','myth','ig','vote','skip','answer','retry'].reduce((n,k)=>n+Number(stat(k).n),0)
  let html='<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>'+range+' · Generated '+stamp+' MYT</p><h3>Website activity</h3>'+cards([['Interactions',interactions],['Visitors',stat('visit').n]])+
  '<p class="reportNote">Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.</p>'
  html+=section(0,'Asthma & haze quiz','quiz',49116467412)+cards([['Sessions answering',sn('answer')],['Answers incl. retries',attempts],['Correct answers',ticks],['Accuracy',pct(ticks,attempts)],['Finished rounds',complete],['Mean score / 4',complete?(fin.reduce((a,x)=>a+x.n*x.val,0)/complete).toFixed(2):'—'],['All 3 rounds · sessions',d.full],['3-round completion',pct(d.full,sn('answer'))],['Retry taps',stat('retry').n]])
@@ -873,7 +874,8 @@ function report(d,from,to){
  html+='</div>'
  html+='<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
  html+=table(['Activity','Total','Sessions'],[['Myth reveals','myth'],['First discoveries','discover'],['Guide page views','read']].map(([label,k])=>[label,stat(k).n,sn(k)]))+'</div>'
- posterData={range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
+ html+='<div class="sBlock"><h2>Campus blog</h2>'+cards([['Article views',views],['Article likes',likes]])+(articles.length?table(['Article','Views','Likes'],articles.map(a=>[a.title,a.views,a.likes])):'')+'</div>'
+ posterData={views,likes,range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
  result.innerHTML=html
 }
 
@@ -899,7 +901,10 @@ async function refresh(){
  const data=await rpc('bs_report',{p_key:key,p_from:from||null,p_to:to||null})
  if(run!==seq)return
  if(data.error){clear();status.textContent=data.error;return}
- report(data,from,to);status.textContent=''
+ const extra=await rpc('bs_article_stats',{p_action:'report',p_key:key,p_from:from||null,p_to:to||null})
+ if(run!==seq)return
+ if(extra.error){clear();status.textContent=extra.error;return}
+ data.articles=extra.articles;report(data,from,to);status.textContent=''
  }catch{if(run===seq)status.textContent='Could not load report. Refresh to try again.'}
 }
 form.onsubmit=async e=>{
@@ -972,8 +977,7 @@ el('bsExport').onclick=async()=>{
  }
  section(521,'01','Asthma & haze quiz','Practise safe responses to haze and asthma on campus.',[[d.quiz,'Quiz sessions'],[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.rounds,'Rounds finished']])
  section(677,'02','Community poll','Learn what makes it hard for students to protect themselves.',[[d.voters,'Voting sessions'],[d.votes,'Votes'],[d.questions+' / 8','Topics answered'],[d.undated,'Undated votes']])
- text('LEARNING TOOLS',40,855,15,310,teal)
- ;[[d.myth,'Myth reveals'],[d.room,'First discoveries'],[d.read,'Guide page views']].forEach(([v,label],i)=>{let x=40+245*i;text(v,x,891,25,82,ink,800);text(label,x+Math.min(87,c.measureText(String(v)).width+9),890,15,151,ink,500)})
+ ;[[d.views,'Article views'],[d.likes,'Article likes'],[d.myth,'Myth reveals'],[d.room,'First discoveries'],[d.read,'Guide page views']].forEach(([v,label],i)=>{let x=40+146*i;text(v,x,863,23,130,ink,800);text(label,x,888,13,138,teal,600)})
  box(0,912,800,88,0,ink)
  text('Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.',38,938,14,726,white,500)
  text('BreatheSafe website   /   @breathe.safe__',38,974,14,350,cream)
@@ -1014,6 +1018,30 @@ function readPost(p){
  else put(page,'p',t)
  }
  reader.showModal();reader.scrollTop=0
+ if(p.id)articleFeedback(p.id,page)
+}
+const tokenCache=new Map()
+function articleFeedback(id,page){
+ const slot=put(page,'div','');slot.style.marginTop='28px'
+ const btn=put(slot,'button','♡ Like'),msg=put(slot,'small','')
+ msg.setAttribute('role','status');msg.style.display='block'
+ let token=tokenCache.get(id),enabled=!key&&!new URLSearchParams(location.search).has('preview')
+ try{enabled=enabled&&localStorage.getItem('bs.noStats')!=='1';token=localStorage.getItem('bs.like.'+id)||token}catch{}
+ let liked=false
+ async function send(action){
+ btn.disabled=true;msg.textContent=''
+ try{
+ if(action==='like'&&!token){token=crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));tokenCache.set(id,token);try{localStorage.setItem('bs.like.'+id,token)}catch{}}
+ const res=await rpc('bs_article_stats',{p_action:action,p_id:id,p_token:token||null})
+ if(res.error||typeof res.likes!=='number')throw Error()
+ liked=res.liked;btn.setAttribute('aria-pressed',String(liked))
+ btn.textContent=(liked?'♥ Liked':'♡ Like')+' · '+res.likes
+ btn.style.background=liked?'#103e50':'#087879'
+ }catch{msg.textContent='Could not sync. Try again.'}
+ finally{btn.disabled=false}
+ }
+ btn.onclick=()=>send(liked?'unlike':'like')
+ send(enabled?'view':'get')
 }
 el('storyClose').onclick=()=>reader.close()
 function schedule(){
