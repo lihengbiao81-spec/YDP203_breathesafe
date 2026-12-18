@@ -1,0 +1,58 @@
+name: Refresh Instagram feature
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/instagram.yml']
+permissions:
+  contents: write
+concurrency: instagram-feature
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the public BreatheSafe profile
+        shell: python
+        run: |
+          import json,re,urllib.request,urllib.parse,base64,pathlib
+          def get(url):
+              response=urllib.request.urlopen(url,timeout=20)
+              return response.read(3000000)
+          s=get('https://www.instagram.com/breathe.safe__/embed/').decode()
+          def latest(s):
+              decoder=json.JSONDecoder()
+              for m in re.finditer(r'"\{\\"',s):
+                  try:
+                      data=decoder.raw_decode(s[m.start():])[0]
+                      if '"graphql_media":' not in data: continue
+                      posts=decoder.raw_decode(data.split('"graphql_media":',1)[1])[0]
+                      return max((x['shortcode_media'] for x in posts if x['shortcode_media']['owner']['username']=='breathe.safe__'),key=lambda x:x['taken_at_timestamp'])
+                  except (ValueError,KeyError,TypeError): continue
+              raise ValueError('Public Instagram feed unavailable; retaining previous snapshot')
+          v=latest(s)
+          path=pathlib.Path('instagram-latest.json')
+          code=v['shortcode']
+          assert re.fullmatch('[A-Za-z0-9_-]{5,32}',code)
+          caption=next((e['node']['text'] for e in v['edge_media_to_caption']['edges']),'')
+          post=dict(code=code,caption=caption[:2400],timestamp=v['taken_at_timestamp'])
+          if path.exists():
+              old=json.loads(path.read_text())
+              if all(old.get(k)==val for k,val in post.items()): quit()
+          url=v['display_url']
+          host=urllib.parse.urlsplit(url)
+          assert host.scheme=='https' and host.hostname.endswith(('.cdninstagram.com','.fbcdn.net'))
+          image=get(url)
+          assert 1000<len(image)<2200000 and image.startswith(b'\xff\xd8')
+          post['image']='data:image/jpeg;base64,'+base64.b64encode(image).decode()
+          path.write_text(json.dumps(post,ensure_ascii=False))
+      - name: Save only changed posts
+        run: |
+          git add instagram-latest.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update public Instagram feature'
+          git push
