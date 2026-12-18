@@ -329,7 +329,7 @@ document.addEventListener('click',e=>{
  if(ev)count(ev)
  if(a.matches('#hero .cta'))count('aircta')
  if(a.hostname==='www.instagram.com')count('ig')
- else if(a.matches('a[href^="https:"]'))count('source')
+
 },true)
 })()
 </script>
@@ -799,11 +799,11 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 <form id="staffForm" method="dialog"><h2>Campaign insights</h2><p>Team access only</p><label>Username<input id="staffName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label><label>Password<input type="password" id="staffPass" autocomplete="current-password" required maxlength="72"></label><button type="submit">Sign in</button></form>
 <div class="bodyBox" hidden id="staffPanel">
 <div class="tools filters"><label>From<input type=date id="bsFrom"></label><label>Through<input type=date id="bsTo"></label><button id="bsRefresh">Apply / refresh</button><button id="bsReset" class="alt">All dates</button><button id="bsExport">CSV</button><button id="bsPrint">Print / PDF</button></div>
-<div class="tools jump" id="staffTab"><button data-jump="equiz">Quiz</button><button data-jump="epoll">Poll</button><button data-jump="eother">Daily &amp; site</button><button data-jump="edetail">Learning tools</button></div>
+<div class="tools jump" id="staffTab"><button data-jump="equiz">Quiz</button><button data-jump="epoll">Poll</button><button data-jump="eother">Daily activity</button><button data-jump="edetail">Learning tools</button></div>
 <div id="staffResult"></div></div></dialog><script>
 ;(()=>{
 const rpc=async(name,body)=>{const res=await fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:'sb_publishable_3mtX5rIK-WEVmY3OiFkNOg_vudqcu93','Content-Type':'application/json'},body:JSON.stringify(body),referrerPolicy:'no-referrer',keepalive:name==='bs_count'});if(!res.ok)throw Error('Service unavailable. Try again.');return res.json()}
-const metrics={"visit":"Page loads","hero":"Home viewed","air":"Air quality viewed","forecast":"Forecast viewed","dash":"Dash viewed","routine":"Checklist section viewed","quiz":"Quiz viewed","myths":"Myths viewed","poll":"Poll viewed","help":"Help section viewed","about":"About viewed","aircta":"Check my air taps","station":"Station selections","refresh":"Refresh taps","dust":"Clear the Air starts","clean":"Clear the Air finishes","run":"Dash launches","check":"Checklist starts","checked":"All four checked","room":"Dorm opened","discover":"Trigger discoveries","care":"Room care actions","postcard":"Save postcard taps","book":"Guide opened","read":"Guide page views","myth":"Myth reveals","ig":"Instagram taps","source":"Reference taps","vote":"Confirmed poll submissions","skip":"Poll skips","answer":"Quiz answers","finish":"Quiz rounds finished","retry":"Round retries"},el=id=>document.getElementById(id),dlg=el('staffDesk'),form=el('staffForm'),panel=el('staffPanel'),status=el('staffStatus'),result=el('staffResult')
+const el=id=>document.getElementById(id),dlg=el('staffDesk'),form=el('staffForm'),panel=el('staffPanel'),status=el('staffStatus'),result=el('staffResult')
 const safe=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 const total=a=>a.reduce((s,x)=>s+Number(x.n),0),pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
 let key='',timer,seq=0,rows=[],before=''
@@ -834,7 +834,8 @@ function report(d,from,to){
  return '<div class="response"><span>'+(right?'✓ ':'')+safe(v)+'</span><b>'+n+' · '+pct(n,sum)+'</b></div><div class="countbar"><i style="width:'+(sum?100*n/sum:0)+'%"></i></div>'
  }).join('')+'</div>'
  }
- let html='<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>'+range+' · Generated '+stamp+' MYT</p>'+cards([['Page loads',stat('visit').n],['Site sessions',sn('visit')],['Quiz sessions',sn('answer')],['Poll votes',total(votes)]])+
+ const interactions=['aircta','station','refresh','dust','run','check','room','discover','care','postcard','book','myth','ig','vote','skip','answer','retry'].reduce((n,k)=>n+Number(stat(k).n),0)
+ let html='<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>'+range+' · Generated '+stamp+' MYT</p><h3>Website activity</h3>'+cards([['Page loads',stat('visit').n],['Site sessions',sn('visit')],['Total interactions',interactions]])+
  '<p class="reportNote">Analytics began 18 Dec 2026. A session is one browser tab, not a verified student. Repeat visits, tests, blocked requests and opt-outs can affect totals. Poll votes are separate from session counts. '+(from||to?'Date filters exclude undated votes.':undated+' votes have no recorded date.')+'</p>'
  html+=section(0,'Asthma & haze quiz','quiz',49116467412)+cards([['Sessions answering',sn('answer')],['Answers incl. retries',attempts],['Correct answers',ticks],['Accuracy',pct(ticks,attempts)],['Finished rounds',complete],['Mean score / 4',complete?(fin.reduce((a,x)=>a+x.n*x.val,0)/complete).toFixed(2):'—'],['All 3 rounds · sessions',d.full],['3-round completion',pct(d.full,sn('answer'))],['Retry taps',stat('retry').n]])
  html+='<p>Completion is the share of answering sessions finishing all three rounds within the selected period. Each round has four questions. A round counts when the fourth answer is submitted. ✓ marks the correct option.</p>'
@@ -848,7 +849,7 @@ function report(d,from,to){
  html+='<div class="sBlock" id="eother"><h2>Daily activity · MYT</h2>'
  let dates=[...new Set([...days.map(x=>x.day),...votes.map(x=>x.day).filter(Boolean)])].sort().reverse()
  html+=dates.length?table(['Day','Active tabs','Quiz tabs','Rounds','Poll tabs','Votes'],dates.map(day=>{let x=days.find(v=>v.day===day)||{};return [day,x.sessions||0,x.quiz||0,x.rounds||0,x.poll||0,total(votes.filter(v=>v.day===day))]})):'<p>No dated activity in this period.</p>'
- html+='<h2>Website activity</h2><p>Views count the first time a section enters the middle of the screen per page load. Launches and link taps do not prove completion. No call details or asthma screening answers are tracked.</p>'+table(['Metric','Events','Sessions'],Object.entries(metrics).map(([k,v])=>[v,stat(k).n,sn(k)]))+'</div>'
+ html+='</div>'
  html+='<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
  for(const [name,ev,list] of [['Myth reveals','myth',bank.slice(12,20).map(x=>x[0])],['First discoveries on this device','discover',['Bed','Perfume','Cleaning spray','Window','Damp wall','Bin','Second-hand smoke','Bus','Trainers']],['Guide page views','read',Array.from({length:19},(_,i)=>'Page '+(i+1))]]){
  html+='<h3>'+name+'</h3>'+table([name,'Events','Sessions'],list.map((v,i)=>[v,total(group(ev,i+1)),(group(ev,i+1)[0]||{}).sessions||0]))
