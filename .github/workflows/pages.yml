@@ -86,7 +86,7 @@ jobs:
           ;(async()=>{
             const b=await chromium.launch({channel:'chrome'})
             try{
-              const p=await b.newPage({viewport:{width:390,height:844}})
+              const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true})
               await p.goto('https://lihengbiao81-spec.github.io/YDP203_breathesafe/?check='+Date.now(),{waitUntil:'domcontentloaded'})
               await p.waitForSelector('#clearAir .speck')
               await p.locator('#clearAir .speck').first().click()
@@ -99,6 +99,24 @@ jobs:
               await p.locator('#openBag').click()
               const pack=p.frameLocator('#packModal iframe')
               await pack.getByRole('heading',{name:'My Little Desasiswa'}).waitFor()
+              const art=pack.locator('#room')
+              await pack.locator('#surface').waitFor()
+              await art.evaluate(svg=>{
+                const style=svg.ownerDocument.createElement('style')
+                style.textContent='*{animation:none!important;transition:none!important}body{overflow-y:scroll}'
+                svg.ownerDocument.head.appendChild(style)
+              })
+              const box=await art.boundingBox()
+              const scale=Math.min(box.width/400,box.height/490)
+              const cx=box.x+box.width/2,cy=box.y+box.height/2
+              const clip={x:Math.ceil(cx-198*scale),y:Math.ceil(cy-243*scale),width:Math.floor(260*scale),height:Math.floor(215*scale)}
+              const before=await p.screenshot({clip})
+              await p.touchscreen.tap(cx+115*scale,cy+95*scale)
+              await pack.locator('#note').filter({hasText:'Terracotta'}).waitFor({timeout:5000})
+              const after=await p.screenshot({clip})
+              if(!before.equals(after))throw Error('Window or fan pixels changed after tapping bed')
+              console.log('Touch test passed: bed changed, upper illustration unchanged')
+              await pack.getByRole('button',{name:'Morning',exact:true}).click()
               const choose=name=>pack.locator('#choices').getByRole('button',{name,exact:true}).click()
               await choose('Check station API')
               await pack.locator('#note').filter({hasText:/API [0-9]+/}).waitFor()
