@@ -145,18 +145,7 @@ jobs:
               const dial=await radio.boundingBox()
               await p.mouse.click(dial.x+dial.width/2,dial.y+dial.height/2)
               await pack.locator('#myFM').click({timeout:5000})
-              await pack.locator('#linkFM').fill('lofi')
-              await pack.locator('#linkFM').press('Enter')
-              try{
-                await pack.locator('#songsFM button').first().click({timeout:14000})
-                const track=pack.locator('#screenFM audio')
-                await track.evaluate(a=>new Promise((ok,fail)=>{
-                  const t=setTimeout(()=>fail(Error('audio timeout')),10000)
-                  const check=()=>{if(a.currentTime>0){clearTimeout(t);ok()}}
-                  a.addEventListener('timeupdate',check);check()
-                }))
-                console.log('Laptop search + live Audius playback verified')
-              }catch(e){console.log('Audius availability:',await pack.locator('#msgFM').innerText(),e.message.slice(0,100))}
+              await pack.locator('#bezel #loadFM button[type=submit]').waitFor({timeout:5000})
               await pack.locator('#linkFM').fill('https://music.youtube.com/watch?v=abcdefghijk')
               await pack.locator('#starFM').click()
               await pack.locator('#shelf').waitFor({timeout:5000})
