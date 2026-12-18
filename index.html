@@ -872,6 +872,16 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 #storyCard.instagram img{position:absolute;top:50px;left:0;width:46%;height:calc(100% - 50px)}
 #storyCard.instagram .igCopy{position:absolute;top:50px;bottom:0;left:46%;right:0;padding:0 5%;display:flex;flex-direction:column;justify-content:center}
 #storyCard.instagram .igActions{flex-shrink:0}
+#storyCard .igBadge{position:absolute;left:10px;bottom:12px;background:#103e50;color:white;font:600 13px Poppins,Arial,sans-serif;padding:7px 12px;border-radius:24px}
+.igControls{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 20px}
+.igControls button{min-width:46px;min-height:44px}
+.igStage{width:100%;max-width:480px;margin:12px auto;background:#edf8f6;border-radius:15px;overflow:hidden}
+.igStage iframe{display:block;width:100%;border:none;height:65vh;height:min(69svh,660px);background:white}
+.igHelp{font-size:14px;margin:10px 0}
+#storyPage .igHelp a{display:inline}
+#storyPage .igFull,.igPost img{touch-action:pan-y pinch-zoom}
+#storyPage .igFull{width:100%;display:block;object-fit:contain}
+#storyPage details{padding:8px 0;font-size:14px;color:#08787a}
 #storyCard h2{font-size:clamp(22px,3vw,38px)}
 #storyCard small,#storyPage small{color:#08777a;font-weight:700;letter-spacing:1px}
 #storyReader{width:min(92vw,740px);max-height:88svh;padding:clamp(20px,5vw,54px);overscroll-behavior:contain;margin:auto}
@@ -1297,6 +1307,12 @@ async function syncInstagram(){
  }catch{}
 }
 syncInstagram();setInterval(syncInstagram,15*60*1000)
+function swipeIG(node,go){
+ let x,y
+ node.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
+ node.addEventListener('touchend',e=>{if(x==null)return;let dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null
+ if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.4){if(e.cancelable)e.preventDefault();go(dx<0?1:-1)}},{passive:false})
+}
 function drawInstagram(p){
  const stamp=dateLabel({published:p.timestamp*1000}),url='https://www.instagram.com/p/'+p.code+'/'
  const box=put(card,'div','');box.className='igPost'
@@ -1306,13 +1322,47 @@ function drawInstagram(p){
  const copy=put(box,'div','');copy.className='igCopy'
  put(copy,'p',p.caption.replace(/\s+/g,' ')||'BreatheSafe on Instagram')
  const bar=put(copy,'div','');bar.className='igActions'
- const more=put(bar,'button','Full post')
+ const video=p.kind==='video',album=p.kind==='album'
+ const images=album&&Array.isArray(p.photos)&&p.photos.length>1&&p.photos.every(x=>typeof x==='string'&&x.startsWith('data:image/jpeg;base64,'))?p.photos:null
+ let index=0
+ const more=put(bar,'button',video?'▶ Watch':album?'View album':'Full post')
+ if(video||album){
+ const badge=put(box,'button',video?'▶ Video':images?'1 / '+images.length:'Gallery')
+ badge.className='igBadge';badge.onclick=()=>more.click()
+ if(images)swipeIG(photo,step=>{index=(index+step+images.length)%images.length;photo.src=images[index];badge.textContent=(index+1)+' / '+images.length;schedule()})
+ }
  function original(host){const a=put(host,'a','Instagram →');a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
  original(bar)
  more.onclick=()=>{
+ clearTimeout(cycle)
  const page=el('storyPage');page.textContent=''
- page.append(label.cloneNode(true));const full=photo.cloneNode();full.className='igFull';page.append(full)
- put(page,'p',p.caption).style.whiteSpace='pre-wrap';original(page);reader.showModal();reader.scrollTop=0
+ page.append(label.cloneNode(true))
+ const full=photo.cloneNode();full.className='igFull'
+ if(video||album&&!images){
+ const stage=put(page,'div','');stage.className='igStage'
+ const frame=document.createElement('iframe')
+ frame.title=video?'BreatheSafe Instagram video':'BreatheSafe Instagram carousel'
+ frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media'
+ frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin'
+ frame.src=url+'embed/'
+ stage.append(frame)
+ const help=put(page,'div','');help.className='igHelp'
+ put(help,'span','Trouble loading? ');original(help)
+ const cover=put(page,'details','');put(cover,'summary','Show cover');cover.append(full)
+ reader.addEventListener('close',()=>{frame.remove()},{once:true})
+ }else{
+ page.append(full)
+ if(images){
+ const controls=put(page,'div','');controls.className='igControls'
+ const prev=put(controls,'button','←'),indicator=put(controls,'b',''),next=put(controls,'button','→')
+ prev.setAttribute('aria-label','Previous photo');next.setAttribute('aria-label','Next photo');indicator.setAttribute('aria-live','polite')
+ const go=step=>{index=(index+step+images.length)%images.length;full.src=images[index];full.alt='BreatheSafe photo '+(index+1);indicator.textContent=(index+1)+' / '+images.length}
+ go(0);prev.onclick=()=>go(-1);next.onclick=()=>go(1);swipeIG(full,go)
+ const arrow=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}}
+ reader.addEventListener('keydown',arrow);reader.addEventListener('close',()=>reader.removeEventListener('keydown',arrow),{once:true})
+ }
+ }
+ put(page,'p',p.caption).style.whiteSpace='pre-wrap';if(!page.querySelector('.igHelp'))original(page);reader.showModal();reader.scrollTop=0
  }
  photo.onclick=()=>more.click()
 }
