@@ -851,7 +851,8 @@ function report(d,from,to){
  html+=dates.length?table(['Day','Active tabs','Quiz tabs','Rounds','Poll tabs','Votes'],dates.map(day=>{let x=days.find(v=>v.day===day)||{};return [day,x.sessions||0,x.quiz||0,x.rounds||0,x.poll||0,total(votes.filter(v=>v.day===day))]})):'<p>No dated activity in this period.</p>'
  html+='</div>'
  html+='<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
- for(const [name,ev,list] of [['Myth reveals','myth',bank.slice(12,20).map(x=>x[0])],['First discoveries on this device','discover',['Bed','Perfume','Cleaning spray','Window','Damp wall','Bin','Second-hand smoke','Bus','Trainers']],['Guide page views','read',Array.from({length:19},(_,i)=>'Page '+(i+1))]]){
+ html+=table(['Activity','Total reveals','Sessions'],[['Myth vs Fact',stat('myth').n,sn('myth')]])
+ for(const [name,ev,list] of [['First discoveries on this device','discover',['Bed','Perfume','Cleaning spray','Window','Damp wall','Bin','Second-hand smoke','Bus','Trainers']],['Guide page views','read',Array.from({length:19},(_,i)=>'Page '+(i+1))]]){
  html+='<h3>'+name+'</h3>'+table([name,'Events','Sessions'],list.map((v,i)=>[v,total(group(ev,i+1)),(group(ev,i+1)[0]||{}).sessions||0]))
  }
  rows.push([],['Dated poll totals (MYT)'],['Day','Question','Option','Votes']);for(const v of votes)rows.push([v.day||'Undated',v.question,bank[19+v.question][1][v.choice-1],v.n]);html+='</div>'
