@@ -177,7 +177,7 @@ main .sheet>#poll{padding:20px 4.5%!important}
 .usmCall span a,#paper .usmCall span a{display:inline;border:0;padding:0;font-size:13px;text-decoration:underline;color:#08696c}
 #paper a.urgentDial{display:inline-block;width:auto;padding:10px 18px;border:0;border-radius:30px;background:#b32133;color:white}
 #controlPanel a[href="tel:999"]{color:#a52232;font-weight:700}
-</style><header><a class=brand href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="BreatheSafe on Instagram @breathe.safe__ (opens in a new tab)"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#dash">Play</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
+</style><header><a class=brand href="https://www.instagram.com/breathe.safe__/" target="_blank" rel="noopener noreferrer" aria-label="BreatheSafe on Instagram @breathe.safe__ (opens in a new tab)"><svg width="49" height="49" viewBox="0 0 50 50"><circle cx="25" cy="25" r="25" fill="#08787a"/><g fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path id="w" d="M9 15l1 -1m4 -1h1m4 0c8 0 13 11 22 2"/><use href="#w" y="8"/><use href="#w" y="16"/></g></svg><b>Breathe<em>Safe</em><small>Live fully.</small></b></a><button id=menuBtn aria-expanded="false" aria-controls="deckNav">Menu ☰</button><nav id=deckNav><a href="#air">Air quality</a><a href="#forecast">Forecast</a><a href="#dash">Play</a><a href="#routine">Checklist</a><a href="#quiz">Quiz</a><a href="#myths">Myth vs Fact</a><a href="#poll">Poll</a><button type="button" id="navBlog" aria-haspopup="dialog" aria-controls="storyReader">Blog</button><a href="#help">Help</a><a href="#about">About Us</a></nav><div id=meter></div></header>
 <main><div class="sheet"><section id=hero><div class=tag>ASTHMA & HAZE AWARENESS</div><h1>You check the<br>weather.<br><em>How’s the air?</em></h1><p>Make an air check part of your daily routine.</p><div class="guideActions"><a class=cta href="#air">Check my air</a><button id="guideLaunch" aria-haspopup="dialog"><svg viewBox="0 0 55 72" aria-hidden="true"><rect x="2" y="3" width="49" height="63" rx="5" fill="#123e50"/><rect x="5" y="57" width="45" height="7" rx="3" fill="#ffeac2"/><path d="M35 60v10l4-3 4 3V60" fill="#f38456"/><rect x="2" y="1" width="50" height="58" rx="4" fill="#087977"/><path d="M8 1v58" stroke="#124958" stroke-width="4"/><path d="M12 45q10-10 20-3t20-4v18q0 3-4 3H12" fill="#103f50"/><circle cx="32" cy="22" r="13" fill="#ffcf70"/><path d="M22 20q5-4 10 0t10 0M22 25q5-4 10 0t10 0" fill="none" stroke="#103f50" stroke-width="2"/><path d="M17 51h28" stroke="#ffcf70" stroke-width="2"/></svg><span>Asthma &amp; haze<small>Tap to learn more →</small></span></button><button id="bsShareHome">Share ↗</button></div><script>
 ;(()=>{
  let ctx
@@ -843,6 +843,10 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 <dialog id="storyReader" aria-label="Campus blog"><button id="storyClose">Close</button><article id="storyPage"></article></dialog>
 <style>
 #clearAir.reading>:is(.board,.airHead,#airHint){visibility:hidden;pointer-events:none}
+#deckNav #navBlog{background:transparent;color:#08777a;font:inherit;font-size:14px;font-weight:600;padding:7px 0;border:0;border-bottom:2px solid transparent;text-align:left;border-radius:0;box-shadow:none;min-height:0}
+#deckNav #navBlog:hover{border-color:currentColor}
+@media(min-width:961px) and (max-width:1170px){#deckNav #navBlog{font-size:12px}}
+@media(max-width:960px){#deckNav.open{max-height:78vh;overflow-y:auto}}
 #featureNav{margin:8px auto 0;text-align:center}
 #featureNav #openArchive{background:#103e50;color:white}
 @media(max-width:420px){#clearAir #featureNav button{padding:6px 10px;margin:0 2px;font-size:13px}}
@@ -1314,6 +1318,18 @@ function archive(){
  el('storyClose').focus({preventScroll:true});reader.scrollTop=0
 }
 el('openArchive').onclick=archive
+el('navBlog').onclick=async()=>{
+ if(el('deckNav').classList.contains('open')){el('menuBtn').click();el('menuBtn').focus()}
+ archive()
+ if(posts.length)return
+ const msg=put(el('storyPage'),'p','Loading articles…')
+ try{
+ const data=await rpc('bs_blog',{p_action:'list'})
+ if(!msg.isConnected||!reader.open)return
+ if(data.posts.length){posts=data.posts;archive()}
+ else msg.textContent='No articles yet.'
+ }catch{msg.textContent='Could not load articles. Please try again.'}
+}
 function readPost(p){
  const page=el('storyPage');page.textContent=''
  if(p.id)addBtn(page,'← All articles',archive).className='blogReturn'
