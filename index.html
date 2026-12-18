@@ -834,7 +834,7 @@ function report(d,from,to){
  }
  const interactions=['aircta','station','refresh','dust','run','check','room','discover','care','postcard','book','myth','ig','vote','skip','answer','retry'].reduce((n,k)=>n+Number(stat(k).n),0)
  let html='<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>'+range+' · Generated '+stamp+' MYT</p><h3>Website activity</h3>'+cards([['Interactions',interactions],['Visitors',stat('visit').n]])+
- '<p class="reportNote">Analytics began 18 Dec 2026. Visitors includes repeat visits and refreshes. This figure counts page loads, not unique people. Sessions count tabs. Repeat visits, tests, blocked requests and prior opt-outs can affect totals. Poll votes are separate from session counts. '+(from||to?'Date filters exclude undated votes.':undated+' votes have no recorded date.')+'</p>'
+ '<p class="reportNote">Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.</p>'
  html+=section(0,'Asthma & haze quiz','quiz',49116467412)+cards([['Sessions answering',sn('answer')],['Answers incl. retries',attempts],['Correct answers',ticks],['Accuracy',pct(ticks,attempts)],['Finished rounds',complete],['Mean score / 4',complete?(fin.reduce((a,x)=>a+x.n*x.val,0)/complete).toFixed(2):'—'],['All 3 rounds · sessions',d.full],['3-round completion',pct(d.full,sn('answer'))],['Retry taps',stat('retry').n]])
  html+='<p>Completion is the share of answering sessions finishing all three rounds within the selected period. Each round has four questions. A round counts when the fourth answer is submitted. ✓ marks the correct option.</p>'
  html+=table(['Round','Finished','Sessions','Mean / 4'],[1,2,3].map(i=>{let a=group('finish',i),n=total(a);return [i,n,((d.rounds||[]).find(x=>x.item===i)||{}).sessions||0,n?(a.reduce((z,x)=>z+x.n*x.val,0)/n).toFixed(2):'—']}))
@@ -951,7 +951,7 @@ el('bsExport').onclick=async()=>{
  text('LEARNING TOOLS',40,855,15,310,teal)
  ;[[d.myth,'Myth reveals'],[d.room,'First discoveries'],[d.read,'Guide page views']].forEach(([v,label],i)=>{let x=40+245*i;text(v,x,891,25,82,ink,800);text(label,x+Math.min(87,c.measureText(String(v)).width+9),890,15,151,ink,500)})
  box(0,912,800,88,0,ink)
- text('Analytics from 18 Dec 2026. Visitors = page loads, including refreshes. Sessions count tabs.',38,938,14,726,white,500)
+ text('Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.',38,938,14,726,white,500)
  text('BreatheSafe website   /   @breathe.safe__',38,974,14,350,cream)
  text('Generated '+d.stamp+' MYT',431,974,14,333,white,500)
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
