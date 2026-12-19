@@ -1,6 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BreatheSafe Dash · Campus run</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#22636c,#062333);font:600 15px/1.4 system-ui;color:#103e50}main{position:relative;isolation:isolate;max-width:590px;height:100vh;height:100dvh;margin:auto;overflow:hidden;background:#c8eeee}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-2}button,a,input{font:inherit;border:0;border-radius:18px;color:inherit;text-decoration:none;padding:11px 15px;cursor:pointer;background:#dcf5ee;touch-action:manipulation}button:active{transform:scale(.96)}button:disabled{opacity:.6}.primary{background:#087478;color:white;box-shadow:0 4px #084958}nav,.row{display:flex;align-items:center;gap:7px;justify-content:space-between}nav{padding:max(10px,env(safe-area-inset-top)) 12px 6px}nav>*{background:#0b3649ee;color:white;font-size:13px;padding:9px 13px}nav b{margin-right:auto;background:none;color:#123948;text-shadow:0 0 8px white}h1,h2,p{margin:6px 0 12px}h1{font:1000 italic clamp(48px,9vh,90px)/.95 system-ui;letter-spacing:-4px;color:#fff;text-shadow:0 5px #075863,0 8px 20px #103e5080}h2{font-size:26px;letter-spacing:-1px;line-height:1.1}small{font-size:12px;display:block}#title{text-align:center;pointer-events:none;padding-top:1vh}#title b,.tag{font-weight:900;letter-spacing:2px;font-size:12px;color:#096b6a}#title b{font-size:21px;letter-spacing:-.6px}#panel{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:4%;width:92%;background:#f8fffcf7;border:1px solid white;border-radius:26px;padding:17px;box-shadow:0 8px 35px #12394842;max-height:calc(100% - 80px);overflow:auto}#panel.center{bottom:48%;transform:translateY(50%)}#panel button{margin:4px 0;width:100%}.row>*{flex:1;min-width:0}#hud{margin:3px 12px;border-radius:18px;padding:10px 15px;color:white;background:#092f41ed;font-size:13px;pointer-events:none}#hud strong{color:#fadc89}progress{width:100%;accent-color:#55daba;height:9px}#tip,#controls{position:absolute;left:50%;transform:translateX(-50%);width:94%;text-align:center;bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none}#tip span{background:#103e50ed;color:white;display:inline-block;padding:8px 15px;border-radius:18px}#tip:empty{display:none}#controls{bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-evenly}#controls button{pointer-events:auto;font-size:23px;background:#082e43bc;color:white;border:1px solid #ffffff71;width:21%;padding:6px}#controls small{font-size:10px}input{width:100%;font-size:16px}#report{font-size:13px}#station{font-size:13px;margin-bottom:8px}button[aria-pressed=true]{background:#0d4153;color:white}#panel .row button{font-size:13px;padding:11px 5px}[hidden]{display:none!important}ol{padding-left:26px}li{padding:5px}li b{float:right}@media(max-height:680px){#panel{padding:11px 15px;font-size:13px}#title{padding:0}h1{font-size:46px}#panel button{padding:7px}nav{padding:5px}#hud{padding:4px 10px}}@media(orientation:landscape) and (max-height:500px){#title{display:none}#panel{max-height:74%;font-size:13px}#controls{width:60%}}
+body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Poppins,"Trebuchet MS",system-ui,sans-serif}main{box-shadow:0 0 60px #12465330}#panel{background:#f8fffcfa;border:1px solid #fff;box-shadow:0 12px 38px #11374b32}#hud{background:#103e50f5;border:1px solid #ffffff40}button,a{border-radius:26px}.primary{background:#087778;box-shadow:0 3px #085961}#title b{display:inline-block;background:#fff9e6;color:#103e50;border-radius:22px;padding:2px 16px;font-size:16px}h1{color:#ffda80;-webkit-text-stroke:2px #103e50;text-shadow:0 5px #103e50}nav b{background:#e9faf4e8;text-shadow:none;border-radius:20px}
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
@@ -15,9 +16,19 @@ app.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
 function resize(){cam.aspect=app.clientWidth/app.clientHeight;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight,false)}
 new ResizeObserver(resize).observe(app);resize()
 scene.background=new T.Color(0x99e1f3);scene.fog=new T.Fog(0xdaf3ef,18,73)
-scene.add(new T.HemisphereLight(0xfffaff,0xb8d7df,1.86))
-const sun=new T.DirectionalLight(0xffead1,2.05);sun.position.set(-6,10,4);scene.add(sun)
+scene.add(new T.HemisphereLight(0xfff9ec,0xe6f6ee,2.04))
+const sun=new T.DirectionalLight(0xffebca,1.72);sun.position.set(-6,10,4);scene.add(sun)
 const box=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),cone=new T.ConeGeometry(.6,1,7),tube=new T.CylinderGeometry(.5,.5,1,10),materials={}
+const soft=new T.BoxGeometry(1,1,1,4,4,4)
+{
+ const v=soft.attributes.position
+ for(let i=0;i<v.count;i++){
+ const pt=new T.Vector3().fromBufferAttribute(v,i),core=pt.clone().clampScalar(-.29,.29)
+ pt.sub(core).normalize().multiplyScalar(.21).add(core)
+ v.setXYZ(i,pt.x,pt.y,pt.z)
+ }
+ soft.computeVertexNormals()
+}
 function group(p,x=0,y=0,z=0){let g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
 function shape(p,c,x,y,z,w,h,d,geo=box,rz=0){
 let mat=materials[c]??=new T.MeshStandardMaterial({color:c,flatShading:true,roughness:.93})
@@ -40,35 +51,61 @@ const decor=zones.map(()=>group(scene))
 function tree(g,x,z,k){
 let t=group(g,x,0,z);t.scale.setScalar(k)
 shape(t,0x885e44,0,2,0,.29,4,.29,tube)
-for(let i=0;i<8;i++){let f=group(t,0,4,0);f.rotation.y=i*.785;shape(f,[0x177964,0x3a9e62,0x70b759][i%3],1,0,0,2.4,.4,.85,ball,-.33+i%2*.58)}
+for(let i=0;i<8;i++){let f=group(t,0,4,0);f.rotation.y=i*.785;shape(f,[0x086561,0x249480,0x6fba87][i%3],1,0,0,2.9,.32,.94,ball,-.33+i%2*.58)}
 }
 for(let i=0;i<10;i++){
 let z=-i*10
-shape(land,0x526b78,0,-.14,z,7.6,.28,10)
-shape(street,0x8ec36e,0,-.25,z,80,.35,10)
+shape(land,i%2?0xd4a180:0xd9a986,0,-.14,z,7.6,.28,10)
+shape(street,0x92cba1,0,-.25,z,80,.35,10)
+for(let k=0;k<5;k++){
+ const p=z+k*2-4
+ shape(land,0xc48b6e,0,.003,p,7.5,.004,.036)
+ for(let x of [-2.6,0,2.6])shape(land,0xc99073,x+(k%2?.55:-.55),.003,p+1,.035,.004,2)
+}
 for(let s of [-1,1]){
+for(let j=0;j<4;j++)shape(land,j%2?cream:0x12807a,3.78*s,.16,z-3.75+j*2.5,.234,.244,2.48)
 shape(land,cream,3.51*s,.012,z,.1,.025,10)
-for(let j of [0,5])shape(land,0xdceae3,s*1.1,.014,z+j-2, .09,.02,2)
-shape(land,0xc2d4ce,s*4.75,.04,z,2.1,.18,10)
-shape(land,mint,s*3.78,.12,z,.22,.27,10)
-tree(street,s*(5.5+i%2),z+1,.96+(i%3)*.2)
-for(let j=0;j<5;j++)shape(street,0x39976b,6.8*s,.5,z-j*1.85+4,1.7,1.35,2.5,ball)
+for(let j of [0,5])shape(land,0xfff1c3,s*1.1,.014,z+j-2, .09,.02,2)
+shape(land,0xf4cca4,s*4.75,.04,z,2.1,.18,10)
+
+if(i%3===1){
+ let canopy=group(street,6.4*s,0,z)
+ shape(canopy,0x806452,0,2.5,0,.46,5,.48,tube)
+ for(let j=0;j<5;j++)shape(canopy,[0x146b62,0x25836e,0x5fa77b,0x429478,0x86bc83][j],Math.sin(j*2)*1.6,4.6+j*.45,Math.cos(j*2),4.8,2.3,4,ball)
+}else tree(street,s*(5.5+i%2),z+1,.96+(i%3)*.2)
+for(let j=0;j<5;j++)shape(street,[0x207965,0x41977a,0x7fbb80][j%3],6.8*s,.5,z-j*1.85+4,1.7,1.35,2.5,ball)
 let x=12*s,h=7+(i%3)*1.7
-shape(street,i%2?cream:0xe9ede8,x,h/2,z,8,h,9.8)
-shape(street,0xce6646,x,h+.5,z,11,2,12,cone).rotation.y=.5
+shape(street,i%2?cream:0xf5ce9d,x,h/2,z,8,h,9.8)
+shape(street,0xd77555,x,h+.5,z,11,2,12,cone).rotation.y=.5
 for(let j=1;j<h-1;j+=2.5){
-shape(street,0x327484,x-4*s,j+.6,z,.1,1.35,9)
+shape(street,0x276375,x-4*s,j+.6,z,.1,1.35,9)
+for(let l=0;l<3;l++)shape(street,0x77aca4,x-4.09*s,j+.26+l*.35,z,.15,.066,8.95)
 shape(street,0xf7dfb8,x-4*s,j-.2,z,1,.2,10)
 for(let a=-4;a<5;a+=2)shape(street,cream,x-4*s,j+.6,z+a,.2,1.6,.17)
 }
 shape(hall,0xe7eadf,s*5,3,z,.4,6,10)
-shape(hall,green,s*4.76,2.8,z,.2,2.3,8.5)
+shape(hall,0x519f9a,s*4.76,2.8,z,.2,2.3,8.5)
+for(let a of [-3,-1,1,3])shape(hall,cream,s*4.62,2.8,z+a,.14,2.3,.09)
+shape(hall,0xc4815a,s*4.6,1.58,z,.32,.14,9)
+shape(hall,0x176764,s*4.67,.55,z,.19,1.1,10)
 shape(hall,navy,s*4.5,3,z+4,.6,6,.6)
 shape(hall,0xbededb,0,6,z,10,.4,10)
 shape(hall,white,0,5.69,z,4,.25,1)
 }
 if(i%3===0){for(let s of [-1,1])shape(land,navy,s*4.1,2.6,z,.16,5.2,.16);shape(land,green,0,5.3,z,8.5,.2,.4)}
-if(i%4===2){let bus=group(decor[2],-5.1,0,z);shape(bus,0xffb94e,0,1.4,0,2.4,2.25,6);shape(bus,navy,0,1.9,0,2.46,.9,6.05);for(let a of [-2,2])shape(bus,navy,1.2,.48,a,1,1,1,ball)}
+if(i%4===2){let bus=group(decor[2],-5.1,0,z);shape(bus,cream,0,1.6,0,2.42,2.65,6,soft)
+shape(bus,0x087779,0,.88,0,2.47,.95,6.04,soft)
+shape(bus,gold,0,1.38,0,2.46,.16,6.06)
+shape(bus,navy,0,2.04,2.99,2.05,1.02,.14,soft)
+for(let k=-2;k<=2;k++)shape(bus,0x235567,1.208,2.05,k*1.07,.12,1,.94,soft)
+for(let a of [-1,1]){
+ shape(bus,navy,1.18,.54,a*1.94,.52,1.1,1.1,ball)
+ shape(bus,cream,1.42,.54,a*1.94,.14,.58,.58,ball)
+ shape(bus,gold,.8*a,.89,3.02,.4,.23,.13,soft)
+}
+shape(bus,0x6bafa9,0,2.12,3.061,1.85,.63,.028,soft)
+shape(bus,cream,0,2.61,3.032,1.12,.15,.04,soft)
+shape(bus,navy,0,.78,3.03,.81,.2,.13,soft)}
 }
 for(let n=0;n<6;n++){
  const z=6-15*n
@@ -106,12 +143,23 @@ for(let s of [-1,1]){
 let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
 shape(arm,mint,0,-.16,0,.22,.38,.24);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
 shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
-shape(knee,white,0,-.36,-.07,.27,.18,.45);shape(knee,red,0,-.42,-.07,.28,.06,.46)
+shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);shape(knee,red,0,-.42,-.07,.28,.06,.46,soft)
 limbs.push({s,arm,leg,knee})
 }
-shape(body,0x087b79,0,1.16,.29,.58,.71,.29);shape(body,gold,0,1.05,.46,.48,.28,.12)
-shape(body,white,0,1.36,.45,.22,.07,.04);shape(body,white,0,1.36,.45,.07,.22,.04)
-let shadow=shape(scene,0x344e5a,0,.047,0,1.4,.04,1,ball)
+shape(body,0x075562,0,1.16,.29,.62,.74,.34,soft);shape(body,gold,0,1.025,.46,.52,.27,.15,soft)
+shape(body,white,0,1.34,.49,.22,.07,.04);shape(body,white,0,1.34,.49,.07,.22,.04)
+shape(body,0x11918a,0,1.32,.46,.54,.29,.09,soft)
+shape(body,0xcb7738,0,1.08,.54,.43,.025,.02)
+shape(body,cream,-.14,1.04,.55,.042,.095,.02)
+for(let side of [-1,1]){
+ shape(body,skin,side*.316,1.75,0,.13,.16,.12,ball)
+ shape(body,navy,side*.119,1.76,-.289,.044,.068,.032,ball)
+ shape(body,navy,.245*side,1.27,.14,.098,.47,.22,soft,.12*side)
+ shape(cap,cream,side*.23,.02,.26,.055,.055,.055,ball)
+}
+shape(cap,gold,0,.17,0,.125,.08,.125,ball)
+shape(cap,cream,0,-.02,.362,.2,.07,.035,soft)
+let shadow=shape(scene,0x764b42,0,.047,0,1.4,.04,1,ball);shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.33;shadow.material.depthWrite=false
 const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
 function obstacle(i){
 let p=group(scene),kind=i%3===0?'item':['jump','slide','smoke','jump','smoke','slide'][Math.floor(i/3)%6],j=Math.floor(i/3)%5
@@ -179,7 +227,7 @@ function newCourse(){
 }
 let bends=Array(13).fill(0)
 const roads=new Set()
-for(let p of [land,hall,street,...objects.map(o=>o.p)])p.traverse(m=>{
+for(let p of [land,hall,street,...decor,...boards,...objects.map(o=>o.p)])p.traverse(m=>{
  if(!m.isMesh)return
  m.frustumCulled=false
  if(roads.has(m.material))return
@@ -425,7 +473,7 @@ let stage=zoneAt(d)
 if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
 
 }
-let last=0,smog=new T.Color(0xcbbfa6),sky=new T.Color(0x9de3f8)
+let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
 function render(t){
 requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
@@ -438,7 +486,7 @@ const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%52
 for(let i=0;i<6;i++){
  decor[i].visible=i===district&&!(indoors&&i===2)
  decor[i].position.z=land.position.z
- boards[i].visible=i===district&&!(indoors&&i===2)
+ boards[i].visible=!intro&&i===district&&!(indoors&&i===2)
  boards[i].position.z=land.position.z-29.75
 }
 for(let o of objects){
@@ -448,7 +496,7 @@ o.p.position.set(o.lan*2.2,o.kind==='item'?1.18+Math.sin(clock*4+o.d)*.12:0,z)
 if(o.kind==='item')o.p.rotation.y=Math.sin(clock*3)*.7
 }
 pose(intro);curve()
-shadow.position.x=player.position.x;shadow.scale.x=1.35-player.position.y*.27
+shadow.material.opacity=.35-player.position.y*.11;shadow.position.x=player.position.x;shadow.scale.x=1.35-player.position.y*.27
 cam.position.set(intro?0:player.position.x*.35,intro?2.7:3.75,intro?5.4:7.7)
 cam.lookAt(intro?0:player.position.x*.26,intro?.94:.78,intro?0:-4.4)
 renderer.render(scene,cam)
