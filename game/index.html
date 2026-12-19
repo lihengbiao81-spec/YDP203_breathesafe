@@ -279,7 +279,7 @@ function campusLife(zone,indoors,intro){
  doors.forEach((wing,i)=>wing.position.x=(i?1:-1)*(2.55+1.86*open))
 }
 const player=group(scene),body=group(player),skin=0xb97957,hair=0x302839
-const shirtMesh=shape(body,green,0,1.1,0,.74,.85,.5,ball)
+const shirtMesh=shape(body,green,0,1.1,0,.72,.82,.48,ball)
 shape(body,skin,0,1.76,0,.63,.69,.63,ball)
 shape(body,hair,0,1.93,0,.72,.54,.72,ball)
 shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
@@ -294,8 +294,8 @@ const jacketHem=shape(jacket,0xece4d4,0,-.38,-.31,.72,.13,.15,soft);const jacket
 const sleeveMeshes=[];const jacketCuffs=[];
 const limbs=[]
 for(let s of [-1,1]){
-let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
-const sleeve=shape(arm,mint,0,-.16,0,.22,.38,.24);sleeve.material=sleeve.material.clone();sleeveMeshes.push(sleeve);const cuff=shape(arm,0xf5e6c7,0,-.31,0,.235,.09,.255);cuff.material=cuff.material.clone();jacketCuffs.push(cuff);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
+let arm=group(body,s*.355,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
+const sleeve=shape(arm,mint,0,-.16,0,.205,.39,.225);sleeve.material=sleeve.material.clone();sleeveMeshes.push(sleeve);const cuff=shape(arm,0xf5e6c7,0,-.31,0,.235,.09,.255);cuff.material=cuff.material.clone();jacketCuffs.push(cuff);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
 const trouser=shape(leg,navy,0,-.19,0,.26,.42,.28),lowerTrouser=shape(knee,navy,0,-.18,0,.22,.39,.24);trouserMeshes.push(trouser,lowerTrouser)
 const shoe=shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);const shoeTrim=shape(knee,red,0,-.42,-.07,.28,.06,.46,soft);const heel=shape(knee,white,0,-.38,.13,.27,.17,.16,soft);const toe=shape(knee,white,0,-.39,-.29,.29,.12,.22,ball);const stripe=shape(knee,red,0,-.33,-.31,.19,.04,.08,soft);shoes.push({shoe,shoeTrim,heel,toe,stripe});shoeDetails.push({heel,toe,stripe})
 limbs.push({s,arm,leg,knee})
@@ -587,6 +587,21 @@ const pack=group(body,0,0,0)
 // Keep all old and new backpack variants on one animated mount.
 for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,0,0)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
+const face=group(headJoint,0,.28,-.298);
+for(const side of [-1,1]){
+ shape(face,0xfff7e8,side*.165,0,-.006,.125,.12,.065,ball);
+ shape(face,0x3c302c,side*.165,-.006,-.057,.066,.078,.036,ball);
+ shape(face,0xffffff,side*.148,.021,-.079,.023,.025,.014,ball);
+ shape(face,hair,side*.165,.127,.01,.14,.032,.05,soft,side*-.08);
+ shape(face,0xc77b65,side*.245,-.14,.01,.105,.052,.03,ball);
+}
+shape(face,0xa9654b,0,-.105,-.06,.07,.10,.065,ball);
+shape(face,0x713d3c,0,-.222,-.012,.16,.035,.032,soft);
+const hairFringe=shape(headJoint,hair,0,.52,-.28,.46,.16,.18,ball);
+const hairSideA=shape(headJoint,hair,-.31,.34,-.12,.13,.42,.18,ball);
+const hairSideB=shape(headJoint,hair,.31,.34,-.12,.13,.42,.18,ball);
+hairFringe.visible=hairSideA.visible=hairSideB.visible=!!avatar;
+
 // Backpack mount follows the torso during ducking, jumping and leaning.
 waist.add(pack);pack.position.set(0,-.8,0)
 for(let node of [...body.children]){
@@ -632,14 +647,15 @@ function pose(intro){
  }
  body.position.y=intro?.018*Math.sin(clock*3):(ground-.8)*(1-tuck)+.045*run*stride*stride-.045*settle+.08*win*Math.sin(age*9)**2
  waist.rotation.x=intro?0:-.12*run-.32*tuck+1.19*low-.24*settle-.68*stumble
- headJoint.rotation.x=-.88*low+.15*tuck+.1*settle
- waist.rotation.y=stride*.17*run+.21*low
+ headJoint.rotation.x=-.78*low+.12*tuck+.075*settle
+ headJoint.rotation.z=.045*stride*run-.055*turn
+ waist.rotation.y=stride*.11*run+.16*low
  body.rotation.z=-turn*.21+stumble*.26
  if(mode==='locker')lockerYaw+=(lockerTargetYaw-lockerYaw)*Math.min(1,dtForLocker||.12);
  body.rotation.y=mode==='locker'?lockerYaw:intro?-.37+Math.sin(clock)*.13:-turn*.19
  pony.rotation.x=.28*Math.sin(cycle-.6)*run+.42*low-.42*settle+.35*tuck
  pony.rotation.z=-turn*.38+.13*stride
- pack.position.y=.39+.032*Math.sin(2*cycle-1)*run-.05*settle
+ pack.position.y=-.8+.022*Math.sin(2*cycle-1)*run-.035*settle
  pack.rotation.z=.09*stride*run+turn*.08
 }
 let song,source,bus,offset=0,began=0,muted=false,musicTrack='',menuSong,lockerSong
@@ -784,7 +800,7 @@ function lockerMenu(){
 lockerYaw=lockerTargetYaw=0;focusRunner('full');
 ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><div class=row><button id=pantsChoice>Pants</button><button id=hatChoice>Hat</button></div><div class=row><button id=bagShapeChoice>Bag style</button><button id=fullView>Full view</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag to rotate · Tap an item to focus</div>');
 panel.classList.remove('center');
-function choose(x){avatar=x;pony.visible=!!x;applyRunnerLook();['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
+function choose(x){avatar=x;pony.visible=!!x;hairFringe.visible=hairSideA.visible=hairSideB.visible=!!x;applyRunnerLook();['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
 function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:runnerXPForLevel(lv+1);const prev=runnerXPForLevel(lv);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('pantsChoice').textContent='Pants: '+runnerPants[runnerPantsChoice].name+' ↻';$('hatChoice').textContent='Hat: '+runnerHats[runnerHat].name+' ↻';$('bagShapeChoice').textContent='Bag style: '+['Classic','Sport','Trail'][runnerBagShape]+' ↻';$('runnerUnlock').textContent='Unlock more styles by running. Outfits do not change your score.'}
 $('shirtChoice').onclick=()=>{focusRunner('shirt');runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
