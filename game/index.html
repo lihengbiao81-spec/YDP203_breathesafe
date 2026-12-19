@@ -358,16 +358,16 @@ for(let p of [land,hall,street,shuttle,entry,finishArch,...passers.map(a=>a.root
   shader.uniforms.campusBend=bend;shader.uniforms.campusSway=sway
   shader.vertexShader='uniform float campusBend; uniform float campusSway;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
   float zRoad=clamp(-mvPosition.z-8.5,0.0,60.0);
-  mvPosition.x+=smoothstep(0.0,12.0,zRoad)*(campusBend*zRoad*zRoad*.007+campusSway*zRoad*.044*sin(zRoad*.11));
+  mvPosition.x+=smoothstep(0.0,12.0,zRoad)*(campusBend*zRoad*zRoad*.00038);
   gl_Position=projectionMatrix*mvPosition;`)
  }
 })
 function curve(){
  const a=d/50,n=Math.floor(a),i=n%12,f=(1-Math.cos((a-n)*Math.PI))/2
- const bendAt=k=>[0,.82,.24,-.88,-.42,.68,.18,-.64,-.26,.58,.2,0,0][k]+bends[k]*.18
+ const bendAt=k=>[0,.55,.2,-.48,-.26,.44,.16,-.42,-.18,.38,.12,0,0][k]+bends[k]*.07
  const k=endless?(i+1)%12:i+1
- bend.value=(bendAt(i)*(1-f)+bendAt(k)*f)*smooth(d/24)*(gentle.matches?.42:1)
- sway.value=gentle.matches?0:Math.sin(d*.052+bends[0]*4)*smooth(d/28)
+ bend.value=(bendAt(i)*(1-f)+bendAt(k)*f)*smooth(d/45)*(gentle.matches?.4:1)
+ sway.value=0
 }
 
 // Post-run learning feedback. Shown only after a run ends, never during gameplay.
@@ -896,8 +896,8 @@ const kick=gentle.matches?0:(mode==='lost'?.24*Math.max(0,1-(clock-endAt)/.32):0
 const fov=Number(app.dataset.fov)+(endless&&!intro&&!gentle.matches?(pace(d)-1)*4:0)
 if(Math.abs(cam.fov-fov)>.04){cam.fov=fov;cam.updateProjectionMatrix()}
 cam.position.set(intro?0:camX*.35,intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),intro?5.4:7.7-kick)
-cam.lookAt(intro?0:camX*.26+bend.value*.31,intro?.94:.78,intro?0:-4.4)
-if(!gentle.matches&&!intro)cam.rotateZ(-bend.value*.016)
+cam.lookAt(intro?0:camX*.26,intro?.94:.78,intro?0:-4.4)
+// Keep the horizon level: the distant road curves subtly without camera roll.
 renderer.render(scene,cam)
 }
 menu();if(new URLSearchParams(location.search).get('daily')==='1')instructions(false,true);requestAnimationFrame(render)
