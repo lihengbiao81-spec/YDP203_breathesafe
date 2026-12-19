@@ -9,6 +9,21 @@ body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Po
 .cardPreview::backdrop{background:#061f2bce}
 .cardPreview img{display:block;width:100%;aspect-ratio:9/16;object-fit:contain}
 .cardPreview .primary{background:#ffcf70;color:#103e50;box-shadow:none}
+
+/* Compact runner menu: gameplay remains primary; customization expands in place. */
+#panel:has(#lockerToggle){padding:14px 16px;max-height:calc(100% - 110px)}
+#panel:has(#lockerToggle) .tag{font-size:12px;letter-spacing:.1em}
+#panel:has(#lockerToggle) #runnerSelect{gap:8px;margin:6px 0}
+#panel:has(#lockerToggle) #runnerSelect button{padding:9px 8px;margin:0;border-radius:14px}
+#panel:has(#lockerToggle) #lockerToggle{background:#e7f5f0;text-align:left;font-size:13px;font-weight:800;padding:10px 13px;border-radius:14px;margin:6px 0}
+#panel:has(#lockerToggle) #runnerLocker{background:#e9f8f4;border-radius:14px;padding:10px;margin:4px 0 9px;font-size:12px}
+#panel:has(#lockerToggle) #runnerLocker[hidden]{display:none}
+#panel:has(#lockerToggle) #runnerLocker .row{gap:7px;margin-top:6px}
+#panel:has(#lockerToggle) #runnerLocker button{padding:8px 5px;font-size:12px;margin:0;border-radius:12px}
+#panel:has(#lockerToggle) #runnerUnlock{font-size:11px;line-height:1.35;margin-top:6px;color:#476b70}
+#panel:has(#lockerToggle) .dailyBtn,#panel:has(#lockerToggle)>button:not(#lockerToggle){padding:12px 13px;margin:5px 0;border-radius:17px;font-size:15px}
+#panel:has(#lockerToggle) .dailyBtn small{font-size:11px}
+@media(max-height:740px){#panel:has(#lockerToggle){max-height:calc(100% - 105px);padding:11px 14px}#panel:has(#lockerToggle)>button:not(#lockerToggle){padding:9px 11px}}
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
@@ -642,7 +657,9 @@ daily=false
 resetMotion()
 endless=false
 d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
-ui('menu','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker style="background:#e9f8f4;border-radius:15px;padding:9px;margin:8px 0;font-size:12px"><div id=runnerProgress></div><div class=row style="margin-top:6px"><button id=shirtChoice style="font-size:12px;padding:8px">Shirt</button><button id=bagChoice style="font-size:12px;padding:8px">Backpack</button></div><div class=row style="margin-top:6px"><button id=styleChoice style="font-size:12px;padding:8px">Jacket</button><button id=shoeChoice style="font-size:12px;padding:8px">Shoes</button></div><small id=runnerUnlock></small></div>')
+ui('menu','<div class=tag>RUNNER · LV. '+runnerLevel()+'</div><div id=station></div><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><button id=lockerToggle type=button aria-expanded=false>✦ Customize runner <span style="float:right">⌄</span></button><div id=runnerLocker hidden><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Bag</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div>')
+const toggle=$('lockerToggle'),locker=$('runnerLocker');toggle.onclick=()=>{const expanded=locker.hidden;locker.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));toggle.innerHTML=expanded?'✦ Customize runner <span style="float:right">⌃</span>':'✦ Customize runner <span style="float:right">⌄</span>'}
+
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
 function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
