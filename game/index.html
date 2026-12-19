@@ -603,7 +603,7 @@ const hairSideB=shape(headJoint,hair,.31,.34,-.12,.13,.42,.18,ball);
 hairFringe.visible=hairSideA.visible=hairSideB.visible=!!avatar;
 
 // Backpack mount follows the torso during ducking, jumping and leaning.
-waist.add(pack);pack.position.set(0,-.8,0)
+waist.add(pack);pack.position.set(0,-.66,.28)
 for(let node of [...body.children]){
  if(node===waist||node===pack||limbs.some(l=>l.leg===node))continue
  const head=node.position.y>1.5
@@ -655,8 +655,8 @@ function pose(intro){
  body.rotation.y=mode==='locker'?lockerYaw:intro?-.37+Math.sin(clock)*.13:-turn*.19
  pony.rotation.x=.28*Math.sin(cycle-.6)*run+.42*low-.42*settle+.35*tuck
  pony.rotation.z=-turn*.38+.13*stride
- pack.position.y=-.8+.022*Math.sin(2*cycle-1)*run-.035*settle
- pack.rotation.z=.09*stride*run+turn*.08
+ pack.position.y=-.66+.016*Math.sin(2*cycle-1)*run-.025*settle
+ pack.rotation.z=.045*stride*run+turn*.05
 }
 let song,source,bus,offset=0,began=0,muted=false,musicTrack='',menuSong,lockerSong
 function compose(){
