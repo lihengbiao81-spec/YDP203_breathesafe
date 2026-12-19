@@ -34,6 +34,9 @@ let a=document.createElement('canvas');a.width=512;a.height=96;let b=a.getContex
 let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace
 let m=new T.Mesh(new T.PlaneGeometry(w,w*96/512),new T.MeshBasicMaterial({map:tex}));p.add(m);m.position.set(x,y,z);return m}
 const street=group(scene),hall=group(scene),land=group(scene)
+const zones=['Desasiswa','Campus Walkway','Bus Stop','Covered Walkway','Academic Block','Lecture Hall']
+const zoneAt=m=>Math.min(5,Math.floor(m/100))
+const decor=zones.map(()=>group(scene))
 function tree(g,x,z,k){
 let t=group(g,x,0,z);t.scale.setScalar(k)
 shape(t,0x885e44,0,2,0,.29,4,.29,tube)
@@ -65,10 +68,30 @@ shape(hall,0xbededb,0,6,z,10,.4,10)
 shape(hall,white,0,5.69,z,4,.25,1)
 }
 if(i%3===0){for(let s of [-1,1])shape(land,navy,s*4.1,2.6,z,.16,5.2,.16);shape(land,green,0,5.3,z,8.5,.2,.4)}
-if(i%4===2){let bus=group(street,-6,0,z);shape(bus,0xffb94e,0,1.4,0,2.4,2.25,6);shape(bus,navy,0,1.9,0,2.46,.9,6.05);for(let a of [-2,2])shape(bus,navy,1.2,.48,a,1,1,1,ball)}
+if(i%4===2){let bus=group(decor[2],-5.1,0,z);shape(bus,0xffb94e,0,1.4,0,2.4,2.25,6);shape(bus,navy,0,1.9,0,2.46,.9,6.05);for(let a of [-2,2])shape(bus,navy,1.2,.48,a,1,1,1,ball)}
 }
-for(let g of [land,street,hall])batch(g)
-for(let i=0;i<4;i++)sign(land,['USM   /   CAMPUS','PERPUSTAKAAN','PUSAT SEJAHTERA','DEWAN KULIAH'][i],0,5.1,-30*i+.25,5.4)
+for(let n=0;n<6;n++){
+ const z=6-15*n
+ for(let x of [-4.2,4.2]){
+ shape(decor[0],navy,x,1.95,z,.09,3.9,.09)
+ shape(decor[0],n%2?red:gold,x*1.08,3.1,z,.65,1.4,.08)
+ shape(decor[1],0xc57b50,x,.6,z,.72,.16,3)
+ for(let k of [-1,1])shape(decor[1],navy,x,.34,z+k,.45,.56,.14)
+ if(x>0){
+ shape(decor[2],gold,x,3.45,z,2.5,.18,6)
+ for(let k of [-2,2])shape(decor[2],navy,x,1.7,z+k,.13,3.4,.13)
+ }
+ for(let k of [-5,0,5])shape(decor[3],mint,x,2.9,z+k,.25,5.8,.25)
+ for(let k=0;k<6;k++)shape(decor[4],k%2?0x438992:0x326278,x,1.4,z+k,.68,2.55,.95)
+ for(let k=0;k<4;k++){
+ shape(decor[5],0xac5843,x,1,z+k*1.6,.75,1.2,.32)
+ shape(decor[5],gold,x,.62,z+k*1.6+.32,.76,.17,.75)
+ }
+ }
+ shape(decor[3],cream,0,5.68,z,8.6,.23,.8)
+}
+for(let g of [land,street,hall,...decor])batch(g)
+const boards=zones.map((name,i)=>sign(scene,name.toUpperCase(),0,5.1,0,5.4,['#08777a','#103e50','#995125','#08777a','#103e50','#823e32'][i]))
 for(let i=0;i<16;i++)shape(scene,0xffffff,Math.sin(i*13)*34,9+(i%4)*2,-45+i%3*5,11,3.5,5,ball)
 const player=group(scene),body=group(player),skin=0xb97957,hair=0x302839
 shape(body,green,0,1.1,0,.74,.85,.5,ball)
@@ -185,7 +208,7 @@ function crash(o){
   btn('Run again →',start,true);btn('Main menu',menu);return
  }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
- btn('Try a new route →',start,true);btn('Main menu',menu)
+ btn('Run again →',start,true);btn('Main menu',menu)
 }
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
 for(let node of [...body.children]){
@@ -398,8 +421,8 @@ if(endless){
  return
 }
 if(d>=570)return finish()
-let stage=gates.filter(g=>d>=g).length
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+['01 · Hostel','02 · Campus road','03 · Indoor route','04 · Lecture hall'][stage]+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+let stage=zoneAt(d)
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
 
 }
 let last=0,smog=new T.Color(0xcbbfa6),sky=new T.Color(0x9de3f8)
@@ -407,10 +430,17 @@ function render(t){
 requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
-let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=gates[1])
+let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=300)
 let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110))
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
+const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%520)):zoneAt(d)
+for(let i=0;i<6;i++){
+ decor[i].visible=i===district&&!(indoors&&i===2)
+ decor[i].position.z=land.position.z
+ boards[i].visible=i===district&&!(indoors&&i===2)
+ boards[i].position.z=land.position.z-29.75
+}
 for(let o of objects){
 let z=d-o.d;o.p.visible=!intro&&!o.done&&z>-58&&z<1
 if(!o.p.visible)continue
