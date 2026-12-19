@@ -289,7 +289,7 @@ function render(focus=true){
 }
 })()
 </script>
-<div class="sheet"><section id=quiz><div class=tag>ASTHMA & HAZE QUIZ</div><small>Published <time datetime="2026-12-13">13 Dec 2026</time> · Practise safer choices on campus.</small><div id=game aria-live=polite></div><div class="turn"><span>06 &nbsp;/&nbsp; 10</span><a href="#myths">Myth vs Fact <i aria-hidden="true">↓</i></a></div></section></div>
+<div class="sheet"><section id=quiz><div class="quizHead"><div class=tag>ASTHMA & HAZE QUIZ</div><button type="button" id="quizShare" aria-label="Share quiz" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M8 10.5 16 6M8 13.5l8 4.5"/><circle cx="5.5" cy="12" r="2.8"/><circle cx="18.5" cy="5" r="2.8"/><circle cx="18.5" cy="19" r="2.8"/></svg>Share</button></div><small>Published <time datetime="2026-12-13">13 Dec 2026</time> · Practise safer choices on campus.</small><div id=game aria-live=polite></div><div class="turn"><span>06 &nbsp;/&nbsp; 10</span><a href="#myths">Myth vs Fact <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=myths><div class=tag>MYTH VS FACT</div><div id=card aria-live=polite></div><div class="turn"><span>07 &nbsp;/&nbsp; 10</span><a href="#poll">Poll <i aria-hidden="true">↓</i></a></div></section></div>
 <div class="sheet"><section id=poll><div class=pollHead><div class=tag>COMMUNITY POLL</div><h2>Asthma &amp; haze</h2><p id=pProgress></p><div class=controls><select id=pick aria-label="Choose a poll"></select></div></div>
 <small>Published <time datetime="2026-12-13">13 Dec 2026</time> · Share what makes haze protection difficult.</small><h3 id=pQuestion></h3><p id=total></p><div id=choices></div><p id=message role=status></p><div id=pExplain></div><button id=nextPoll class=alt>Skip · Not applicable →</button><p><small>Optional. Each answer is saved with a separate random browser ID. One vote per question per browser profile. Skipping does not count as a vote.</small></p><div class="turn"><span>08 &nbsp;/&nbsp; 10</span><a href="#help">Emergency help <i aria-hidden="true">↓</i></a></div></section></div>
@@ -374,7 +374,7 @@ game.innerHTML='<p>Round '+(round+1)+' of 3 · '+(q<4?'Question '+(q+1)+' of 4':
 if(q===4){
 game.innerHTML+='<h2>'+score+' / 4 correct</h2>'
 action(game,round===2?'Start again':'Next round →',()=>{round=(round+1)%3;q=score=0;play()})
-action(game,'Challenge a friend ↗',()=>window.bsShare('quiz'),'alt')
+
 action(game,'Retry this round',()=>{window.bsCount('retry');q=score=0;play()});return}
 let item=bank[round*4+q]
 game.innerHTML+='<h2>'+item[0]+'</h2>'
@@ -741,7 +741,13 @@ leaf.ontouchend=e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-st
 </script><style>
 #bsSocial{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);box-sizing:border-box;width:min(94vw,620px);max-height:88vh;max-height:88svh;overflow:auto;overscroll-behavior:contain;border:none;margin:0;background:#f5fcf9;color:#103e50;padding:clamp(18px,4vw,34px);border-radius:26px;font:500 16px/1.55 Poppins,Arial,sans-serif}
 .sheet .turn .sectionShare{font:600 14px Poppins,Arial,sans-serif;background:transparent;color:#086e70;box-shadow:none;border:0;min-height:42px;padding:6px;white-space:nowrap}
-#quiz .turn .sectionShare,#dash .turn .sectionShare{color:white}
+#quiz .quizHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#quiz .quizHead .tag{margin:0}
+#quiz #quizShare{display:inline-flex;width:auto;align-items:center;justify-content:center;gap:8px;flex:none;background:#ffffff10;border:1px solid #afe7da75;color:#d4fff4;border-radius:24px;box-shadow:none;font:600 14px Poppins,sans-serif;min-height:42px;margin:0;padding:8px 16px}
+#quiz #quizShare{gap:0}#quizShare svg{margin-right:7px}
+#quiz #quizShare:hover,#quiz #quizShare:focus-visible{background:#c0f1e5;color:#103e50}
+@media(max-width:480px){#quiz .quizHead .tag{letter-spacing:1px;font-size:11px}#quiz #quizShare{padding:7px 11px;font-size:13px;gap:0}}
+#dash .turn .sectionShare{color:white}
 .sheet .turn .sectionShare:hover{text-decoration:underline}
 @media(max-width:480px){.sheet .turn{gap:4px;flex-wrap:wrap}.sheet .turn a{gap:5px}.sheet .turn .sectionShare{font-size:13px}#fieldGuide .bookBar{padding:6px;gap:3px}#fieldGuide .bookBar button{font-size:12px;padding:6px}}
 #bsSocial::backdrop{background:#092f40a8}
@@ -3479,6 +3485,7 @@ var qrcode = function() {
 window.bsShare=share
 for(const turn of document.querySelectorAll('.sheet section:not(#hero) > .turn')){
  const id=turn.parentElement.id
+ if(id==='quiz'){el('quizShare').onclick=()=>share('quiz');continue}
  if(!shareNames[id])continue
  const b=addBtn(turn,'Share ↗',()=>share(id))
  b.className='sectionShare';b.setAttribute('aria-label','Share '+shareNames[id]);turn.insertBefore(b,turn.querySelector('a'))
