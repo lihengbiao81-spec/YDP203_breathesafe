@@ -583,12 +583,12 @@ function crash(o){
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>'+score().toLocaleString()+' pts</h2><p>'+hint+'</p><p>Score ×'+scoreMultiplier()+' · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
  panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
 }
-const pack=group(body,0,1.19,.32)
+const pack=group(body,0,0,0)
 // Keep all old and new backpack variants on one animated mount.
-for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,-1.19,-.32)}
+for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,0,0)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
 // Backpack mount follows the torso during ducking, jumping and leaning.
-waist.add(pack);pack.position.set(0,.39,.32)
+waist.add(pack);pack.position.set(0,-.8,0)
 for(let node of [...body.children]){
  if(node===waist||node===pack||limbs.some(l=>l.leg===node))continue
  const head=node.position.y>1.5
