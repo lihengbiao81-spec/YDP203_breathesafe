@@ -338,7 +338,7 @@ function newCourse(){
  bends=Array.from({length:13},()=>rand()*2-1)
  let lastLane=0
  for(let stage=0;stage<4;stage++){
-  let sequence=[],pairs=[0,1,2,3][stage],count=[4,9,9,12][stage],gifts=[5,4,2,2][stage]
+  let sequence=[],pairs=[0,1,2,3][stage],count=[3,8,8,11][stage],gifts=[5,4,2,2][stage]
   for(let i=0;i<count-pairs;i++)sequence.push(i<pairs?2:1)
   for(let i=0;i<gifts-(stage===0?1:0);i++)sequence.push(0)
   shuffle(sequence);if(!stage)sequence.unshift(0)
