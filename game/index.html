@@ -5,6 +5,10 @@ body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Po
 #panel .dailyBtn{background:#103e50;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:11px 16px}
 .dailyBtn small{color:#ffdb85;font-weight:800}
 #panel .dailyMark{background:#e1f5ee;border-radius:14px;padding:9px 12px;color:#075c60;margin:8px 0;font-size:14px}
+.cardPreview{padding:12px;background:#103e50;border:0;border-radius:24px;width:min(92vw,410px,calc(47vh + 24px));max-height:96vh;margin:auto}
+.cardPreview::backdrop{background:#061f2bce}
+.cardPreview img{display:block;width:100%;aspect-ratio:9/16;object-fit:contain}
+.cardPreview .primary{background:#ffcf70;color:#103e50;box-shadow:none}
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
@@ -374,7 +378,7 @@ function crash(o){
   record=Math.max(record,meters)
   try{localStorage.setItem('bsDashEndlessMeters',record)}catch{}
   ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW BEST':'RUN OVER')+'</div><h2>'+meters+' m</h2><p>Best '+record+' m · '+pace(d).toFixed(2)+'× speed</p><p>'+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
-  btn('Run again →',start,true);btn('Main menu',menu);return
+  btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
  }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
  btn('Run again →',start,true);btn('Main menu',menu)
@@ -616,13 +620,89 @@ ui('ranking','<div class=tag>'+(daily?'DAILY · '+todayMY()+' MYT':'CAMPUS DASH 
 let el=$('list')
 try{let rows=await rpc(daily?'daily_top':'top');el.textContent=rows.length?'':'Be the first to share a score.'
 for(let r of rows){let li=document.createElement('li'),b=document.createElement('b');li.textContent=r.nickname;b.textContent=r.points;li.append(b);el.append(li)}}catch{el.textContent='Leaderboard unavailable. Try again later.'}}
+function dashCard(){
+ const c=document.createElement('canvas');c.width=1080;c.height=1920
+ const p=c.getContext('2d'),ink='#103e50',teal='#087779',paper='#fff9e9',gold='#ffcf70',mint='#b8ecdc'
+ const perfect=!endless&&items===15
+ const [sky,hill,far,sun]=endless?['#243e65','#246377','#48638b','#f7e3aa']:daily?['#ffc194','#377a78','#d88f7b','#ffedac']:['#a6e4e1','#38978c','#73bbb0','#fff1b8']
+ function rect(x,y,w,h,col,r=0){p.fillStyle=col;p.beginPath();p.roundRect(x,y,w,h,r);p.fill()}
+ function dot(x,y,r,col){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill()}
+ function poly(col,...pts){p.fillStyle=col;p.beginPath();for(let i=0;i<pts.length;i+=2)p.lineTo(pts[i],pts[i+1]);p.closePath();p.fill()}
+ function label(str,x,y,size,col=ink,w=950,align='left'){p.fillStyle=col;p.font='bold '+size+'px Arial,sans-serif';p.textAlign=align;p.fillText(str,x,y,w)}
+ rect(0,0,1080,1920,ink)
+ label('BreatheSafe',66,116,61,paper);label('LIVE FULLY.',1008,111,31,gold,300,'right')
+ p.save();p.beginPath();p.roundRect(54,177,972,1520,52);p.clip()
+ rect(54,177,972,1520,paper)
+ rect(54,177,972,802,sky)
+ dot(805,501,115,sun)
+ if(endless){dot(849,458,102,sky);for(let i=0;i<38;i++)dot(87+i*79%906,200+i*151%390,2+i%3,paper)}
+ else for(let x of [168,672,891]){let y=x===672?543:462;rect(x-89,y,177,18,'#ffffff99',9);rect(x-26,y-16,88,23,'#ffffff88',12)}
+ const fg=endless?paper:ink
+ label('USM   /   PENANG',110,274,34,fg)
+ label('DASH',98,428,172,fg,555)
+ label(daily?'DAILY   •   '+dayKey:endless?'ENDLESS RUN':'CAMPUS RUN',965,270,31,fg,460,'right')
+ poly(far,0,790,0,595,197,511,324,590,492,491,660,614,850,535,1080,589,1080,852)
+ poly(hill,0,824,0,550,235,637,387,590,675,682,973,523,1080,573,1080,855)
+ rect(179,658,729,202,'#ffefc8')
+ poly('#be6247',132,659,228,593,836,593,955,659)
+ for(let j=0;j<2;j++)for(let i=0;i<13;i++)rect(200+i*54,676+72*j,34,44,'#34747a')
+ rect(155,728,773,12,'#e8ac72')
+ for(let x of [115,953,255]){
+  let y=x===255?682:556
+  poly('#855b48',x-12,897,x+14,897,x+6,y,x-5,y)
+  for(let k=0;k<7;k++){
+   p.save();p.translate(x,y);p.rotate(k*.89)
+   p.fillStyle=['#0b605e','#138273','#479b73'][k%3];p.beginPath();p.moveTo(0,0);p.quadraticCurveTo(73,-56,145,27);p.quadraticCurveTo(49,8,0,0);p.fill();p.restore()
+  }
+ }
+ for(let i=0;i<16;i++)dot(i*76,849,45+i*17%39,i%2?teal:'#489978')
+ rect(0,865,1080,114,'#dfa779')
+ for(let i=0;i<10;i++)rect(i*123,932,68,7,paper)
+ rect(302,739,508,149,gold,32);rect(302,820,508,67,teal,17)
+ for(let i=0;i<7;i++)rect(319+60*i,756,50,53,ink,7)
+ rect(741,756,53,104,ink,9);rect(302,816,437,8,paper)
+ label('USM',556,862,33,paper,110,'center')
+ for(let x of [397,688]){dot(x,881,36,ink);dot(x,881,17,paper)}
+ rect(54,974,972,14,gold)
+ label(perfect?'PERFECT RUN':endless?'DISTANCE':'FINISHER',113,1079,37,teal)
+ label(endless?Math.floor(d).toLocaleString('en-US')+' m':score().toLocaleString('en-US')+' pts',105,1232,145,ink,855)
+ label(endless?'Best on this device  ·  '+record+' m':'570 m   /   '+items+' of 15 items   /   '+clear+' cleared',113,1309,41,teal,850)
+ rect(105,1360,870,3,'#ccded4')
+ label('Your turn.',113,1491,69,ink,536)
+ label(daily?'Scan for today’s route.':'Scan to play on campus.',113,1557,36,teal,540)
+ label('Check the air before heading out.',113,1624,29,ink,540)
+ const [n,bits]=[[33,"fe3a463fc17b26506eab6b4bb7591ba5dba753d2ec10c77507faaaaafe0153070082cec2e72e8c8d8716f66382c8254043ddf36b9e8705b9cb8c5a46a1dd71cc76bd5a074bd8a466f89363ab47fdf3923055d8e215b1444089a2e29cde319521c51714ff9491fc0059d8457f9853ead045a271fba6852fd5d14dceeee84cfd6704a4063cfe9972970"],[37,"fece9ca3fc1695a3506ebe451cbb74759fb5dbaa1b42aec114019507faaaaaafe004ec4a009fc6061cbfc5973d8db182e6ce5b58a9b75cfca79289b4ac00969c685b3ec2cbef10d3d2ece35b67733d2fa013ab2a8ca4652be03f34bd91e64111fc0a12e9a852986c154d37033516bcc37d5f8b066173b9c433e549944f40c12164db32fd26fa8049fe1457fb17e52a305ac38f12bae9adbf8dd47059f36e8511c933048ec745ffe8459bb48"]][daily?1:0],unit=6,left=840-n*3,top=1528-n*3
+ rect(left-24,top-24,n*6+48,n*6+48,'white')
+ for(let i=0;i<n*n;i++)if(parseInt(bits[i>>2],16)&(8>>(i%4)))rect(left+(i%n)*unit,top+Math.floor(i/n)*unit,unit,unit,ink)
+ p.restore()
+ label('@breathe.safe__',540,1813,44,mint,900,'center')
+ return c
+}
 function share(){
-let c=document.createElement('canvas');c.width=1080;c.height=1920;let ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#103e50');g.addColorStop(1,'#08787a');ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)
-ctx.textAlign='center';function line(t,y,size,color='white'){ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.fillText(t,540,y,950)}
-for(let i=0;i<5;i++){ctx.strokeStyle='#99dfd8';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-20,185+i*28);ctx.bezierCurveTo(360,-110+i*28,700,460+i*28,1120,140+i*28);ctx.stroke()}
-line('BreatheSafe Dash',510,91);line(daily?'DAILY CHALLENGE   /   '+dayKey:'USM   /   PENANG',610,42);line(score(),950,226,'#ffda80');line('POINTS   •   570 M',1050,52);line(items+'/15 items   ·   '+clear+'/30 obstacles',1240,46);line('Finish bonus +900',1330,46);line('You can’t outrun haze.',1550,62);line('Make smarter choices.',1640,62);line('@breathe.safe__',1810,45,'#b1e6d3')
-c.toBlob(async blob=>{let f=new File([blob],'BreatheSafe-Dash.png',{type:'image/png'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
-let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)})}
+ const c=dashCard(),box=document.createElement('dialog')
+ box.className='cardPreview'
+ const image=document.createElement('img');image.alt='BreatheSafe Dash score card'
+ const row=document.createElement('div');row.className='row'
+ const close=document.createElement('button');close.textContent='Back';close.onclick=()=>box.close()
+ const save=document.createElement('button');save.className='primary';save.textContent='Save PNG';save.disabled=true
+ row.append(close,save);box.append(image,row);document.body.append(box)
+ let url
+ box.onclose=()=>{if(url)URL.revokeObjectURL(url);box.remove()}
+ box.onclick=e=>{if(e.target===box)box.close()}
+ box.showModal()
+ c.toBlob(blob=>{
+ if(!box.open)return
+ if(!blob){image.alt='Unable to create card. Please retry.';return}
+ url=URL.createObjectURL(blob);image.src=url;save.disabled=false
+ const file=new File([blob],'BreatheSafe-Dash.png',{type:'image/png'})
+ const native=navigator.canShare?.({files:[file]})
+ if(native){const download=document.createElement('button');download.textContent='Save';download.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;a.click()};row.insertBefore(download,save);save.textContent='Share'}
+ save.onclick=async()=>{
+ if(native)try{return await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=url;a.download=file.name;a.click()
+ }
+ })
+}
 let submitted=false,saveJob
 function finish(){
 endAt=clock
