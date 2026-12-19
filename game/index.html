@@ -288,9 +288,9 @@ const cap=group(body,0,2.03,0)
 shape(cap,red,0,0,0,.77,.35,.77,ball);shape(cap,red,0,-.05,-.33,.7,.08,.5,ball)
 const shoes=[];const trouserMeshes=[];const shoeDetails=[];
 const jacket=group(body,0,1.15,0);
-const jacketLeft=shape(jacket,0xece4d4,-.26,0,-.35,.23,.73,.12,soft),jacketRight=shape(jacket,0xece4d4,.26,0,-.35,.23,.73,.12,soft);
+const jacketLeft=shape(jacket,0xece4d4,-.24,0,-.285,.155,.59,.07,soft),jacketRight=shape(jacket,0xece4d4,.24,0,-.285,.155,.59,.07,soft);
 const jacketBadge=shape(jacket,0xffc049,0,.12,-.425,.12,.12,.05,ball);
-const jacketHem=shape(jacket,0xece4d4,0,-.38,-.31,.72,.13,.15,soft);const jacketZipper=shape(jacket,0xf3d49b,0,0,-.438,.025,.61,.03,soft);const varsityPatch=shape(jacket,0xffd47b,-.26,.17,-.43,.13,.16,.035,ball);const jacketCollar=shape(jacket,0xece4d4,0,.35,-.31,.55,.15,.18,soft);
+const jacketHem=shape(jacket,0xece4d4,0,-.33,-.27,.63,.085,.08,soft);const jacketZipper=shape(jacket,0xf3d49b,0,0,-.329,.022,.51,.026,soft);const varsityPatch=shape(jacket,0xffd47b,-.24,.13,-.334,.09,.095,.025,ball);const jacketCollar=shape(jacket,0xece4d4,0,.31,-.26,.43,.10,.11,soft);
 const sleeveMeshes=[];const jacketCuffs=[];
 const limbs=[]
 for(let s of [-1,1]){
@@ -587,23 +587,23 @@ const pack=group(body,0,0,0)
 // Keep all old and new backpack variants on one animated mount.
 for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,0,0)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
-const face=group(headJoint,0,.28,-.298);
+const face=group(headJoint,0,.27,-.302);
 for(const side of [-1,1]){
- shape(face,0xfff7e8,side*.165,0,-.006,.125,.12,.065,ball);
- shape(face,0x3c302c,side*.165,-.006,-.057,.066,.078,.036,ball);
- shape(face,0xffffff,side*.148,.021,-.079,.023,.025,.014,ball);
- shape(face,hair,side*.165,.127,.01,.14,.032,.05,soft,side*-.08);
- shape(face,0xc77b65,side*.245,-.14,.01,.105,.052,.03,ball);
+ shape(face,0xfff7e8,side*.155,.01,-.006,.092,.073,.043,ball);
+ shape(face,0x3c302c,side*.155,.005,-.046,.043,.049,.028,ball);
+ shape(face,0xffffff,side*.142,.025,-.068,.014,.015,.009,ball);
+ shape(face,hair,side*.155,.105,.012,.115,.024,.035,soft,side*-.08);
+ shape(face,0xc77b65,side*.245,-.105,.015,.065,.025,.015,ball);
 }
-shape(face,0xa9654b,0,-.105,-.06,.07,.10,.065,ball);
-shape(face,0x713d3c,0,-.222,-.012,.16,.035,.032,soft);
+shape(face,0xa9654b,0,-.075,-.045,.047,.057,.045,ball);
+shape(face,0x713d3c,0,-.17,-.012,.105,.023,.022,soft);
 const hairFringe=shape(headJoint,hair,0,.52,-.28,.46,.16,.18,ball);
 const hairSideA=shape(headJoint,hair,-.31,.34,-.12,.13,.42,.18,ball);
 const hairSideB=shape(headJoint,hair,.31,.34,-.12,.13,.42,.18,ball);
 hairFringe.visible=hairSideA.visible=hairSideB.visible=!!avatar;
 
 // Backpack mount follows the torso during ducking, jumping and leaning.
-waist.add(pack);pack.position.set(0,-.66,.28)
+waist.add(pack);pack.position.set(0,-.66,-.06)
 for(let node of [...body.children]){
  if(node===waist||node===pack||limbs.some(l=>l.leg===node))continue
  const head=node.position.y>1.5
