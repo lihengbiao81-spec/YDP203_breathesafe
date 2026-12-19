@@ -987,8 +987,8 @@ function report(d,from,to){
  feedbackRows.map((rows,i)=>'<h4>'+survey[i][0]+'</h4>'+table(['Response','Count','Share'],rows)).join('')+'<p>Better understanding includes “Yes, a lot” and “A little”. Intent counts “Yes”. These are self-reports.</p></div>'
  const plays=d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0};
  html+='<div class="sBlock" id="edashplays"><h2>Campus Dash · Game plays</h2>'+
- cards([['Total play starts',plays.total||0],['Standard runs',plays.standard||0],['Daily challenges',plays.daily||0],['Endless runs',plays.endless||0],['Recorded finishes',plays.completed||0]])+
- '<p>Each tap to start or restart a run counts as one play, including unfinished attempts. Endless-mode tracking begins with this update; earlier endless plays cannot be recovered. Recorded finishes include standard and daily sessions accepted by the score backend.</p></div>';
+ cards([['Total play starts',(Number(plays.daily)||0)+(Number(plays.endless)||0)],['Daily challenges',plays.daily||0],['Endless runs',plays.endless||0],['Recorded finishes',plays.completed||0]])+
+ '<p>Each tap to start or restart a run counts as one play, including unfinished attempts. Endless-mode tracking begins with this update; earlier endless plays cannot be recovered. Historical standard-run records are excluded from the current-mode total. Recorded finishes are saved completed runs.</p></div>';
  const dash=d.dashSurvey||{responses:0,choices:[]},dashTotal=Number(dash.responses)||0;
  const dashQuestions=[
  ['Did Campus Dash help you understand how haze affects asthma?',['Yes, a lot','A little','Not really']],
@@ -1121,7 +1121,7 @@ async function exportEvidence(impact){
  c.restore()
  box(36,398,728,109,19,cream)
  const metric=(value,label,x,y,w=197)=>{text(value,x,y,34,w,ink,800);text(label,x,y+25,15,w,ink,500)}
- metric(dashPoster?d.dashPlays.total:d.actions,dashPoster?'Game starts':'Interactions',66,453,300);metric(dashPoster?d.dashSurvey.responses:d.visitors,dashPoster?'Feedback forms':'Visitors',430,453,300)
+ metric(dashPoster?(Number(d.dashPlays.daily||0)+Number(d.dashPlays.endless||0)):d.actions,dashPoster?'Game starts':'Interactions',66,453,300);metric(dashPoster?d.dashSurvey.responses:d.visitors,dashPoster?'Feedback forms':'Visitors',430,453,300)
  box(400,419,1,64,0,'#cb9b43')
  function section(y,num,title,sub,values){
  box(36,y,728,146,18,white)
@@ -1131,7 +1131,7 @@ async function exportEvidence(impact){
  }
  if(dashPoster){
  const p=d.dashPlays,f=d.dashSurvey,opts=f.choices||[];
- section(521,'01','Play activity','Counted when each run starts, including restarts.',[[p.standard,'Standard'],[p.daily,'Daily challenge'],[p.endless,'Endless'],[p.completed,'Recorded finishes']])
+ section(521,'01','Play activity','Counted when each run starts, including restarts.',[[p.daily,'Daily challenge'],[p.endless,'Endless'],[p.completed,'Recorded finishes']])
  box(36,677,728,216,18,white);
  box(54,695,36,30,9,teal);text('02',62,716,15,25,white);
  text('Post-run feedback',102,718,23,440,ink,700);
@@ -1147,7 +1147,7 @@ async function exportEvidence(impact){
  }else{
  section(521,'01','Asthma & haze quiz','Completion counts answering sessions finishing all three rounds.',[[d.quiz,'Quiz sessions'],[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.completion,'Completion']])
  section(677,'02','Poll & exit feedback','Students reported their understanding and plans after using BreatheSafe.',[[d.votes,'Votes'],[d.responses,'Feedback forms'],[d.awareness,'Better understanding'],[d.intent,'Plan to check air']])
- text('Campus Dash starts: '+d.dashPlays.total+'  ·  Game feedback: '+d.dashSurvey.responses,40,841,15,710,teal);text(d.pollFinding,40,861,16,710,ink);text('Most helpful website tool',40,882,14,710,teal)
+ text('Campus Dash starts: '+(Number(d.dashPlays.daily||0)+Number(d.dashPlays.endless||0))+'  ·  Game feedback: '+d.dashSurvey.responses,40,841,15,710,teal);text(d.pollFinding,40,861,16,710,ink);text('Most helpful website tool',40,882,14,710,teal)
  const best=Math.max(...d.feedbackRows[2].map(x=>x[1]))
  text(best?d.feedbackRows[2].filter(x=>x[1]===best).map(x=>x[0]).join(' / ')+' · '+best+' of '+d.responses:'No feedback yet',40,903,16,720,ink)
  }
