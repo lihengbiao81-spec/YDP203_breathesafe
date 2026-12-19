@@ -217,12 +217,16 @@ shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
 const pony=shape(body,hair,0,1.78,.48,.36,.68,.36,ball,.18)
 const cap=group(body,0,2.03,0)
 shape(cap,red,0,0,0,.77,.35,.77,ball);shape(cap,red,0,-.05,-.33,.7,.08,.5,ball)
+const shoes=[];
+const jacket=group(body,0,1.15,0);
+const jacketLeft=shape(jacket,0xece4d4,-.26,0,-.35,.23,.73,.12,soft),jacketRight=shape(jacket,0xece4d4,.26,0,-.35,.23,.73,.12,soft);
+const jacketBadge=shape(jacket,0xffc049,0,.12,-.425,.12,.12,.05,ball);
 const limbs=[]
 for(let s of [-1,1]){
 let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
 shape(arm,mint,0,-.16,0,.22,.38,.24);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
 shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
-shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);shape(knee,red,0,-.42,-.07,.28,.06,.46,soft)
+const shoe=shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);const shoeTrim=shape(knee,red,0,-.42,-.07,.28,.06,.46,soft);shoes.push({shoe,shoeTrim})
 limbs.push({s,arm,leg,knee})
 }
 const backpackMesh=shape(body,0x075562,0,1.16,.29,.62,.74,.34,soft);const backpackTrim=shape(body,gold,0,1.025,.46,.52,.27,.15,soft)
@@ -242,14 +246,18 @@ let shadow=shape(scene,0x764b42,0,.047,0,1.4,.04,1,ball);shadow.material=shadow.
 // Persistent cosmetic progression. No gameplay advantage or leaderboard multiplier.
 const runnerLooks=[{name:'Campus Teal',color:0x1b9b8f,level:1},{name:'Sunrise Coral',color:0xe98574,level:1},{name:'Sky Blue',color:0x529cda,level:2},{name:'Forest Green',color:0x568b64,level:4},{name:'Golden Hour',color:0xe6a84b,level:6}];
 const runnerBags=[{name:'Classic',color:0x075562,trim:0xe9b854,level:1},{name:'Ocean',color:0x346ba1,trim:0xa5e6ee,level:3},{name:'Sunset',color:0xa4526a,trim:0xffd08a,level:5},{name:'Trail',color:0x497f55,trim:0xe5d5a2,level:8}];
+const runnerStyles=[{name:'Classic Tee',level:1},{name:'Campus Jacket',level:4},{name:'Varsity Jacket',level:9}];
+const runnerShoes=[{name:'White',color:0xffffff,trim:0xee6244,level:1},{name:'Ocean',color:0x80c8e8,trim:0x2b5e9b,level:3},{name:'Golden',color:0xffe3a2,trim:0xd58b37,level:7}];
+let runnerStyle=0,runnerShoe=0;
 let runnerXP=0,runnerShirt=0,runnerBag=0;
-try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0}catch{}
+try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0;runnerStyle=Number(localStorage.getItem('bsDashRunnerStyle'))||0;runnerShoe=Number(localStorage.getItem('bsDashRunnerShoe'))||0}catch{}
 const runnerLevel=()=>Math.min(20,1+Math.floor(Math.sqrt(runnerXP/180)));
-function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag)}catch{}}
+function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag);localStorage.setItem('bsDashRunnerStyle',runnerStyle);localStorage.setItem('bsDashRunnerShoe',runnerShoe)}catch{}}
 shirtMesh.material=shirtMesh.material.clone();backpackMesh.material=backpackMesh.material.clone();backpackTrim.material=backpackTrim.material.clone();
-function applyRunnerLook(){const lv=runnerLevel();if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);}
-function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),leveled:runnerLevel()>before}}
-function runnerRewardLine(){const r=earnRunnerXP();return '<p style="font-weight:800;color:#087478">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · LEVEL UP!':'')+'</p>'}
+for(const m of [jacketLeft,jacketRight,jacketBadge,...shoes.flatMap(x=>[x.shoe,x.shoeTrim])])m.material=m.material.clone();
+function applyRunnerLook(){const lv=runnerLevel();if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);if(!runnerStyles[runnerStyle]||runnerStyles[runnerStyle].level>lv)runnerStyle=0;if(!runnerShoes[runnerShoe]||runnerShoes[runnerShoe].level>lv)runnerShoe=0;jacket.visible=runnerStyle!==0;jacketLeft.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketRight.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketBadge.material.color.setHex(runnerStyle===2?0xf2d17b:0x59b2a3);for(const pair of shoes){pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color);pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim)}}
+function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),previous:before,leveled:runnerLevel()>before}}
+function runnerRewardLine(){const r=earnRunnerXP();const unlocked=[...runnerLooks.map(x=>({name:x.name,level:x.level})),...runnerBags,...runnerStyles,...runnerShoes].filter(x=>r.leveled&&x.level<=r.level&&x.level>r.previous).map(x=>x.name);return '<div class="runnerReward" style="padding:10px;border-radius:14px;background:#e9f8f4;color:#087478;font-weight:800">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · ✨ LEVEL UP!':'')+(unlocked.length?'<small>Unlocked: '+unlocked.join(', ')+'</small>':'')+'</div>'}
 applyRunnerLook();
 const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
 function obstacle(i){
@@ -634,12 +642,14 @@ daily=false
 resetMotion()
 endless=false
 d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
-ui('menu','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker style="background:#e9f8f4;border-radius:15px;padding:9px;margin:8px 0;font-size:12px"><div id=runnerProgress></div><div class=row style="margin-top:6px"><button id=shirtChoice style="font-size:12px;padding:8px">Shirt</button><button id=bagChoice style="font-size:12px;padding:8px">Backpack</button></div><small id=runnerUnlock></small></div>')
+ui('menu','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker style="background:#e9f8f4;border-radius:15px;padding:9px;margin:8px 0;font-size:12px"><div id=runnerProgress></div><div class=row style="margin-top:6px"><button id=shirtChoice style="font-size:12px;padding:8px">Shirt</button><button id=bagChoice style="font-size:12px;padding:8px">Backpack</button></div><div class=row style="margin-top:6px"><button id=styleChoice style="font-size:12px;padding:8px">Jacket</button><button id=shoeChoice style="font-size:12px;padding:8px">Shoes</button></div><small id=runnerUnlock></small></div>')
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
-function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
+function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
 $('shirtChoice').onclick=()=>{runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
-$('bagChoice').onclick=()=>{runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
+$('bagChoice').onclick=()=>{runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('styleChoice').onclick=()=>{runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('shoeChoice').onclick=()=>{runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
 const dailyBtn=btn('Daily challenge · 570 m →',()=>instructions(false,true),true)
 dailyBtn.className='dailyBtn'
 const badge=document.createElement('small')
