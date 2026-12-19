@@ -985,6 +985,10 @@ function report(d,from,to){
  '<p>Comments are grouped by submission date. Wall likes: '+cm.hearts+'.</p>'+
  '<h3>Exit feedback · '+responses+' responses</h3>'+cards([['Reported better understanding',awareness],['Plan to check air quality',intent]])+
  feedbackRows.map((rows,i)=>'<h4>'+survey[i][0]+'</h4>'+table(['Response','Count','Share'],rows)).join('')+'<p>Better understanding includes “Yes, a lot” and “A little”. Intent counts “Yes”. These are self-reports.</p></div>'
+ const plays=d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0};
+ html+='<div class="sBlock" id="edashplays"><h2>Campus Dash · Game plays</h2>'+
+ cards([['Total play starts',plays.total||0],['Standard runs',plays.standard||0],['Daily challenges',plays.daily||0],['Endless runs',plays.endless||0],['Recorded finishes',plays.completed||0]])+
+ '<p>Each tap to start or restart a run counts as one play, including unfinished attempts. Endless-mode tracking begins with this update; earlier endless plays cannot be recovered. Recorded finishes include standard and daily sessions accepted by the score backend.</p></div>';
  const dash=d.dashSurvey||{responses:0,choices:[]},dashTotal=Number(dash.responses)||0;
  const dashQuestions=[
  ['Did Campus Dash help you understand how haze affects asthma?',['Yes, a lot','A little','Not really']],
@@ -1047,6 +1051,10 @@ async function refresh(){
  if(run!==seq)return;
  if(dash.error)throw Error(dash.error);
  data.dashSurvey=dash;
+ const plays=await rpc('bs_dash_play_report',{p_key:key,p_from:from||null,p_to:to||null});
+ if(run!==seq)return;
+ if(plays.error)throw Error(plays.error);
+ data.dashPlays=plays;
  report(data,from,to);status.textContent=''
  }catch{if(run===seq)status.textContent='Could not load report. Refresh to try again.'}
 }
