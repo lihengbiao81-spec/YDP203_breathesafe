@@ -369,6 +369,51 @@ function curve(){
  bend.value=(bendAt(i)*(1-f)+bendAt(k)*f)*smooth(d/24)*(gentle.matches?.42:1)
  sway.value=gentle.matches?0:Math.sin(d*.052+bends[0]*4)*smooth(d/28)
 }
+
+// Post-run learning feedback. Shown only after a run ends, never during gameplay.
+function runFeedback(reason='finish'){
+ const messages={
+  smoke:['Smoke is not a game obstacle in real life.','During haze, check the official air-quality reading and reduce outdoor exposure when air quality is unhealthy. Follow your personal asthma action plan.'],
+  jump:['A barrier is only a game obstacle.','For a real campus journey, check air quality before leaving and choose a safer indoor option when conditions are poor.'],
+  slide:['You avoided obstacles in the game, but haze needs a different response.','If air quality is poor, reduce strenuous outdoor activity and follow your asthma action plan.'],
+  finish:['You finished the run. Now take that habit into real life.','Before heading to class, check the air quality, plan your route and keep your prescribed reliever accessible.']
+ };
+ const [heading,advice]=messages[reason]||messages.finish;
+ const wrap=document.createElement('div');wrap.className='runLearning';
+ wrap.style.cssText='margin:16px 0;padding:16px;border:1px solid #8dcfc6;border-radius:18px;background:#e9f8f4;color:#103e50;text-align:left;max-width:460px;width:100%';
+ const tag=document.createElement('strong');tag.textContent='YOUR HAZE SAFETY TAKEAWAY';
+ const title=document.createElement('p');title.style.cssText='font-weight:800;margin:9px 0 6px';title.textContent=heading;
+ const detail=document.createElement('p');detail.style.cssText='font-size:14px;line-height:1.55;margin:0 0 12px';detail.textContent=advice;
+ const open=document.createElement('button');open.textContent='Quick feedback & safety tip ↗';open.style.cssText='width:100%;background:#08787a;color:white';
+ open.onclick=()=>feedbackPopup(reason);
+ wrap.append(tag,title,detail,open);panel.append(wrap);
+ // Automatically show a compact post-run popup once per attempt.
+ feedbackPopup(reason);
+}
+function feedbackPopup(reason){
+ const existing=document.getElementById('dashFeedbackPopup');if(existing)existing.remove();
+ const modal=document.createElement('dialog');modal.id='dashFeedbackPopup';
+ modal.style.cssText='border:0;border-radius:22px;padding:22px;width:min(92vw,440px);max-height:85dvh;overflow:auto;background:#fffdf7;color:#103e50;box-shadow:0 22px 70px #001f2f66';
+ const heading=document.createElement('h2');heading.textContent='Before your next run…';heading.style.cssText='font-size:25px;margin:0 0 10px';
+ const tip=document.createElement('p');tip.textContent='In real haze, you cannot outrun polluted air. Check the air quality before outdoor activity and follow your asthma action plan.';tip.style.cssText='font-size:15px;line-height:1.5';
+ const question=document.createElement('p');question.textContent='Did this game help you remember a haze safety action?';question.style.fontWeight='700';
+ const choices=document.createElement('div');choices.style.cssText='display:flex;flex-wrap:wrap;gap:9px';
+ const status=document.createElement('small');status.setAttribute('role','status');status.style.cssText='display:block;margin:9px 0';
+ for(const [value,label] of [['yes','Yes'],['somewhat','A little'],['no','Not yet']]){
+  const b=document.createElement('button');b.textContent=label;b.style.cssText='flex:1;min-width:95px;padding:10px;background:#e2f5ee;color:#103e50';
+  b.onclick=()=>{
+   try{const key='bsDashLearningFeedback';const data=JSON.parse(localStorage.getItem(key)||'[]');data.push({answer:value,reason,date:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(data.slice(-100)))}catch{}
+   status.textContent='Thanks for your feedback! Saved on this device only.';
+   for(const child of choices.children)child.disabled=true;
+  };choices.append(b);
+ }
+ const close=document.createElement('button');close.textContent='Continue';close.style.cssText='width:100%;margin-top:14px;background:#08787a;color:white';close.onclick=()=>modal.close();
+ modal.append(heading,tip,question,choices,status,close);document.body.append(modal);
+ modal.addEventListener('close',()=>modal.remove(),{once:true});
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+ modal.showModal();
+}
+
 function crash(o){
  endAt=clock
  let hint={jump:'Jump over the low barrier.',slide:'Duck under the high bar.',smoke:'Switch lanes to avoid the cloud.'}[o.kind]
@@ -378,10 +423,10 @@ function crash(o){
   record=Math.max(record,meters)
   try{localStorage.setItem('bsDashEndlessMeters',record)}catch{}
   ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW BEST':'RUN OVER')+'</div><h2>'+meters+' m</h2><p>Best '+record+' m · '+pace(d).toFixed(2)+'× speed</p><p>'+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
-  btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
+  runFeedback(o.kind);btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
  }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
- btn('Run again →',start,true);btn('Main menu',menu)
+ runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
 }
 const pack=group(body,0,1.19,.32)
 for(const node of [...body.children])if(node!==pack&&node.position.z>=.29&&node.position.y<1.5){
@@ -729,7 +774,7 @@ report.innerHTML='<input maxlength=14 placeholder="Public nickname (optional)" a
 let b=document.createElement('button');b.textContent='Post to leaderboard';report.append(b);b.onclick=async()=>{let name=report.querySelector('input').value.trim();if(!/^[a-zA-Z0-9_-]{2,14}$/.test(name)){report.querySelector('small').textContent='Use 2–14 characters: A–Z, 0–9, _ or -';return}
 b.disabled=true;let current=runKey;try{await rpc('publish',{p_id:await session,p_name:name});if(current===runKey){submitted=true;report.textContent='Score posted ✓'}}catch{b.disabled=false;b.textContent='Could not post · Retry'}}})
 }
-btn(daily?'Retry daily challenge':'Play again',start,true);btn(daily?'Today’s top 10':'Leaderboard',()=>ranking(result));if(daily)btn('Challenge a friend ↗',invite).dataset.invite='yes';btn('Share or save card',share);btn('Main menu',menu)
+runFeedback('finish');btn(daily?'Retry daily challenge':'Play again',start,true);btn(daily?'Today’s top 10':'Leaderboard',()=>ranking(result));if(daily)btn('Challenge a friend ↗',invite).dataset.invite='yes';btn('Share or save card',share);btn('Main menu',menu)
 }
 try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
 function step(dt){
