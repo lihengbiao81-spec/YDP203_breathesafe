@@ -583,7 +583,7 @@ try{record=Number(localStorage.getItem('bsDashEndlessMeters'))||0}catch{}
 const pace=m=>1+1.5*(1-Math.exp(-m/950))
 function extendRoad(){
  while(tail<d+95){
-  if(!sequence.length)sequence=mixUp([0,0,0,1,1,1,1,1,tail>150?2:1,tail>420?2:1])
+  if(!sequence.length)sequence=mixUp(activeEvent==='clear'?[0,0,0,0,0,1,1,1,1,1]:activeEvent==='rush'?[0,0,1,1,1,1,1,2,2,2]:[0,0,0,1,1,1,1,1,tail>150?2:1,tail>420?2:1])
   const count=tail===0?0:sequence.pop(),lanes=mixUp([-1,0,1])
   const open=tail===0?0:lanes.find(l=>Math.abs(l-safeLane)<=1)
   const free=mixUp(objects.filter(o=>o.done&&(count?o.kind!=='item':o.kind==='item')))
@@ -681,7 +681,7 @@ function safetyCue(previous,current){
 }
 function start(){
 resetMotion()
-runKey++;ready=false;lastTick=-1;safetyUntil=0;safetyNext=45;safetyZone=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
+runKey++;ready=false;lastTick=-1;mission=sideMissions[Math.floor(Math.random()*sideMissions.length)];missionDone=false;stageSeen=eventSeen=-1;activeEvent='normal';eventUntil=0;safetyUntil=0;safetyNext=45;safetyZone=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
@@ -836,6 +836,43 @@ b.disabled=true;let current=runKey;try{await rpc('publish',{p_id:await session,p
 runFeedback('finish');btn(daily?'Retry daily challenge':'Play again',start,true);btn(daily?'Today’s top 10':'Leaderboard',()=>ranking(result));if(daily)btn('Challenge a friend ↗',invite).dataset.invite='yes';btn('Share or save card',share);btn('Main menu',menu)
 }
 try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
+// Gameplay variety: stage identity, timed events and a per-run side mission.
+// Missions grant a badge, not leaderboard points, so server scoring stays unchanged.
+const sideMissions=[
+ {label:'Collect 5 safety items',kind:'items',target:5},
+ {label:'Avoid 12 hazards',kind:'clear',target:12},
+ {label:'Reach the indoor checkpoint',kind:'distance',target:310}
+];
+let mission=null,missionDone=false,stageSeen=-1,eventSeen=-1,activeEvent='normal',eventUntil=0;
+const stageLabels=['CAMPUS START · Collect supplies','WALKWAY · Watch for barriers','BUS STOP · Rush hour','COVERED WALKWAY · Stay alert','ACADEMIC BLOCK · Indoor route','LECTURE HALL · Final stretch'];
+function updateGameplayVariety(previous){
+ const m=endless?d%520:d;
+ const stage=endless?Math.min(5,Math.floor(m/95)):zoneAt(d);
+ const stageCycle=endless?Math.floor(d/520):0;
+ const stageId=stageCycle*6+stage;
+ if(stageId!==stageSeen){
+   stageSeen=stageId;
+   toast(stageLabels[stage],2.3);
+ }
+ const eventCycle=Math.floor(d/175);
+ if(eventCycle!==eventSeen){
+   eventSeen=eventCycle;
+   const types=['clear','rush','haze'];
+   activeEvent=types[(eventCycle+Math.floor(runKey%3))%3];
+   eventUntil=d+95;
+   if(d>55)toast(activeEvent==='clear'?'CLEAR ROUTE · Catch your breath':activeEvent==='rush'?'RUSH HOUR · Watch your lane':'HAZE ALERT · Check air quality',2.2);
+ }
+ if(d>eventUntil)activeEvent='normal';
+ if(mission&&!missionDone){
+   const progress=mission.kind==='items'?items:mission.kind==='clear'?clear:d;
+   if(progress>=mission.target){missionDone=true;toast('MISSION COMPLETE ✓ '+mission.label,3);note(880,.22,1320,.035)}
+ }
+}
+function missionStatus(){
+ if(!mission)return '';
+ const value=mission.kind==='items'?items:mission.kind==='clear'?clear:Math.floor(d);
+ return '<div style="margin-top:5px;font-size:12px;color:#b5f5e3">★ '+(missionDone?'Mission complete':mission.label+' · '+Math.min(value,mission.target)+'/'+mission.target)+'</div>';
+}
 function step(dt){
 const previous=d
 if(endless){
@@ -859,17 +896,18 @@ if(o.kind==='item'){if(close){items++;note([587,740,880,988,1175][(items-1)%5],.
 else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(440,.08,550,.012)}
 else{return crash(o)}
 }
+updateGameplayVariety(previous);
 if(endless){
  if(Math.floor(d)!==lastTick){
   lastTick=Math.floor(d)
-  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m</div>'
+  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m</div>'+missionStatus()
   if(lastTick>=500&&Math.floor(lastTick/500)>Math.floor(previous/500))toast(Math.floor(d/500)*500+' m!',1)
  }
  return
 }
 if(d>=570)return finish()
 let stage=zoneAt(d)
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+(daily?'★ ':'')+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+(daily?'★ ':'')+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'+missionStatus()}
 
 }
 let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
@@ -878,7 +916,7 @@ requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
 let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=300)
-let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110))
+let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&activeEvent==='haze'&&!indoors)haze=Math.min(.68,Math.max(haze,.38))
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
 const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%520)):zoneAt(d)
