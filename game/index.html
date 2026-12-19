@@ -384,11 +384,17 @@ function runFeedback(reason='finish'){
  const tag=document.createElement('strong');tag.textContent='YOUR HAZE SAFETY TAKEAWAY';
  const title=document.createElement('p');title.style.cssText='font-weight:800;margin:9px 0 6px';title.textContent=heading;
  const detail=document.createElement('p');detail.style.cssText='font-size:14px;line-height:1.55;margin:0 0 12px';detail.textContent=advice;
- const open=document.createElement('button');open.textContent='Quick feedback & safety tip ↗';open.style.cssText='width:100%;background:#08787a;color:white';
+ const open=document.createElement('button');open.textContent='Optional · Share your feedback ↗';open.style.cssText='width:100%;background:#08787a;color:white';
  open.onclick=()=>feedbackPopup(reason);
  wrap.append(tag,title,detail,open);panel.append(wrap);
- // Automatically show a compact post-run popup once per attempt.
- feedbackPopup(reason);
+ // Invite feedback only once per browser session, not after every collision.
+ // The optional button above remains available after later runs.
+ let invited=false;
+ try{invited=sessionStorage.getItem('bsDashFeedbackInvited')==='1'}catch{}
+ if(!invited){
+   try{sessionStorage.setItem('bsDashFeedbackInvited','1')}catch{}
+   feedbackPopup(reason);
+ }
 }
 function feedbackPopup(reason){
  const existing=document.getElementById('dashFeedbackPopup');if(existing)existing.remove();
