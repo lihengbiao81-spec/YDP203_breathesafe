@@ -1133,7 +1133,7 @@ async function exportEvidence(impact){
  const p=d.dashPlays,f=d.dashSurvey,opts=f.choices||[];
  section(521,'01','Play activity','Counted when each run starts, including restarts.',[[p.standard,'Standard'],[p.daily,'Daily challenge'],[p.endless,'Endless'],[p.completed,'Recorded finishes']])
  box(36,677,728,216,18,white);
- text('02',62,716,15,25,white);box(54,695,36,30,9,teal);text('02',62,716,15,25,white);
+ box(54,695,36,30,9,teal);text('02',62,716,15,25,white);
  text('Post-run feedback',102,718,23,440,ink,700);
  text('Share of submitted Campus Dash feedback forms.',55,745,15,685,teal,500);
  const labels=['Understood haze better','Will check air quality','Found gameplay most helpful'];
@@ -1152,7 +1152,7 @@ async function exportEvidence(impact){
  text(best?d.feedbackRows[2].filter(x=>x[1]===best).map(x=>x[0]).join(' / ')+' · '+best+' of '+d.responses:'No feedback yet',40,903,16,720,ink)
  }
  box(0,912,800,88,0,ink)
- text('Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.',38,938,14,726,white,500)
+ text(dashPoster?'Campus Dash mode tracking coverage varies by launch date.':'Analytics began 18 Dec 2026. “Visitors” counts website visits, not unique people.',38,938,14,726,white,500)
  text('BreatheSafe website   /   @breathe.safe__',38,974,14,350,cream)
  text('Generated '+d.stamp+' MYT',431,974,14,333,white,500)
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
