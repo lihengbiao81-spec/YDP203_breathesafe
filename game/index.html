@@ -273,47 +273,47 @@ shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
 const pony=shape(body,hair,0,1.78,.48,.36,.68,.36,ball,.18)
 const cap=group(body,0,2.03,0)
 shape(cap,red,0,0,0,.77,.35,.77,ball);shape(cap,red,0,-.05,-.33,.7,.08,.5,ball)
-const shoes=[];const trouserMeshes=[];
+const shoes=[];const trouserMeshes=[];const shoeDetails=[];
 const jacket=group(body,0,1.15,0);
 const jacketLeft=shape(jacket,0xece4d4,-.26,0,-.35,.23,.73,.12,soft),jacketRight=shape(jacket,0xece4d4,.26,0,-.35,.23,.73,.12,soft);
 const jacketBadge=shape(jacket,0xffc049,0,.12,-.425,.12,.12,.05,ball);
-const jacketHem=shape(jacket,0xece4d4,0,-.38,-.31,.72,.13,.15,soft);
-const sleeveMeshes=[];
+const jacketHem=shape(jacket,0xece4d4,0,-.38,-.31,.72,.13,.15,soft);const jacketZipper=shape(jacket,0xf3d49b,0,0,-.438,.025,.61,.03,soft);const varsityPatch=shape(jacket,0xffd47b,-.26,.17,-.43,.13,.16,.035,ball);const jacketCollar=shape(jacket,0xece4d4,0,.35,-.31,.55,.15,.18,soft);
+const sleeveMeshes=[];const jacketCuffs=[];
 const limbs=[]
 for(let s of [-1,1]){
 let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
-const sleeve=shape(arm,mint,0,-.16,0,.22,.38,.24);sleeve.material=sleeve.material.clone();sleeveMeshes.push(sleeve);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
+const sleeve=shape(arm,mint,0,-.16,0,.22,.38,.24);sleeve.material=sleeve.material.clone();sleeveMeshes.push(sleeve);const cuff=shape(arm,0xf5e6c7,0,-.31,0,.235,.09,.255);cuff.material=cuff.material.clone();jacketCuffs.push(cuff);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
 const trouser=shape(leg,navy,0,-.19,0,.26,.42,.28),lowerTrouser=shape(knee,navy,0,-.18,0,.22,.39,.24);trouserMeshes.push(trouser,lowerTrouser)
-const shoe=shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);const shoeTrim=shape(knee,red,0,-.42,-.07,.28,.06,.46,soft);shoes.push({shoe,shoeTrim})
+const shoe=shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);const shoeTrim=shape(knee,red,0,-.42,-.07,.28,.06,.46,soft);const heel=shape(knee,white,0,-.38,.13,.27,.17,.16,soft);const toe=shape(knee,white,0,-.39,-.29,.29,.12,.22,ball);const stripe=shape(knee,red,0,-.33,-.31,.19,.04,.08,soft);shoes.push({shoe,shoeTrim,heel,toe,stripe});shoeDetails.push({heel,toe,stripe})
 limbs.push({s,arm,leg,knee})
 }
-const backpackMesh=shape(body,0x075562,0,1.16,.29,.62,.74,.34,soft);const backpackTrim=shape(body,gold,0,1.025,.46,.52,.27,.15,soft)
-shape(body,white,0,1.34,.49,.22,.07,.04);shape(body,white,0,1.34,.49,.07,.22,.04)
-shape(body,0x11918a,0,1.32,.46,.54,.29,.09,soft)
-shape(body,0xcb7738,0,1.08,.54,.43,.025,.02)
-shape(body,cream,-.14,1.04,.55,.042,.095,.02)
+const classicBag=group(body,0,0,0);const backpackMesh=shape(classicBag,0x075562,0,1.16,.29,.62,.74,.34,soft);const backpackTrim=shape(classicBag,gold,0,1.025,.46,.52,.27,.15,soft)
+shape(classicBag,white,0,1.34,.49,.22,.07,.04);shape(classicBag,white,0,1.34,.49,.07,.22,.04)
+shape(classicBag,0x11918a,0,1.32,.46,.54,.29,.09,soft)
+shape(classicBag,0xcb7738,0,1.08,.54,.43,.025,.02)
+shape(classicBag,cream,-.14,1.04,.55,.042,.095,.02)
 for(let side of [-1,1]){
  shape(body,skin,side*.316,1.75,0,.13,.16,.12,ball)
  shape(body,navy,side*.119,1.76,-.289,.044,.068,.032,ball)
- shape(body,navy,.245*side,1.27,.14,.098,.47,.22,soft,.12*side)
+ shape(classicBag,navy,.245*side,1.27,.14,.098,.47,.22,soft,.12*side)
  shape(cap,cream,side*.23,.02,.26,.055,.055,.055,ball)
 }
 shape(cap,gold,0,.17,0,.125,.08,.125,ball)
 shape(cap,cream,0,-.02,.362,.2,.07,.035,soft)
 const bucketHat=group(body,0,2.04,0);shape(bucketHat,0x5a91c3,0,.03,0,.83,.34,.83,ball);shape(bucketHat,0x5a91c3,0,-.12,0,1.04,.11,1.04,ball);bucketHat.visible=false;
 const beanieHat=group(body,0,2.04,0);shape(beanieHat,0xe38a75,0,.07,0,.76,.48,.76,ball);shape(beanieHat,0xc96764,0,-.12,0,.8,.16,.8,ball);beanieHat.visible=false;
-const bagShapes=[group(body,0,1.18,.32),group(body,0,1.18,.32)];
-shape(bagShapes[0],0x3a8ca0,0,0,.14,.57,.64,.29,ball);shape(bagShapes[0],0xe3c26f,0,-.16,.35,.38,.19,.1,soft);
-shape(bagShapes[1],0x668f63,0,0,.14,.66,.8,.37,soft);shape(bagShapes[1],0x3e6545,0,.28,.13,.53,.13,.4,soft);shape(bagShapes[1],0xf3d994,0,-.22,.36,.49,.25,.1,soft);
+const bagShapes=[group(body,0,0,0),group(body,0,0,0)];
+shape(bagShapes[0],0x3a8ca0,0,1.17,.43,.57,.64,.29,ball);shape(bagShapes[0],0xe3c26f,0,1.01,.63,.38,.19,.1,soft);
+shape(bagShapes[1],0x668f63,0,1.17,.43,.66,.8,.37,soft);shape(bagShapes[1],0x3e6545,0,1.45,.42,.53,.13,.4,soft);shape(bagShapes[1],0xf3d994,0,.95,.66,.49,.25,.1,soft);
 bagShapes.forEach(x=>x.visible=false);
 let shadow=shape(scene,0x764b42,0,.047,0,1.4,.04,1,ball);shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.33;shadow.material.depthWrite=false
 // Persistent cosmetic progression. No gameplay advantage or leaderboard multiplier.
 const runnerLooks=[{name:'Campus Teal',color:0x1b9b8f,level:1},{name:'Sunrise Coral',color:0xe98574,level:1},{name:'Sky Blue',color:0x529cda,level:2},{name:'Forest Green',color:0x568b64,level:4},{name:'Golden Hour',color:0xe6a84b,level:6}];
 const runnerBags=[{name:'Classic',color:0x075562,trim:0xe9b854,level:1},{name:'Ocean',color:0x346ba1,trim:0xa5e6ee,level:3},{name:'Sunset',color:0xa4526a,trim:0xffd08a,level:5},{name:'Trail',color:0x497f55,trim:0xe5d5a2,level:8}];
-const runnerStyles=[{name:'Classic Tee',level:1},{name:'Campus Jacket',level:4},{name:'Varsity Jacket',level:9}];
+const runnerStyles=[{name:'Classic Tee',level:1},{name:'Campus Windbreaker',level:4},{name:'Varsity Jacket',level:9}];
 const runnerHats=[{name:'No hat',level:1},{name:'Baseball Cap',level:1},{name:'Bucket Hat',level:3},{name:'Beanie',level:6}];
 const runnerPants=[{name:'Campus Navy',color:0x263f60,level:1},{name:'Stone Gray',color:0x767f8b,level:2},{name:'Forest',color:0x426b5b,level:4},{name:'Sunset',color:0x986273,level:7}];
-const runnerShoes=[{name:'White',color:0xffffff,trim:0xee6244,level:1},{name:'Ocean',color:0x80c8e8,trim:0x2b5e9b,level:3},{name:'Golden',color:0xffe3a2,trim:0xd58b37,level:7}];
+const runnerShoes=[{name:'Classic Runner',color:0xffffff,trim:0xee6244,level:1},{name:'Ocean Trainer',color:0x80c8e8,trim:0x2b5e9b,level:3},{name:'Golden High-top',color:0xffe3a2,trim:0xd58b37,level:7}];
 let runnerStyle=0,runnerShoe=0,runnerHat=1,runnerPantsChoice=0,runnerBagShape=0;
 let runnerXP=0,runnerShirt=0,runnerBag=0;
 try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0;runnerStyle=Number(localStorage.getItem('bsDashRunnerStyle'))||0;runnerShoe=Number(localStorage.getItem('bsDashRunnerShoe'))||0;runnerHat=Number(localStorage.getItem('bsDashRunnerHat')??1);runnerPantsChoice=Number(localStorage.getItem('bsDashRunnerPants'))||0;runnerBagShape=Number(localStorage.getItem('bsDashRunnerBagShape'))||0}catch{}
@@ -322,7 +322,7 @@ const runnerLevel=()=>{let lv=1;while(lv<20&&runnerXP>=runnerXPForLevel(lv+1))lv
 function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag);localStorage.setItem('bsDashRunnerStyle',runnerStyle);localStorage.setItem('bsDashRunnerShoe',runnerShoe);localStorage.setItem('bsDashRunnerHat',runnerHat);localStorage.setItem('bsDashRunnerPants',runnerPantsChoice);localStorage.setItem('bsDashRunnerBagShape',runnerBagShape)}catch{}}
 shirtMesh.material=shirtMesh.material.clone();backpackMesh.material=backpackMesh.material.clone();backpackTrim.material=backpackTrim.material.clone();
 for(const m of [jacketLeft,jacketRight,jacketBadge,jacketHem,...shoes.flatMap(x=>[x.shoe,x.shoeTrim])])m.material=m.material.clone();
-function applyRunnerLook(){const lv=runnerLevel();if(!runnerHats[runnerHat]||runnerHats[runnerHat].level>lv)runnerHat=1;if(!runnerPants[runnerPantsChoice]||runnerPants[runnerPantsChoice].level>lv)runnerPantsChoice=0;if(![0,1,2].includes(runnerBagShape)||runnerBagShape===1&&lv<3||runnerBagShape===2&&lv<7)runnerBagShape=0;cap.visible=runnerHat===1&&avatar===0;bucketHat.visible=runnerHat===2;beanieHat.visible=runnerHat===3;for(const m of trouserMeshes){m.material=m.material.clone();m.material.color.setHex(runnerPants[runnerPantsChoice].color)};bagShapes.forEach((g,i)=>g.visible=runnerBagShape===i+1);if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);for(const sleeve of sleeveMeshes)sleeve.material.color.setHex(runnerStyle===2?0x253f6b:runnerStyle===1?0xece4d4:runnerLooks[runnerShirt].color);backpackMesh.visible=runnerBagShape===0;backpackTrim.visible=runnerBagShape===0;backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);if(!runnerStyles[runnerStyle]||runnerStyles[runnerStyle].level>lv)runnerStyle=0;if(!runnerShoes[runnerShoe]||runnerShoes[runnerShoe].level>lv)runnerShoe=0;jacket.visible=runnerStyle!==0;jacketLeft.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketRight.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketBadge.material.color.setHex(runnerStyle===2?0xf2d17b:0x59b2a3);jacketHem.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);for(const pair of shoes){pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color);pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim)}}
+function applyRunnerLook(){const lv=runnerLevel();if(!runnerHats[runnerHat]||runnerHats[runnerHat].level>lv)runnerHat=1;if(!runnerPants[runnerPantsChoice]||runnerPants[runnerPantsChoice].level>lv)runnerPantsChoice=0;if(![0,1,2].includes(runnerBagShape)||runnerBagShape===1&&lv<3||runnerBagShape===2&&lv<7)runnerBagShape=0;cap.visible=runnerHat===1&&avatar===0;bucketHat.visible=runnerHat===2;beanieHat.visible=runnerHat===3;for(const m of trouserMeshes){m.material.color.setHex(runnerPants[runnerPantsChoice].color)};bagShapes.forEach((g,i)=>g.visible=runnerBagShape===i+1);if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);for(const sleeve of sleeveMeshes)sleeve.material.color.setHex(runnerStyle===2?0x253f6b:runnerStyle===1?0xece4d4:runnerLooks[runnerShirt].color);classicBag.visible=runnerBagShape===0;backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);if(!runnerStyles[runnerStyle]||runnerStyles[runnerStyle].level>lv)runnerStyle=0;if(!runnerShoes[runnerShoe]||runnerShoes[runnerShoe].level>lv)runnerShoe=0;jacket.visible=runnerStyle!==0;jacketZipper.visible=runnerStyle===1;varsityPatch.visible=runnerStyle===2;jacketCollar.visible=runnerStyle!==0;for(const cuff of jacketCuffs){cuff.visible=runnerStyle!==0;cuff.material.color.setHex(runnerStyle===2?0xf2d17b:0xece4d4)};jacketLeft.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketRight.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketBadge.material.color.setHex(runnerStyle===2?0xf2d17b:0x59b2a3);jacketHem.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketCollar.material.color.setHex(runnerStyle===2?0xf2d17b:0xece4d4);for(const pair of shoes){const high=runnerShoe===2,trainer=runnerShoe===1;pair.shoe.scale.set(high?.30:trainer?.31:.27,high?.27:trainer?.19:.18,trainer?.51:.45);pair.shoeTrim.scale.set(high?.31:.28,high?.085:.06,trainer?.53:.46);pair.heel.visible=high;pair.toe.visible=trainer;pair.stripe.visible=trainer;pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color);pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim);pair.heel.material.color.setHex(runnerShoes[runnerShoe].color);pair.toe.material.color.setHex(runnerShoes[runnerShoe].color);pair.stripe.material.color.setHex(runnerShoes[runnerShoe].trim)}}
 function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),previous:before,leveled:runnerLevel()>before}}
 function runnerRewardLine(){const r=earnRunnerXP();const unlocked=[...runnerLooks.map(x=>({name:x.name,level:x.level})),...runnerBags,...runnerStyles,...runnerShoes].filter(x=>r.leveled&&x.level<=r.level&&x.level>r.previous).map(x=>x.name);return '<div class="runnerReward" style="padding:10px;border-radius:14px;background:#e9f8f4;color:#087478;font-weight:800">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · ✨ LEVEL UP!':'')+(unlocked.length?'<small>Unlocked: '+unlocked.join(', ')+'</small>':'')+'</div>'}
 const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
@@ -571,21 +571,20 @@ function crash(o){
  panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
 }
 const pack=group(body,0,1.19,.32)
-for(const node of [...body.children])if(node!==pack&&node.position.z>=.29&&node.position.y<1.5){
- node.position.sub(pack.position);pack.add(node)
-}
+// Keep all old and new backpack variants on one animated mount.
+for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,-1.19,-.32)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
 for(let node of [...body.children]){
- if(node===waist||limbs.some(l=>l.leg===node))continue
+ if(node===waist||node===pack||limbs.some(l=>l.leg===node))continue
  const head=node.position.y>1.5
  node.position.y-=head?1.48:.8
  ;(head?headJoint:waist).add(node)
 }
 for(let l of limbs){
  l.elbow=group(l.arm,0,-.32)
- const fore=l.arm.children[1];l.elbow.add(fore);fore.position.y=.0;fore.position.z=-.145
+ const fore=l.arm.children.find(o=>o.position.y<-.36&&o.position.z<0);l.elbow.add(fore);fore.position.y=.0;fore.position.z=-.145
  l.ankle=group(l.knee,0,-.36)
- for(let foot of l.knee.children.slice(1,3)){l.ankle.add(foot);foot.position.y+=.36}
+ for(let foot of l.knee.children.filter(o=>o!==l.ankle)){l.ankle.add(foot);foot.position.y+=.36}
 }
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function duckAmount(){return smooth((.88-slide)/.125)*smooth(slide/.16)}
