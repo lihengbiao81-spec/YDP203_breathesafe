@@ -680,7 +680,7 @@ function safetyCue(previous,current){
 }
 function start(){
 resetMotion()
-runKey++;ready=false;lastTick=-1;mission=sideMissions[Math.floor(Math.random()*sideMissions.length)];missionDone=false;stageSeen=eventSeen=-1;activeEvent='normal';eventUntil=0;safetyUntil=0;safetyNext=180;safetyZone=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
+runKey++;ready=false;lastTick=-1;stageSeen=eventSeen=-1;activeEvent='normal';eventUntil=0;safetyUntil=0;safetyNext=180;safetyZone=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
@@ -835,14 +835,8 @@ b.disabled=true;let current=runKey;try{await rpc('publish',{p_id:await session,p
 runFeedback('finish');btn(daily?'Retry daily challenge':'Play again',start,true);btn(daily?'Today’s top 10':'Leaderboard',()=>ranking(result));if(daily)btn('Challenge a friend ↗',invite).dataset.invite='yes';btn('Share or save card',share);btn('Main menu',menu)
 }
 try{best=Number(localStorage.getItem('bsDashBest'))||0}catch{}
-// Gameplay variety: stage identity, timed events and a per-run side mission.
-// Missions grant a badge, not leaderboard points, so server scoring stays unchanged.
-const sideMissions=[
- {label:'Collect 5 safety items',kind:'items',target:5},
- {label:'Avoid 12 hazards',kind:'clear',target:12},
- {label:'Reach the indoor checkpoint',kind:'distance',target:310}
-];
-let mission=null,missionDone=false,stageSeen=-1,eventSeen=-1,activeEvent='normal',eventUntil=0;
+// Gameplay variety: stage identity and timed events.
+let stageSeen=-1,eventSeen=-1,activeEvent='normal',eventUntil=0;
 const stageLabels=['CAMPUS START · Collect supplies','WALKWAY · Watch for barriers','BUS STOP · Rush hour','COVERED WALKWAY · Stay alert','ACADEMIC BLOCK · Indoor route','LECTURE HALL · Final stretch'];
 function updateGameplayVariety(previous){
  const m=endless?d%520:d;
@@ -862,15 +856,7 @@ function updateGameplayVariety(previous){
    if(d>55)toast(activeEvent==='clear'?'CLEAR ROUTE':activeEvent==='rush'?'RUSH HOUR':'HAZE ALERT',1.3);
  }
  if(d>eventUntil)activeEvent='normal';
- if(mission&&!missionDone){
-   const progress=mission.kind==='items'?items:mission.kind==='clear'?clear:d;
-   if(progress>=mission.target){missionDone=true;toast('★ Mission complete!',1.6);note(880,.22,1320,.035)}
- }
-}
-function missionStatus(){
- if(!mission)return '';
- const value=mission.kind==='items'?items:mission.kind==='clear'?clear:Math.floor(d);
- return '<span style="color:#b5f5e3;font-size:12px;white-space:nowrap">★ '+(missionDone?'Done':Math.min(value,mission.target)+'/'+mission.target)+'</span>';
+
 }
 function step(dt){
 const previous=d
@@ -899,14 +885,14 @@ updateGameplayVariety(previous);
 if(endless){
  if(Math.floor(d)!==lastTick){
   lastTick=Math.floor(d)
-  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m &nbsp; · &nbsp; '+missionStatus()+'</div>'
+  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m</div>'
   if(lastTick>=500&&Math.floor(lastTick/500)>Math.floor(previous/500))toast(Math.floor(d/500)*500+' m!',1)
  }
  return
 }
 if(d>=570)return finish()
 let stage=zoneAt(d)
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+(daily?'★ ':'')+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo &nbsp; · &nbsp; '+missionStatus()+'</div>'}
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+(daily?'★ ':'')+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
 
 }
 let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
