@@ -48,6 +48,7 @@ const street=group(scene),hall=group(scene),land=group(scene)
 const zones=['Desasiswa','Campus Walkway','Bus Stop','Covered Walkway','Academic Block','Lecture Hall']
 const zoneAt=m=>Math.min(5,Math.floor(m/100))
 const decor=zones.map(()=>group(scene))
+const shuttle=group(scene,-5.28,0,0)
 function tree(g,x,z,k){
 let t=group(g,x,0,z);t.scale.setScalar(k)
 shape(t,0x885e44,0,2,0,.29,4,.29,tube)
@@ -69,13 +70,13 @@ for(let j of [0,5])shape(land,0xfff1c3,s*1.1,.014,z+j-2, .09,.02,2)
 shape(land,0xf4cca4,s*4.75,.04,z,2.1,.18,10)
 
 if(i%3===1){
- let canopy=group(street,6.4*s,0,z)
+ let canopy=group(street,(s<0?7:6.4)*s,0,z)
  shape(canopy,0x806452,0,2.5,0,.46,5,.48,tube)
  for(let j=0;j<5;j++)shape(canopy,[0x146b62,0x25836e,0x5fa77b,0x429478,0x86bc83][j],Math.sin(j*2)*1.6,4.6+j*.45,Math.cos(j*2),4.8,2.3,4,ball)
-}else tree(street,s*(5.5+i%2),z+1,.96+(i%3)*.2)
+}else tree(street,s*(s<0?7:5.55+(i%3)*.4),z+1,.96+(i%3)*.2)
 for(let j=0;j<5;j++)shape(street,[0x207965,0x41977a,0x7fbb80][j%3],6.8*s,.5,z-j*1.85+4,1.7,1.35,2.5,ball)
 let x=12*s,h=7+(i%3)*1.7
-shape(street,i%2?cream:0xf5ce9d,x,h/2,z,8,h,9.8)
+shape(street,i%3?cream:0xf5ce9d,x,h/2,z,8,h,9.8)
 shape(street,0xd77555,x,h+.5,z,11,2,12,cone).rotation.y=.5
 for(let j=1;j<h-1;j+=2.5){
 shape(street,0x276375,x-4*s,j+.6,z,.1,1.35,9)
@@ -93,7 +94,7 @@ shape(hall,0xbededb,0,6,z,10,.4,10)
 shape(hall,white,0,5.69,z,4,.25,1)
 }
 if(i%3===0){for(let s of [-1,1])shape(land,navy,s*4.1,2.6,z,.16,5.2,.16);shape(land,green,0,5.3,z,8.5,.2,.4)}
-if(i%4===2){let bus=group(decor[2],-5.1,0,z);shape(bus,cream,0,1.6,0,2.42,2.65,6,soft)
+if(i===0){let bus=shuttle;shape(bus,cream,0,1.6,0,2.42,2.65,6,soft)
 shape(bus,0x087779,0,.88,0,2.47,.95,6.04,soft)
 shape(bus,gold,0,1.38,0,2.46,.16,6.06)
 shape(bus,navy,0,2.04,2.99,2.05,1.02,.14,soft)
@@ -112,8 +113,8 @@ for(let n=0;n<6;n++){
  for(let x of [-4.2,4.2]){
  shape(decor[0],navy,x,1.95,z,.09,3.9,.09)
  shape(decor[0],n%2?red:gold,x*1.08,3.1,z,.65,1.4,.08)
- shape(decor[1],0xc57b50,x,.6,z,.72,.16,3)
- for(let k of [-1,1])shape(decor[1],navy,x,.34,z+k,.45,.56,.14)
+ shape(decor[1],0xc57b50,x*1.26,.6,z,.72,.16,3)
+ for(let k of [-1,1])shape(decor[1],navy,x*1.26,.34,z+k,.45,.56,.14)
  if(x>0){
  shape(decor[2],gold,x,3.45,z,2.5,.18,6)
  for(let k of [-2,2])shape(decor[2],navy,x,1.7,z+k,.13,3.4,.13)
@@ -127,9 +128,80 @@ for(let n=0;n<6;n++){
  }
  shape(decor[3],cream,0,5.68,z,8.6,.23,.8)
 }
-for(let g of [land,street,hall,...decor])batch(g)
+for(let g of [land,street,hall,shuttle,...decor])batch(g)
 const boards=zones.map((name,i)=>sign(scene,name.toUpperCase(),0,5.1,0,5.4,['#08777a','#103e50','#995125','#08777a','#103e50','#823e32'][i]))
 for(let i=0;i<16;i++)shape(scene,0xffffff,Math.sin(i*13)*34,9+(i%4)*2,-45+i%3*5,11,3.5,5,ball)
+// Moving scenery stays beyond the three playable lanes.
+const passers=[]
+function student(x,shirt,packColor,bike=false){
+ const root=group(scene,x,0,0),torso=group(root),feet=[]
+ const y=bike?.27:0
+ shape(torso,shirt,0,1.1+y,0,.54,.69,.37,soft)
+ shape(torso,0xab6646,0,1.62+y,0,.42,.48,.43,ball)
+ shape(torso,bike?gold:0x392f37,0,1.76+y,0,.49,.34,.49,ball)
+ shape(torso,packColor,0,1.12+y,-.21,.42,.56,.22,soft)
+ for(let side of [-1,1]){
+  shape(torso,shirt,side*.29,1.21+y,0,.15,.3,.24,soft)
+  shape(torso,0xab6646,side*.29,1+y,bike?.21:.04,.13,.15,bike?.59:.25,soft)
+  const leg=group(root,side*.13,.82+y,0)
+  shape(leg,navy,0,-.31,0,.19,.65,.21,soft)
+  shape(leg,cream,0,-.64,.06,.2,.14,.34,soft)
+  batch(leg);feet.push(leg)
+ }
+ if(bike){
+  const rim=new T.TorusGeometry(.34,.043,5,18)
+  for(let side of [-1,1]){
+   shape(torso,navy,0,.51,side*.56,1,1,1,rim).rotation.y=Math.PI/2
+   shape(torso,red,0,.69,side*.31,.07,.07,.71).rotation.x=side*.58
+  }
+  shape(torso,navy,0,.92,.55,.07,.87,.07)
+  shape(torso,navy,0,1.35,.53,.69,.065,.065)
+  shape(torso,red,0,.89,0,.08,.08,1.1)
+ }
+ batch(torso);passers.push({root,torso,feet,bike})
+}
+student(4.42,0x007879,gold)
+student(-4.45,red,navy)
+student(-4.35,0x5c5183,mint,true)
+const finishArch=group(scene)
+for(let side of [-1,1]){
+ shape(finishArch,navy,side*3.64,2.35,0,.17,4.7,.2)
+ for(let i=0;i<5;i++)shape(finishArch,i%2?mint:gold,side*3.64,1.05+i*.59,0,.23,.35,.25)
+}
+shape(finishArch,green,0,4.65,0,7.48,.97,.22)
+sign(finishArch,'570 M   /   FINISH',0,4.65,.13,4.5)
+const entry=group(scene),doors=[]
+for(const side of [-1,1]){
+ const wing=group(entry)
+ shape(wing,0x5ba9a6,0,2.1,0,1.5,4.2,.14)
+ shape(wing,cream,-.7*side,2.1,.09,.1,4.2,.12)
+ shape(wing,gold,0,1.7,.1,1.5,.18,.06)
+ batch(wing);doors.push(wing)
+}
+shape(entry,navy,0,4.34,0,8.9,.48,.35)
+sign(entry,'DEWAN KULIAH',0,4.34,.21,2.4)
+function campusLife(zone,indoors,intro){
+ const m=endless?d%520:d
+ const busAt=zone===1||zone===2
+ shuttle.position.z=(m-221)*1.46
+ shuttle.visible=!indoors&&busAt&&shuttle.position.z>-64&&shuttle.position.z<11
+ for(let i=0;i<passers.length;i++){
+  const {root,torso,feet,bike}=passers[i]
+  const z=bike?(m-165)*1.46:(d*1.14+36*i+44)%76-64
+  root.visible=!intro&&z<8&&z>-59&&(bike?zone===1&&!indoors:(zone===0||zone===1&&i===0)&&!indoors)
+  if(!root.visible)continue
+  root.position.z=z
+  const phase=d*(bike?1.1:.96)+i
+  torso.position.y=bike?0:.035*Math.abs(Math.sin(phase))
+  feet.forEach((leg,j)=>{leg.rotation.x=Math.sin(phase+j*Math.PI)*(bike?.32:.46);leg.position.y=bike?1.09+.11*Math.cos(phase+j*Math.PI):.82})
+ }
+ finishArch.visible=!endless&&!intro&&d>502
+ finishArch.position.z=d-570
+ entry.visible=m>445&&m<497
+ entry.position.z=m-490
+ const open=smooth((m-462)/17)
+ doors.forEach((wing,i)=>wing.position.x=(i?1:-1)*(2.55+1.86*open))
+}
 const player=group(scene),body=group(player),skin=0xb97957,hair=0x302839
 shape(body,green,0,1.1,0,.74,.85,.5,ball)
 shape(body,skin,0,1.76,0,.63,.69,.63,ball)
@@ -228,7 +300,7 @@ function newCourse(){
 }
 let bends=Array(13).fill(0)
 const roads=new Set()
-for(let p of [land,hall,street,...decor,...boards,...objects.map(o=>o.p)])p.traverse(m=>{
+for(let p of [land,hall,street,shuttle,entry,finishArch,...passers.map(a=>a.root),...decor,...boards,...objects.map(o=>o.p)])p.traverse(m=>{
  if(!m.isMesh)return
  m.frustumCulled=false
  if(roads.has(m.material))return
@@ -237,14 +309,16 @@ for(let p of [land,hall,street,...decor,...boards,...objects.map(o=>o.p)])p.trav
   shader.uniforms.campusBend=bend;shader.uniforms.campusSway=sway
   shader.vertexShader='uniform float campusBend; uniform float campusSway;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
   float zRoad=clamp(-mvPosition.z-8.5,0.0,60.0);
-  mvPosition.x+=campusBend*zRoad*zRoad*.009+campusSway*zRoad*.065*sin(zRoad*.11);
+  mvPosition.x+=smoothstep(0.0,12.0,zRoad)*(campusBend*zRoad*zRoad*.007+campusSway*zRoad*.044*sin(zRoad*.11));
   gl_Position=projectionMatrix*mvPosition;`)
  }
 })
 function curve(){
  const a=d/50,n=Math.floor(a),i=n%12,f=(1-Math.cos((a-n)*Math.PI))/2
- bend.value=(bends[i]*(1-f)+bends[endless?(i+1)%12:i+1]*f)*Math.min(1,d/24)
- sway.value=Math.sin(d*.052+bends[0]*4)*Math.min(1,d/28)
+ const bendAt=k=>[0,.82,.24,-.88,-.42,.68,.18,-.64,-.26,.58,.2,0,0][k]+bends[k]*.18
+ const k=endless?(i+1)%12:i+1
+ bend.value=(bendAt(i)*(1-f)+bendAt(k)*f)*smooth(d/24)*(gentle.matches?.42:1)
+ sway.value=gentle.matches?0:Math.sin(d*.052+bends[0]*4)*smooth(d/28)
 }
 function crash(o){
  endAt=clock
@@ -534,10 +608,11 @@ let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
 const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%520)):zoneAt(d)
+campusLife(district,indoors,intro)
 for(let i=0;i<6;i++){
  decor[i].visible=i===district&&!(indoors&&i===2)
  decor[i].position.z=land.position.z
- boards[i].visible=!intro&&i===district&&!(indoors&&i===2)
+ boards[i].visible=!intro&&!entry.visible&&!(finishArch.visible&&d>531)&&i===district&&!(indoors&&i===2)
  boards[i].position.z=land.position.z-29.75
 }
 for(let o of objects){
@@ -553,7 +628,8 @@ const kick=gentle.matches?0:(mode==='lost'?.24*Math.max(0,1-(clock-endAt)/.32):0
 const fov=Number(app.dataset.fov)+(endless&&!intro&&!gentle.matches?(pace(d)-1)*4:0)
 if(Math.abs(cam.fov-fov)>.04){cam.fov=fov;cam.updateProjectionMatrix()}
 cam.position.set(intro?0:camX*.35,intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),intro?5.4:7.7-kick)
-cam.lookAt(intro?0:camX*.26,intro?.94:.78,intro?0:-4.4)
+cam.lookAt(intro?0:camX*.26+bend.value*.31,intro?.94:.78,intro?0:-4.4)
+if(!gentle.matches&&!intro)cam.rotateZ(-bend.value*.016)
 renderer.render(scene,cam)
 }
 menu();requestAnimationFrame(render)
