@@ -649,7 +649,7 @@ async function invite(){
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
 function start(){
 resetMotion()
-runKey++;ready=false;lastTick=-1;dayKey=daily?todayMY():'';session=rpc(endless?'endless_start':daily?'daily_start':'start',daily?{p_name:dayKey}:{}).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
+runKey++;ready=false;lastTick=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
