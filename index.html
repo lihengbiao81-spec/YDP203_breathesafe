@@ -929,7 +929,7 @@ html:has(#staffDesk[open]),body:has(#staffDesk[open]){overflow:visible!important
 <form id="staffForm" method="dialog"><h2>Campaign insights</h2><p>Team access only</p><label>Username<input id="staffName" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required></label><label>Password<input type="password" id="staffPass" autocomplete="current-password" required maxlength="72"></label><button type="submit">Sign in</button></form>
 <div class="bodyBox" hidden id="staffPanel">
 <details id="modWall"><summary>Blog & community · Manage comments</summary><div id="modNotes"></div></details><details id="blogEditor"><summary>Campus blog · Write or edit</summary><form id="blogForm"><fieldset id="blogFields"><select id="blogPick" aria-label="Article"><option value="">New article</option></select><label>Title<input required maxlength="120" id="blogTitle"></label><label>Article<textarea required maxlength="18000" rows="9" id="blogText" placeholder="Write or paste your article here."></textarea></label><label>Insert photo at cursor<input id="blogPhoto" type="file" accept="image/*"></label><p>Keep the photo marker on its own line. Add a caption after the marker or delete the line to remove it.</p><p>Start a heading with ## and a list item with - followed by a space. Put links on separate lines.</p><div class="tools"><button type="button" class="alt" id="blogPreview">Preview</button><button id="blogSave">Publish article</button><button hidden type="button" id="blogRemove">Delete article</button></div></fieldset><span id="blogNote" role="status"></span></form></details>
-<div class="tools filters"><label>From<input type=date id="bsFrom"></label><label>Through<input type=date id="bsTo"></label><button id="bsRefresh">Apply / refresh</button><button id="bsReset" class="alt">All dates</button><button id="bsExport">Reach poster</button><button id="bsImpact">Impact poster</button><button id="bsPrint">Print / PDF</button></div>
+<div class="tools filters"><label>From<input type=date id="bsFrom"></label><label>Through<input type=date id="bsTo"></label><button id="bsRefresh">Apply / refresh</button><button id="bsReset" class="alt">All dates</button><button id="bsExport">Reach poster</button><button id="bsImpact">Impact poster</button><button id="bsDashPoster">Campus Dash poster</button><button id="bsPrint">Print / PDF</button></div>
 <div id="bsPreview" hidden><div class="tools"><a id="bsPNG" download>Save PNG ↓</a><button id="bsHide" class="alt">Hide preview</button></div><img id="bsImage" alt="BreatheSafe engagement report poster" style="display:block;width:100%;max-width:540px;margin:16px auto"></div><div class="tools jump" id="staffTab"><button data-jump="ecommunity">Engagement</button><button data-jump="equiz">Quiz</button><button data-jump="epoll">Poll</button><button data-jump="eother">Daily activity</button><button data-jump="edetail">Learning tools</button></div>
 <div id="staffResult"></div></div></dialog><script>
 ;(()=>{
@@ -1015,7 +1015,7 @@ function report(d,from,to){
  html+='<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
  html+=table(['Activity','Total','Sessions'],[['Myth reveals','myth'],['First discoveries','discover'],['Guide page views','read']].map(([label,k])=>[label,stat(k).n,sn(k)]))+'</div>'
  html+='<div class="sBlock"><h2>Campus blog</h2>'+cards([['Card impressions',events.article_impression||0],['Card opens',events.card_open||0],['Card click rate',ctr],['Article views',views],['Article likes',likes]])+(articles.length?table(['Article','Views','Likes'],articles.map(a=>[a.title,a.views,a.likes])):'')+'</div>'
- posterData={...outreach,views,likes,range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
+ posterData={...outreach,dashPlays:d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0},dashSurvey:d.dashSurvey||{responses:0,choices:[]},views,likes,range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
  result.innerHTML=html
 }
 
@@ -1086,11 +1086,12 @@ function discardPoster(){
 el('bsHide').onclick=()=>el('bsPreview').hidden=true
 el('bsExport').onclick=()=>exportEvidence(false)
 el('bsImpact').onclick=()=>exportEvidence(true)
+el('bsDashPoster').onclick=()=>exportEvidence('dash')
 async function exportEvidence(impact){
  const d=posterData
  if(!d||!key){status.textContent='Apply the dates to load a report first.';return}
  if(d.filter!==el('bsFrom').value+'|'+el('bsTo').value){status.textContent='Apply your new dates before exporting.';return}
- const btn=el(impact?'bsImpact':'bsExport');btn.disabled=true;status.textContent='Creating poster…'
+ const dashPoster=impact==='dash';const btn=el(dashPoster?'bsDashPoster':impact?'bsImpact':'bsExport');btn.disabled=true;status.textContent='Creating poster…'
  try{
 
  if(document.fonts)await document.fonts.ready
@@ -1112,15 +1113,15 @@ async function exportEvidence(impact){
  text('USM PENANG   /   YDP203 GROUP 5',465,51,15,296,white)
  box(40,84,720,1,0,0,'#42717b')
  c.save();c.textAlign='center'
- text(impact?'02   /   CAMPAIGN IMPACT':'01   /   REACH & ENGAGEMENT',400,132,16,710,cream)
- text('Asthma & haze',400,203,59,710,white,800)
- text('Helping students make safer choices on days with poor air quality.',400,248,19,710,white,500)
- text('Quiz and poll published 13 Dec 2026',400,310,16,710,'#a8ebdc')
+ text(dashPoster?'03   /   CAMPUS DASH':impact?'02   /   CAMPAIGN IMPACT':'01   /   REACH & ENGAGEMENT',400,132,16,710,cream)
+ text(dashPoster?'Campus Dash':'Asthma & haze',400,203,59,710,white,800)
+ text(dashPoster?'Game participation and post-run learning feedback.':'Helping students make safer choices on days with poor air quality.',400,248,19,710,white,500)
+ text(dashPoster?'Starts include retries and unfinished attempts.':'Quiz and poll published 13 Dec 2026',400,310,16,710,'#a8ebdc')
  text(d.range+'  ·  MYT',400,342,16,710,white)
  c.restore()
  box(36,398,728,109,19,cream)
  const metric=(value,label,x,y,w=197)=>{text(value,x,y,34,w,ink,800);text(label,x,y+25,15,w,ink,500)}
- metric(d.actions,'Interactions',66,453,300);metric(d.visitors,'Visitors',430,453,300)
+ metric(dashPoster?d.dashPlays.total:d.actions,dashPoster?'Game starts':'Interactions',66,453,300);metric(dashPoster?d.dashSurvey.responses:d.visitors,dashPoster?'Feedback forms':'Visitors',430,453,300)
  box(400,419,1,64,0,'#cb9b43')
  function section(y,num,title,sub,values){
  box(36,y,728,146,18,white)
@@ -1128,14 +1129,25 @@ async function exportEvidence(impact){
  text(title,102,y+40,23,400,ink,700);text(sub,55,y+66,15,685,teal,500)
  values.forEach(([v,label],i)=>{let x=55+i*174;text(v,x,y+106,27,159,ink,700);text(label,x,y+128,14,159,ink,500)})
  }
- if(!impact){
+ if(dashPoster){
+ const p=d.dashPlays,f=d.dashSurvey,opts=f.choices||[];
+ section(521,'01','Play activity','Counted when each run starts, including restarts.',[[p.standard,'Standard'],[p.daily,'Daily challenge'],[p.endless,'Endless'],[p.completed,'Recorded finishes']])
+ box(36,677,728,216,18,white);
+ text('02',62,716,15,25,white);box(54,695,36,30,9,teal);text('02',62,716,15,25,white);
+ text('Post-run feedback',102,718,23,440,ink,700);
+ text('Share of submitted Campus Dash feedback forms.',55,745,15,685,teal,500);
+ const labels=['Understood haze better','Will check air quality','Found gameplay most helpful'];
+ const positive=[opts.filter(x=>x.question===1&&x.choice<=1).reduce((a,x)=>a+Number(x.n),0),opts.filter(x=>x.question===2&&x.choice===0).reduce((a,x)=>a+Number(x.n),0),opts.filter(x=>x.question===3&&x.choice===3).reduce((a,x)=>a+Number(x.n),0)];
+ labels.forEach((label,i)=>{const y=777+i*35,n=positive[i],share=f.responses?Math.round(100*n/f.responses):0;text(label,55,y,14,255,ink,500);box(320,y-13,318,14,7,'#e3f1ed');if(share)box(320,y-13,318*share/100,14,7,teal);text(f.responses?share+'%':'No data',649,y,14,90,ink,700)});
+ text('Self-reported feedback; not a measured change in health behavior.',40,907,14,715,teal);
+ }else if(!impact){
  section(521,'01','Homepage visibility','One impression per slide exposure of at least 50% for one second.',[[d.impressions,'Impressions'],[d.articleImpressions,'Article impressions'],[d.views,'Article views'],[d.ctr,'Card click rate']])
  section(677,'02','Community engagement','Share actions include copies, WhatsApp clicks and system shares.',[[d.allLikes,'Likes'],[d.comments,'Comments'],[d.shares,'Share actions'],[d.referrals,'Shared link visits']])
  text('Share actions do not confirm delivery. Likes include articles and community notes.',40,868,16,720,teal)
  }else{
  section(521,'01','Asthma & haze quiz','Completion counts answering sessions finishing all three rounds.',[[d.quiz,'Quiz sessions'],[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.completion,'Completion']])
  section(677,'02','Poll & exit feedback','Students reported their understanding and plans after using BreatheSafe.',[[d.votes,'Votes'],[d.responses,'Feedback forms'],[d.awareness,'Better understanding'],[d.intent,'Plan to check air']])
- text(d.pollTitle,40,841,15,710,teal);text(d.pollFinding,40,861,16,710,ink);text('Most helpful tool',40,882,14,710,teal)
+ text('Campus Dash starts: '+d.dashPlays.total+'  ·  Game feedback: '+d.dashSurvey.responses,40,841,15,710,teal);text(d.pollFinding,40,861,16,710,ink);text('Most helpful website tool',40,882,14,710,teal)
  const best=Math.max(...d.feedbackRows[2].map(x=>x[1]))
  text(best?d.feedbackRows[2].filter(x=>x[1]===best).map(x=>x[0]).join(' / ')+' · '+best+' of '+d.responses:'No feedback yet',40,903,16,720,ink)
  }
@@ -1150,7 +1162,7 @@ async function exportEvidence(impact){
  posterURL=URL.createObjectURL(blob)
  const link=el('bsPNG')
  link.href=el('bsImage').src=posterURL
- link.download=(impact?'BreatheSafe-impact-':'BreatheSafe-reach-')+(d.filter.replace('|','_')==='_'?'all':d.filter.replace('|','_'))+'.png'
+ link.download=(dashPoster?'BreatheSafe-campus-dash-':impact?'BreatheSafe-impact-':'BreatheSafe-reach-')+(d.filter.replace('|','_')==='_'?'all':d.filter.replace('|','_'))+'.png'
  el('bsPreview').hidden=false;status.textContent='Poster ready. If the download did not start, tap Save PNG.'
  link.click()
  }catch{status.textContent='Poster unavailable. Refresh and try again.'}
