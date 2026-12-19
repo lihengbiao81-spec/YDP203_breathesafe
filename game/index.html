@@ -899,8 +899,8 @@ function dashCard(){
  for(let x of [397,688]){dot(x,881,36,ink);dot(x,881,17,paper)}
  rect(54,974,972,14,gold)
  label(perfect?'PERFECT RUN':endless?'DISTANCE':'FINISHER',113,1079,37,teal)
- label(endless?Math.floor(d).toLocaleString('en-US')+' m':score().toLocaleString('en-US')+' pts',105,1232,145,ink,855)
- label(endless?'Best on this device  ·  '+record+' m':'570 m   /   '+items+' of 15 items   /   '+clear+' cleared',113,1309,41,teal,850)
+ label(score().toLocaleString('en-US')+' pts',105,1232,135,ink,855)
+ label(endless?Math.floor(d)+' m   /   Score x'+scoreMultiplier()+'   /   Best '+record+' m':'570 m   /   Score x'+scoreMultiplier()+'   /   '+items+' items',113,1309,39,teal,850)
  rect(105,1360,870,3,'#ccded4')
  label('Your turn.',113,1491,69,ink,536)
  label(daily?'Scan for today’s route.':'Scan to play on campus.',113,1557,36,teal,540)
