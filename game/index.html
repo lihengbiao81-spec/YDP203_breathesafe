@@ -13,7 +13,7 @@ let renderer
 try{renderer=new T.WebGLRenderer({antialias:true})}catch(e){panel.textContent='WebGL is unavailable here. Open this game in Chrome or Safari with graphics enabled.';throw e}
 const canvas=renderer.domElement,app=document.querySelector('main'),scene=new T.Scene(),cam=new T.PerspectiveCamera(54,1,.1,110)
 app.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
-function resize(){cam.aspect=app.clientWidth/app.clientHeight;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight,false)}
+function resize(){cam.aspect=app.clientWidth/app.clientHeight;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI);app.dataset.fov=cam.fov;cam.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight,false)}
 new ResizeObserver(resize).observe(app);resize()
 scene.background=new T.Color(0x99e1f3);scene.fog=new T.Fog(0xdaf3ef,18,73)
 scene.add(new T.HemisphereLight(0xfff9ec,0xe6f6ee,2.04))
@@ -188,6 +188,7 @@ const api='https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash',key='sb
 async function rpc(action,args={}){let r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:JSON.stringify({p_action:action,...args}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
 function btn(label,fn,main=false){let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(main)b.className='primary';panel.append(b);return b}
 function ui(next,html=''){
+if(mode==='run'&&panel.animate&&(next==='lost'||next==='result')&&!gentle.matches)panel.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:next==='lost'?420:780})
 mode=next;syncMusic();panel.innerHTML=html;panel.hidden=next==='run';panel.classList.toggle('center',!['menu','run'].includes(next))
 $('title').hidden=next!=='menu';$('pause').hidden=$('controls').hidden=$('hud').hidden=next!=='run';$('tip').innerHTML=''
 }
@@ -246,6 +247,7 @@ function curve(){
  sway.value=Math.sin(d*.052+bends[0]*4)*Math.min(1,d/28)
 }
 function crash(o){
+ endAt=clock
  let hint={jump:'Jump over the low barrier.',slide:'Duck under the high bar.',smoke:'Switch lanes to avoid the cloud.'}[o.kind]
  note(98,.38);navigator.vibrate?.(65)
  if(endless){
@@ -257,6 +259,10 @@ function crash(o){
  }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
  btn('Run again →',start,true);btn('Main menu',menu)
+}
+const pack=group(body,0,1.19,.32)
+for(const node of [...body.children])if(node!==pack&&node.position.z>=.29&&node.position.y<1.5){
+ node.position.sub(pack.position);pack.add(node)
 }
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
 for(let node of [...body.children]){
@@ -273,30 +279,42 @@ for(let l of limbs){
 }
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 function duckAmount(){return smooth((.88-slide)/.125)*smooth(slide/.16)}
+const gentle=matchMedia('(prefers-reduced-motion: reduce)')
+let landing=0,fastDrop=false,queued=-1,camX=0,endAt=-10
+function resetMotion(){
+ landing=camX=0;fastDrop=false;queued=-1;endAt=-10;player.position.y=0;finger=null
+}
 function pose(intro){
  const cycle=endless?stridePhase:d*1.67,stride=intro?0:Math.sin(cycle),air=Math.sin(Math.PI*jump/.88),low=duckAmount()
- const tuck=Math.pow(Math.max(0,air),.7),run=(1-low)*(1-tuck)
+ const settle=(Math.sin(Math.PI*landing/.2)+.65*smooth((jump-.77)/.11))*(1-low)
+ const turn=Math.max(-1,Math.min(1,(lane*2.2-player.position.x)/2.2))
+ const age=clock-endAt,win=mode==='result'?smooth(age/.38):0
+ const stumble=mode==='lost'?Math.sin(Math.PI*Math.min(1,age/.5)):0
+ const tuck=Math.pow(Math.max(0,air),.7),run=(1-low)*(1-tuck)*(1-win)
  let ground=0
  for(let {leg,arm,knee,s,elbow,ankle} of limbs){
   let beat=s*stride,back=Math.max(0,-s*Math.cos(cycle))
-  let hip=(beat*.73+.18)*run+(.98+s*.55)*tuck+(1.35+s*.22)*low
-  let shin=-(.19+back*.96)*run-(1.38-s*.27)*tuck-2.14*low
+  let hip=(beat*.73+.18)*run+(.98+s*.55)*tuck+(1.26+s*.29)*low+.36*settle+.25*stumble
+  let shin=-(.19+back*.96)*run-(1.38-s*.27)*tuck-(s>0?.23:2.14)*low-.72*settle-.56*stumble
   if(intro)hip=shin=0
   leg.rotation.x=hip;knee.rotation.x=shin
   ankle.rotation.x=-(hip+shin)*(1-tuck*.62)
-  leg.rotation.z=s*(low*.25+tuck*.14)
-  arm.rotation.x=-beat*.87*run+(s*.99+.15)*tuck+(.62+s*.48)*low
-  arm.rotation.z=s*(.1+low*.36+tuck*.22)
+  leg.rotation.z=s*(low*.15+tuck*.14)+turn*.095*run
+  arm.rotation.x=-beat*.87*run+(s*.99+.15)*tuck+(-.28+s*.32)*low+.18*settle+.48*stumble
+  arm.rotation.z=s*(.1+low*.36+tuck*.22+2.45*win+.8*stumble)
   elbow.rotation.x=.25*beat*run+.34*tuck-.52*low
   ground=Math.max(ground,.34*Math.cos(hip)+.36*Math.cos(hip+shin)+.1)
  }
- body.position.y=intro?.018*Math.sin(clock*3):(ground-.8)*(1-tuck)+.035*run*stride*stride
- waist.rotation.x=intro?0:-.12*run-.32*tuck-1.32*low
- headJoint.rotation.x=.75*low+.15*tuck
+ body.position.y=intro?.018*Math.sin(clock*3):(ground-.8)*(1-tuck)+.045*run*stride*stride-.045*settle+.08*win*Math.sin(age*9)**2
+ waist.rotation.x=intro?0:-.12*run-.32*tuck+1.19*low-.24*settle-.68*stumble
+ headJoint.rotation.x=-.88*low+.15*tuck+.1*settle
  waist.rotation.y=stride*.17*run+.21*low
- body.rotation.z=(player.position.x-lane*2.2)*.075
- body.rotation.y=intro?-.37+Math.sin(clock)*.13:0
- pony.rotation.x=.22*stride+.5*low
+ body.rotation.z=-turn*.21+stumble*.26
+ body.rotation.y=intro?-.37+Math.sin(clock)*.13:-turn*.19
+ pony.rotation.x=.28*Math.sin(cycle-.6)*run+.42*low-.42*settle+.35*tuck
+ pony.rotation.z=-turn*.38+.13*stride
+ pack.position.y=.39+.032*Math.sin(2*cycle-1)*run-.05*settle
+ pack.rotation.z=.09*stride*run+turn*.08
 }
 let song,source,bus,offset=0,began=0,muted=false
 function compose(){
@@ -380,6 +398,7 @@ function beginEndless(){
  extendRoad()
 }
 function menu(){
+resetMotion()
 endless=false
 d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
 ui('menu','<div class=tag>CHOOSE YOUR RUNNER</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
@@ -392,24 +411,49 @@ showAir();air()
 }
 function instructions(infinite=false){
 endless=infinite
-ui('guide',endless?'<div class=tag>∞ ENDLESS RUN</div><h2>How far can you go?</h2><p>Swipe left or right to change lanes. Swipe up to jump or down to duck. You can also use the arrows.</p><p>The pace builds from 1× to 2.5× as you run. One collision ends your streak.</p><small>Best on this device · '+record+' m</small>':'<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Duck ↓ under high ones.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
+ui('guide',endless?'<div class=tag>∞ ENDLESS RUN</div><h2>How far can you go?</h2><p>Swipe left or right to change lanes. Swipe up to jump. Swipe down to slide or land early. You can also use the arrows.</p><p>The pace builds from 1× to 2.5× as you run. One collision ends your streak.</p><small>Best on this device · '+record+' m</small>':'<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Slide ↓ under high ones. In the air, ↓ lands early.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>')
 btn('Let’s go',start,true);btn('Back',menu)
 }
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
 function start(){
+resetMotion()
 runKey++;ready=false;lastTick=-1;session=endless?null:rpc('start').catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
 }
-function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Duck</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
+function pause(){if(mode!=='run')return;ui('paused','<h2>Run paused</h2><p>← → Change lane · ↑ Jump · ↓ Slide · ↓ in air to land early</p>');btn('Resume',()=>ui('run'),true);btn('Restart',start);btn('Main menu',menu)}
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
-function move(i){if(mode!=='run')return;if(i<2){let prev=lane;lane=Math.max(-1,Math.min(1,lane+(i?1:-1)));if(prev!==lane)note(i?320:270,.065)}else if(i===2&&!jump&&!slide){slide=0;jump=.88;note(430)}else if(i===3&&!slide&&!jump){slide=.88;note(185,.17)}}
+function move(i){
+ if(mode!=='run')return
+ if(i<2){
+  const prev=lane;lane=Math.max(-1,Math.min(1,lane+(i?1:-1)))
+  if(prev!==lane)note(i?320:270,.065)
+  return
+ }
+ if(jump||slide){
+  if(i===3&&jump&&!fastDrop){fastDrop=true;queued=-1;return}
+  if((jump||slide)<.14)queued=i
+  return
+ }
+ queued=-1;fastDrop=false;landing=0
+ if(i===2){jump=.88;note(430)}else{slide=.88;note(185,.17)}
+}
 let finger
-canvas.onpointerdown=e=>{finger=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
-canvas.onpointerup=e=>{if(!finger)return;let x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;if(Math.max(Math.abs(x),Math.abs(y))>17)move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))}
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary||mode!=='run')return
+ finger=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove=canvas.onpointerup=e=>{
+ if(!finger||finger[2]!==e.pointerId)return
+ const x=e.clientX-finger[0],y=e.clientY-finger[1]
+ if(Math.max(Math.abs(x),Math.abs(y))>=16){
+  finger=null;move(Math.abs(x)>Math.abs(y)?+(x>0):2+(y>0))
+ }else if(e.type==='pointerup')finger=null
+}
+canvas.onpointercancel=()=>{finger=null}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')return pause();let i=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].indexOf(e.key.toLowerCase());if(i>=0&&mode==='run'){e.preventDefault();if(!e.repeat)move(i%4)}}
-;['← Left','↑ Jump','↓ Duck','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
+;['← Left','↑ Jump','↓ Slide','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
 function score(){return items*100+clear*50+(d>=570?900:0)}
 async function ranking(back){
 ui('ranking','<div class=tag>CAMPUS DASH · 570 M</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
@@ -425,6 +469,7 @@ c.toBlob(async blob=>{let f=new File([blob],'BreatheSafe-Dash.png',{type:'image/
 let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)})}
 let submitted=false,saveJob
 function finish(){
+endAt=clock
 note(950,.6);submitted=false;best=Math.max(best,score());try{localStorage.setItem('bsDashBest',best)}catch{}
 let payload={p_items:items,p_clear:clear}
 saveJob=session.then(k=>k?rpc('finish',{p_id:k,...payload}):null).catch(()=>null)
@@ -449,8 +494,14 @@ if(endless){
  const speed=pace(d)
  d+=dt*8.6*speed;stridePhase+=dt*14.36*Math.sqrt(speed);extendRoad()
 }else d=Math.min(570,d+dt*8.6)
-jump=Math.max(0,jump-dt);slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
-let x=player.position.x;player.position.x=x+Math.min(1,dt*13)*(lane*2.2-x)
+landing=Math.max(0,landing-dt)
+const airborne=jump>0
+if(fastDrop&&jump>.44)jump=.88-jump
+jump=Math.max(0,jump-dt*(fastDrop?3.8:1));slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
+if(airborne&&!jump){landing=.2;fastDrop=false}
+
+if(!jump&&!slide&&queued>=0)move(queued)
+let x=player.position.x;player.position.x=x+(1-Math.exp(-15*dt))*(lane*2.2-x)
 player.position.y=1.75*Math.sin(jump/.88*Math.PI)
 if(clock>toastEnd)$('tip').innerHTML=''
 for(let o of objects){
@@ -476,7 +527,7 @@ if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div cla
 let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
 function render(t){
 requestAnimationFrame(render)
-if(document.hidden||mode!=="run"&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
+if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
 let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=300)
 let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110))
@@ -497,8 +548,12 @@ if(o.kind==='item')o.p.rotation.y=Math.sin(clock*3)*.7
 }
 pose(intro);curve()
 shadow.material.opacity=.35-player.position.y*.11;shadow.position.x=player.position.x;shadow.scale.x=1.35-player.position.y*.27
-cam.position.set(intro?0:player.position.x*.35,intro?2.7:3.75,intro?5.4:7.7)
-cam.lookAt(intro?0:player.position.x*.26,intro?.94:.78,intro?0:-4.4)
+camX+=(player.position.x-camX)*(1-Math.exp(-12*dt))
+const kick=gentle.matches?0:(mode==='lost'?.24*Math.max(0,1-(clock-endAt)/.32):0)
+const fov=Number(app.dataset.fov)+(endless&&!intro&&!gentle.matches?(pace(d)-1)*4:0)
+if(Math.abs(cam.fov-fov)>.04){cam.fov=fov;cam.updateProjectionMatrix()}
+cam.position.set(intro?0:camX*.35,intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),intro?5.4:7.7-kick)
+cam.lookAt(intro?0:camX*.26,intro?.94:.78,intro?0:-4.4)
 renderer.render(scene,cam)
 }
 menu();requestAnimationFrame(render)
