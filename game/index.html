@@ -589,19 +589,31 @@ const pack=group(body,0,0,0)
 // Keep all old and new backpack variants on one animated mount.
 for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,0,0)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
-// Facial decals hug the head surface instead of floating in front of it.
-// Head is an ellipsoid (radius ~.315). Offset features inward at the sides.
+// Soft, playful console-game expression: small oval eyes and a gentle smile.
+// All features are shallow and follow the curved head, never floating spheres.
 const face=group(headJoint,0,.28,0);
+const faceSkin=0xb97957;
+const eyeDetails=[];
 for(const side of [-1,1]){
- const x=side*.145,eyeZ=-.272;
- shape(face,0xfff5e8,x,.018,eyeZ,.088,.069,.012,ball);
- shape(face,0x352b2b,x,.014,eyeZ-.009,.045,.048,.012,ball);
- shape(face,0xffffff,x-.014,.031,eyeZ-.018,.012,.013,.007,ball);
- shape(face,hair,x,.106,-.258,.112,.021,.014,soft,side*-.07);
- shape(face,0xb97663,side*.215,-.104,-.219,.058,.022,.011,ball);
+ const x=side*.125, z=-.315*Math.sqrt(1-(x/.315)**2);
+ const eye=shape(face,0x28252a,x,.025,z-.005,.052,.087,.012,ball);
+ const glint=shape(face,0xffffff,x-.012,.057,z-.013,.014,.018,.006,ball);
+ const brow=shape(face,0x302839,x,.135,z+.015,.105,.024,.014,soft,side*-.06);
+ const blush=shape(face,0xc98a77,side*.22,-.11,-.221,.072,.029,.008,ball);
+ eyeDetails.push(eye,glint,brow,blush);
 }
-shape(face,0xa96950,0,-.075,-.307,.045,.055,.018,ball);
-shape(face,0x713d3c,0,-.171,-.265,.097,.019,.012,soft);
+// A small nose and a shallow curved smile instead of detached facial beads.
+shape(face,0xa66a53,0,-.075,-.315,.036,.031,.012,ball);
+const smileCurve=new T.CatmullRomCurve3([
+ new T.Vector3(-.082,-.168,-.271),
+ new T.Vector3(-.04,-.184,-.292),
+ new T.Vector3(0,-.190,-.298),
+ new T.Vector3(.04,-.184,-.292),
+ new T.Vector3(.082,-.168,-.271)
+]);
+const smile=new T.Mesh(new T.TubeGeometry(smileCurve,16,.009,5,false),
+ new T.MeshStandardMaterial({color:0x704441,roughness:1}));
+face.add(smile);
 const hairFringe=shape(headJoint,hair,0,.52,-.28,.46,.16,.18,ball);
 const hairSideA=shape(headJoint,hair,-.31,.34,-.12,.13,.42,.18,ball);
 const hairSideB=shape(headJoint,hair,.31,.34,-.12,.13,.42,.18,ball);
