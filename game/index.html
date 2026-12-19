@@ -246,6 +246,7 @@ let runnerXP=0,runnerShirt=0,runnerBag=0;
 try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0}catch{}
 const runnerLevel=()=>Math.min(20,1+Math.floor(Math.sqrt(runnerXP/180)));
 function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag)}catch{}}
+shirtMesh.material=shirtMesh.material.clone();backpackMesh.material=backpackMesh.material.clone();backpackTrim.material=backpackTrim.material.clone();
 function applyRunnerLook(){const lv=runnerLevel();if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);}
 function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),leveled:runnerLevel()>before}}
 function runnerRewardLine(){const r=earnRunnerXP();return '<p style="font-weight:800;color:#087478">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · LEVEL UP!':'')+'</p>'}
