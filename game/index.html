@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BreatheSafe Dash · Campus run</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#22636c,#062333);font:600 15px/1.4 system-ui;color:#103e50}main{position:relative;isolation:isolate;max-width:590px;height:100vh;height:100dvh;margin:auto;overflow:hidden;background:#c8eeee}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-2}button,a,input{font:inherit;border:0;border-radius:18px;color:inherit;text-decoration:none;padding:11px 15px;cursor:pointer;background:#dcf5ee;touch-action:manipulation}button:active{transform:scale(.96)}button:disabled{opacity:.6}.primary{background:#087478;color:white;box-shadow:0 4px #084958}nav,.row{display:flex;align-items:center;gap:7px;justify-content:space-between}nav{padding:max(10px,env(safe-area-inset-top)) 12px 6px}nav>*{background:#0b3649ee;color:white;font-size:13px;padding:9px 13px}nav b{margin-right:auto;background:none;color:#123948;text-shadow:0 0 8px white}h1,h2,p{margin:6px 0 12px}h1{font:1000 italic clamp(48px,9vh,90px)/.95 system-ui;letter-spacing:-4px;color:#fff;text-shadow:0 5px #075863,0 8px 20px #103e5080}h2{font-size:26px;letter-spacing:-1px;line-height:1.1}small{font-size:12px;display:block}#title{text-align:center;pointer-events:none;padding-top:1vh}#title b,.tag{font-weight:900;letter-spacing:2px;font-size:12px;color:#096b6a}#title b{font-size:21px;letter-spacing:-.6px}#panel{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:4%;width:92%;background:#f8fffcf7;border:1px solid white;border-radius:26px;padding:17px;box-shadow:0 8px 35px #12394842;max-height:calc(100% - 80px);overflow:auto}#panel.center{bottom:48%;transform:translateY(50%)}#panel button{margin:4px 0;width:100%}.row>*{flex:1;min-width:0}#hud{margin:3px 12px;border-radius:18px;padding:10px 15px;color:white;background:#092f41ed;font-size:13px;pointer-events:none}#hud strong{color:#fadc89}progress{width:100%;accent-color:#55daba;height:9px}#tip,#controls{position:absolute;left:50%;transform:translateX(-50%);width:94%;text-align:center;bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none}#tip span{background:#103e50ed;color:white;display:inline-block;padding:8px 15px;border-radius:18px}#tip:empty{display:none}#controls{bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-evenly}#controls button{pointer-events:auto;font-size:23px;background:#082e43bc;color:white;border:1px solid #ffffff71;width:21%;padding:6px}#controls small{font-size:10px}input{width:100%;font-size:16px}#report{font-size:13px}#station{font-size:13px;margin-bottom:8px}button[aria-pressed=true]{background:#0d4153;color:white}#panel .row button{font-size:13px;padding:11px 5px}[hidden]{display:none!important}ol{padding-left:26px}li{padding:5px}li b{float:right}@media(max-height:680px){#panel{padding:11px 15px;font-size:13px}#title{padding:0}h1{font-size:46px}#panel button{padding:7px}nav{padding:5px}#hud{padding:4px 10px}}@media(orientation:landscape) and (max-height:500px){#title{display:none}#panel{max-height:74%;font-size:13px}#controls{width:60%}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#22636c,#062333);font:600 15px/1.4 system-ui;color:#103e50}main{position:relative;isolation:isolate;max-width:590px;height:100vh;height:100dvh;margin:auto;overflow:hidden;background:#c8eeee}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:-2}button,a,input{font:inherit;border:0;border-radius:18px;color:inherit;text-decoration:none;padding:11px 15px;cursor:pointer;background:#dcf5ee;touch-action:manipulation}button:active{transform:scale(.96)}button:disabled{opacity:.6}.primary{background:#087478;color:white;box-shadow:0 4px #084958}nav,.row{display:flex;align-items:center;gap:7px;justify-content:space-between}nav{padding:max(10px,env(safe-area-inset-top)) 12px 6px}nav>*{background:#0b3649ee;color:white;font-size:13px;padding:9px 13px}nav b{margin-right:auto;background:none;color:#123948;text-shadow:0 0 8px white}h1,h2,p{margin:6px 0 12px}h1{font:1000 italic clamp(48px,9vh,90px)/.95 system-ui;letter-spacing:-4px;color:#fff;text-shadow:0 5px #075863,0 8px 20px #103e5080}h2{font-size:26px;letter-spacing:-1px;line-height:1.1}small{font-size:12px;display:block}#title{text-align:center;pointer-events:none;padding-top:1vh}#title b,.tag{font-weight:900;letter-spacing:2px;font-size:12px;color:#096b6a}#title b{font-size:21px;letter-spacing:-.6px}#panel{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:4%;width:92%;background:#f8fffcf7;border:1px solid white;border-radius:26px;padding:17px;box-shadow:0 8px 35px #12394842;max-height:calc(100% - 80px);overflow:auto}#panel.center{bottom:48%;transform:translateY(50%)}#panel button{margin:4px 0;width:100%}.row>*{flex:1;min-width:0}#hud{margin:3px 12px;border-radius:18px;padding:10px 15px;color:white;background:#092f41ed;font-size:13px;pointer-events:none}#hud strong{color:#fadc89}progress{width:100%;accent-color:#55daba;height:9px}#tip,#controls{position:absolute;left:50%;transform:translateX(-50%);width:94%;text-align:center;bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none}#tip span{background:#103e50ed;color:white;display:inline-block;padding:8px 15px;border-radius:18px}#tip:empty{display:none}#safetyHint{position:absolute;top:calc(110px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(90%,460px);padding:10px 14px;border-radius:16px;background:#103e50eb;color:#fff;text-align:center;font-size:13px;font-weight:700;line-height:1.35;z-index:2;pointer-events:none;box-shadow:0 4px 18px #082c3b30}#safetyHint[hidden]{display:none!important}@media(max-height:650px){#safetyHint{top:calc(84px + env(safe-area-inset-top));font-size:12px;padding:7px 11px}}#controls{bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-evenly}#controls button{pointer-events:auto;font-size:23px;background:#082e43bc;color:white;border:1px solid #ffffff71;width:21%;padding:6px}#controls small{font-size:10px}input{width:100%;font-size:16px}#report{font-size:13px}#station{font-size:13px;margin-bottom:8px}button[aria-pressed=true]{background:#0d4153;color:white}#panel .row button{font-size:13px;padding:11px 5px}[hidden]{display:none!important}ol{padding-left:26px}li{padding:5px}li b{float:right}@media(max-height:680px){#panel{padding:11px 15px;font-size:13px}#title{padding:0}h1{font-size:46px}#panel button{padding:7px}nav{padding:5px}#hud{padding:4px 10px}}@media(orientation:landscape) and (max-height:500px){#title{display:none}#panel{max-height:74%;font-size:13px}#controls{width:60%}}
 body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Poppins,"Trebuchet MS",system-ui,sans-serif}main{box-shadow:0 0 60px #12465330}#panel{background:#f8fffcfa;border:1px solid #fff;box-shadow:0 12px 38px #11374b32}#hud{background:#103e50f5;border:1px solid #ffffff40}button,a{border-radius:26px}.primary{background:#087778;box-shadow:0 3px #085961}#title b{display:inline-block;background:#fff9e6;color:#103e50;border-radius:22px;padding:2px 16px;font-size:16px}h1{color:#ffda80;-webkit-text-stroke:2px #103e50;text-shadow:0 5px #103e50}nav b{background:#e9faf4e8;text-shadow:none;border-radius:20px}
 #panel .dailyBtn{background:#103e50;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:11px 16px}
 .dailyBtn small{color:#ffdb85;font-weight:800}
@@ -12,7 +12,7 @@ body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Po
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
-<div id=hud hidden></div><div id=tip role=status></div><div id=controls hidden></div><div id=panel>Loading the campus…</div></main>
+<div id=hud hidden></div><div id=safetyHint role=status aria-live=polite hidden></div><div id=tip role=status></div><div id=controls hidden></div><div id=panel>Loading the campus…</div></main>
 <script src="three.js"></script><script>
 const $=id=>document.getElementById(id),panel=$('panel'),T=window.THREE
 if(!T){panel.textContent='Could not load 3D graphics. Refresh to try again.';throw Error()}
@@ -269,7 +269,7 @@ function btn(label,fn,main=false){let b=document.createElement('button');b.textC
 function ui(next,html=''){
 if(mode==='run'&&panel.animate&&(next==='lost'||next==='result')&&!gentle.matches)panel.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:next==='lost'?420:780})
 mode=next;syncMusic();panel.innerHTML=html;panel.hidden=next==='run';panel.classList.toggle('center',!['menu','run'].includes(next))
-$('title').hidden=next!=='menu';$('pause').hidden=$('controls').hidden=$('hud').hidden=next!=='run';$('tip').innerHTML=''
+$('title').hidden=next!=='menu';$('pause').hidden=$('controls').hidden=$('hud').hidden=next!=='run';$('tip').innerHTML='';$('safetyHint').hidden=true
 }
 let fx,noiseClip
 function note(freq=560,len=.14,end=freq,vol=.026,delay=0){
@@ -647,9 +647,35 @@ async function invite(){
  }catch(e){if(e.name!=='AbortError')prompt('Copy the daily challenge link',url)}
 }
 function toast(t,len=1.45){$('tip').innerHTML='<span>'+t+'</span>';toastEnd=clock+len}
+let safetyUntil=0,safetyNext=0,safetyZone=-1;
+const safetyMessages=[
+ 'Before heading out, check the local air-quality reading.',
+ 'Haze can trigger asthma symptoms. Follow your asthma action plan.',
+ 'Poor air quality? Reduce strenuous outdoor activity.',
+ 'A covered walkway is not protection from polluted outdoor air.',
+ 'If you have asthma, keep your prescribed reliever accessible.'
+];
+function safetyCue(previous,current){
+ const distance=endless?current%520:current;
+ const prior=endless?previous%520:previous;
+ const inside=indoor||(endless?distance>=280:distance>=300);
+ const wasInside=indoor||(endless?prior>=280:prior>=300);
+ const zone=endless?Math.floor(current/520):0;
+ if(zone!==safetyZone){safetyZone=zone;safetyNext=0}
+ let message=null;
+ if(!wasInside&&inside)message='Poor air quality? Reduce outdoor activity when possible.';
+ else if(wasInside&&!inside)message='Back outdoors? Check the air quality before heading out.';
+ else if(distance>=safetyNext){
+   const index=Math.floor(distance/115);
+   message=safetyMessages[index%safetyMessages.length];
+   safetyNext=(index+1)*115;
+ }
+ if(message&&clock>=safetyUntil){const hint=$('safetyHint');hint.textContent=message;hint.hidden=false;safetyUntil=clock+4.5}
+ if(clock>=safetyUntil)$('safetyHint').hidden=true;
+}
 function start(){
 resetMotion()
-runKey++;ready=false;lastTick=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
+runKey++;ready=false;lastTick=-1;safetyUntil=0;safetyNext=45;safetyZone=-1;dayKey=daily?todayMY():'';session=(endless?fetch('https://qsppkxgfuctphowcubmc.supabase.co/rest/v1/rpc/bs_dash_endless_start',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{}',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('Endless session unavailable');return r.json()}):daily?rpc('daily_start',{p_name:dayKey}):rpc('start')).catch(()=>null);d=lane=jump=slide=items=clear=combo=hit=0;lastTick=-1
 indoor=!!(station&&station.API>100&&Math.abs(Date.now()-station.DATETIME)<7200000)
 player.position.set(0,0,0);if(endless)beginEndless();else newCourse();offset=0;soundOn(!muted)
 ui('run');toast(indoor?'High API · Indoor route':'Collect the gold rings',2.5)
@@ -810,7 +836,7 @@ if(endless){
  const speed=pace(d)
  d+=dt*8.6*speed;stridePhase+=dt*14.36*Math.sqrt(speed);extendRoad()
 }else d=Math.min(570,d+dt*8.6)
-soundscape(previous,d);landing=Math.max(0,landing-dt)
+soundscape(previous,d);safetyCue(previous,d);landing=Math.max(0,landing-dt)
 const airborne=jump>0
 if(fastDrop&&jump>.44)jump=.88-jump
 jump=Math.max(0,jump-dt*(fastDrop?3.8:1));slide=Math.max(0,slide-dt);hit=Math.max(0,hit-dt)
