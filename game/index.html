@@ -62,6 +62,9 @@ body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Po
 #panel:has(#runnerLocker) #runnerUnlock{display:none}
 #panel:has(#runnerLocker)>button{font-size:13px;padding:7px;margin:3px 0 0;min-height:34px}
 @media(max-height:700px){#panel:has(#runnerLocker){max-height:39dvh}}
+
+#panel:has(#runnerLocker) #runnerViewHint{text-align:center;font-size:10px;color:#42646a;padding:3px 0 0}
+#panel:has(#runnerLocker) #runnerLocker button:active{transform:scale(.97)}
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
@@ -573,6 +576,7 @@ let landing=0,fastDrop=false,queued=-1,camX=0,endAt=-10
 function resetMotion(){
  landing=camX=0;fastDrop=false;queued=-1;endAt=-10;player.position.y=0;finger=null
 }
+let dtForLocker=.12;
 function pose(intro){
  const cycle=endless?stridePhase:d*1.67,stride=intro?0:Math.sin(cycle),air=Math.sin(Math.PI*jump/.88),low=duckAmount()
  const settle=(Math.sin(Math.PI*landing/.2)+.65*smooth((jump-.77)/.11))*(1-low)
@@ -599,7 +603,8 @@ function pose(intro){
  headJoint.rotation.x=-.88*low+.15*tuck+.1*settle
  waist.rotation.y=stride*.17*run+.21*low
  body.rotation.z=-turn*.21+stumble*.26
- body.rotation.y=mode==='locker'?Math.PI+Math.sin(clock*.65)*.22:intro?-.37+Math.sin(clock)*.13:-turn*.19
+ if(mode==='locker')lockerYaw+=(lockerTargetYaw-lockerYaw)*Math.min(1,dtForLocker||.12);
+ body.rotation.y=mode==='locker'?lockerYaw:intro?-.37+Math.sin(clock)*.13:-turn*.19
  pony.rotation.x=.28*Math.sin(cycle-.6)*run+.42*low-.42*settle+.35*tuck
  pony.rotation.z=-turn*.38+.13*stride
  pack.position.y=.39+.032*Math.sin(2*cycle-1)*run-.05*settle
@@ -694,17 +699,24 @@ function beginEndless(){
 }
 // Tap the visible 3D character, not the background, to open the wardrobe.
 const runnerRay=new T.Raycaster(),runnerPointer=new T.Vector2();
+let lockerYaw=Math.PI,lockerTargetYaw=Math.PI,lockerFocus='full',lockerFocusY=.95,lockerDistance=3.45,lockerTouch=null;
+function focusRunner(part){lockerFocus=part;lockerTargetYaw=part==='bag'?0:Math.PI;lockerFocusY=part==='shoes'?.24:part==='bag'?1.12:1.22;lockerDistance=part==='shoes'?2.8:part==='full'?3.45:2.65;}
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',e=>{if(mode!=='locker')return;lockerTouch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(mode!=='locker'||!lockerTouch||lockerTouch.id!==e.pointerId)return;const dx=e.clientX-lockerTouch.x;lockerTargetYaw+=dx*.012;lockerTouch.x=e.clientX;lockerTouch.y=e.clientY});
+for(const type of ['pointerup','pointercancel'])canvas.addEventListener(type,e=>{if(lockerTouch?.id===e.pointerId)lockerTouch=null});
 canvas.addEventListener('click',e=>{if(mode!=='menu')return;const rect=canvas.getBoundingClientRect();runnerPointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);runnerRay.setFromCamera(runnerPointer,cam);if(runnerRay.intersectObject(player,true).length)lockerMenu()});
 function lockerMenu(){
-ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div>');
+lockerYaw=lockerTargetYaw=Math.PI;focusRunner('full');
+ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag the runner to rotate · Tap an item to zoom</div>');
 panel.classList.remove('center');
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
 function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
-$('shirtChoice').onclick=()=>{runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
-$('bagChoice').onclick=()=>{runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
-$('styleChoice').onclick=()=>{runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
-$('shoeChoice').onclick=()=>{runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
+$('shirtChoice').onclick=()=>{focusRunner('shirt');runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('bagChoice').onclick=()=>{focusRunner('bag');runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('styleChoice').onclick=()=>{focusRunner('jacket');runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('shoeChoice').onclick=()=>{focusRunner('shoes');runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
 
 btn('✓ Done',menu,true);
 }
@@ -1011,7 +1023,7 @@ let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
 function render(t){
 requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
-if(mode==='run')step(dt)
+if(mode==='run')step(dt);dtForLocker=Math.min(1,dt*11)
 let intro=mode==='menu'||mode==='guide'||mode==='locker',indoors=indoor||(endless?d%520>=280:d>=300)
 let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&!indoors&&routePhase(d)==='haze')haze=Math.min(.56,Math.max(haze,.33));
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
@@ -1036,8 +1048,8 @@ camX+=(player.position.x-camX)*(1-Math.exp(-12*dt))
 const kick=gentle.matches?0:(mode==='lost'?.24*Math.max(0,1-(clock-endAt)/.32):0)
 const fov=Number(app.dataset.fov)+(endless&&!intro&&!gentle.matches?(pace(d)-1)*4:0)
 if(Math.abs(cam.fov-fov)>.04){cam.fov=fov;cam.updateProjectionMatrix()}
-cam.position.set(intro?0:camX*.35,mode==='locker'?2.15:intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),mode==='locker'?3.45:intro?5.4:7.7-kick)
-cam.lookAt(intro?0:camX*.26,mode==='locker'?.38:intro?.94:.78,intro?0:-4.4)
+cam.position.set(intro?0:camX*.35,mode==='locker'?2.05:intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),mode==='locker'?lockerDistance:intro?5.4:7.7-kick)
+cam.lookAt(intro?0:camX*.26,mode==='locker'?lockerFocusY-.55:intro?.94:.78,intro?0:-4.4)
 // Keep the horizon level: the distant road curves subtly without camera roll.
 renderer.render(scene,cam)
 }
