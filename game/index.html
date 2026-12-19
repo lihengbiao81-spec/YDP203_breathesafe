@@ -24,6 +24,19 @@ body{background:radial-gradient(ellipse at 50% 0,#cdefe5,#80c9bf);font-family:Po
 #panel:has(#lockerToggle) .dailyBtn,#panel:has(#lockerToggle)>button:not(#lockerToggle){padding:12px 13px;margin:5px 0;border-radius:17px;font-size:15px}
 #panel:has(#lockerToggle) .dailyBtn small{font-size:11px}
 @media(max-height:740px){#panel:has(#lockerToggle){max-height:calc(100% - 105px);padding:11px 14px}#panel:has(#lockerToggle)>button:not(#lockerToggle){padding:9px 11px}}
+
+/* Character-first menu: wardrobe is opened by tapping the 3D runner. */
+#panel:has(#runnerOpen){padding:13px 15px;max-height:calc(100% - 135px)}
+#panel:has(#runnerOpen) #runnerOpen{background:#e5f5ee;font-size:13px;padding:9px 12px;margin:5px 0 8px;border-radius:13px}
+#panel:has(#runnerOpen)>button:not(#runnerOpen){padding:11px;margin:5px 0;font-size:15px;border-radius:16px}
+#panel:has(#runnerOpen) .dailyBtn small{font-size:11px}
+#panel:has(#runnerLocker){padding:13px 15px;max-height:calc(100% - 95px)}
+#panel:has(#runnerLocker) #runnerLocker{background:#e9f8f4;border-radius:14px;padding:10px;margin:8px 0;font-size:12px}
+#panel:has(#runnerLocker) #runnerLocker .row{gap:7px;margin:6px 0}
+#panel:has(#runnerLocker) #runnerLocker button{padding:9px 5px;margin:0;font-size:12px;border-radius:12px}
+#panel:has(#runnerLocker) #runnerSelect button{padding:9px;margin:4px 0}
+#panel:has(#runnerLocker) #runnerUnlock{font-size:11px;line-height:1.35;margin-top:5px}
+#panel:has(#runnerLocker)>button{padding:10px;margin:5px 0}
 </style>
 <main><nav><a href="../#dash">‹ Exit</a><b>USM · PENANG</b><button id=sound>Sound off</button><button id=pause hidden>Ⅱ</button></nav>
 <div id=title><b>BreatheSafe</b><h1>DASH</h1></div>
@@ -652,21 +665,29 @@ function beginEndless(){
  bends=Array.from({length:13},()=>Math.random()*2-1)
  extendRoad()
 }
-function menu(){
-daily=false
-resetMotion()
-endless=false
-d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
-ui('menu','<div class=tag>RUNNER · LV. '+runnerLevel()+'</div><div id=station></div><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><button id=lockerToggle type=button aria-expanded=false>✦ Customize runner <span style="float:right">⌄</span></button><div id=runnerLocker hidden><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Bag</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div>')
-const toggle=$('lockerToggle'),locker=$('runnerLocker');toggle.onclick=()=>{const expanded=locker.hidden;locker.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));toggle.innerHTML=expanded?'✦ Customize runner <span style="float:right">⌃</span>':'✦ Customize runner <span style="float:right">⌄</span>'}
-
+// Tap the visible 3D character, not the background, to open the wardrobe.
+const runnerRay=new T.Raycaster(),runnerPointer=new T.Vector2();
+canvas.addEventListener('click',e=>{if(mode!=='menu')return;const rect=canvas.getBoundingClientRect();runnerPointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);runnerRay.setFromCamera(runnerPointer,cam);if(runnerRay.intersectObject(player,true).length)lockerMenu()});
+function lockerMenu(){
+ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div>');
+panel.classList.remove('center');
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
-choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
+choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
 function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
 $('shirtChoice').onclick=()=>{runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('bagChoice').onclick=()=>{runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('styleChoice').onclick=()=>{runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('shoeChoice').onclick=()=>{runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
+
+btn('✓ Done',menu,true);
+}
+function menu(){
+daily=false
+resetMotion()
+endless=false
+d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
+ui('menu','<div class=tag>RUNNER · LV. '+runnerLevel()+'</div><div id=station></div><button id=runnerOpen type=button aria-label="Customize your 3D runner">✦ Tap your runner to customize</button>')
+$('runnerOpen').onclick=()=>lockerMenu();
 const dailyBtn=btn('Daily challenge · 570 m →',()=>instructions(false,true),true)
 dailyBtn.className='dailyBtn'
 const badge=document.createElement('small')
