@@ -311,6 +311,18 @@ const todayMY=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 function personal(day){
  try{return Number(localStorage.getItem('dash.daily.'+day))||0}catch{return 0}
 }
+// Three gameplay phases, shared by Daily Challenge and Endless Run.
+// Distances follow the existing visual outdoor/indoor transitions.
+function routePhase(m){
+ const local=endless?m%520:m;
+ if(local>=300)return 'indoor';
+ if(local>=140)return 'haze';
+ return 'campus';
+}
+function routeSpeed(m){
+ const phase=routePhase(m);
+ return phase==='indoor'?.77:phase==='haze'?.94:1;
+}
 function newCourse(){
  let seed=Number(dayKey.split('-').join(''))
  const rand=daily?()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}:Math.random
@@ -326,7 +338,7 @@ function newCourse(){
  bends=Array.from({length:13},()=>rand()*2-1)
  let lastLane=0
  for(let stage=0;stage<4;stage++){
-  let sequence=[],pairs=[0,1,2,2][stage],count=[4,9,9,8][stage],gifts=[2,5,4,4][stage]
+  let sequence=[],pairs=[0,1,2,3][stage],count=[4,9,9,12][stage],gifts=[5,4,2,2][stage]
   for(let i=0;i<count-pairs;i++)sequence.push(i<pairs?2:1)
   for(let i=0;i<gifts-(stage===0?1:0);i++)sequence.push(0)
   shuffle(sequence);if(!stage)sequence.unshift(0)
@@ -583,11 +595,16 @@ try{record=Number(localStorage.getItem('bsDashEndlessMeters'))||0}catch{}
 const pace=m=>1+1.5*(1-Math.exp(-m/950))
 function extendRoad(){
  while(tail<d+95){
-  if(!sequence.length)sequence=mixUp(activeEvent==='clear'?[0,0,0,0,0,1,1,1,1,1]:activeEvent==='rush'?[0,0,1,1,1,1,1,2,2,2]:[0,0,0,1,1,1,1,1,tail>150?2:1,tail>420?2:1])
+  if(!sequence.length){
+   const phase=routePhase(tail);
+   const base=phase==='campus'?[0,0,0,0,0,1,1,1,1,1]:phase==='haze'?[0,0,1,1,1,1,1,2,2,2]:[0,1,1,1,1,1,2,2,2,2];
+   const events=activeEvent==='clear'?[0,0,0,0,0,1,1,1,1,1]:activeEvent==='rush'?[0,0,1,1,1,1,1,2,2,2]:base;
+   sequence=mixUp(events);
+  }
   const count=tail===0?0:sequence.pop(),lanes=mixUp([-1,0,1])
   const open=tail===0?0:lanes.find(l=>Math.abs(l-safeLane)<=1)
   const free=mixUp(objects.filter(o=>o.done&&(count?o.kind!=='item':o.kind==='item')))
-  tail+=tail===0?21:(9.6+Math.random()*4)*Math.pow(pace(tail),.68)
+  tail+=tail===0?21:(routePhase(tail)==='indoor'?8.8:routePhase(tail)==='haze'?11.5:13.4)+Math.random()*2.6
   const targets=count?lanes.filter(l=>l!==open).slice(0,count):[open]
   for(const lan of targets)Object.assign(free.pop(),{d:tail,lan,done:false})
   safeLane=open
@@ -861,9 +878,9 @@ function updateGameplayVariety(previous){
 function step(dt){
 const previous=d
 if(endless){
- const speed=pace(d)
+ const speed=pace(d)*routeSpeed(d)
  d+=dt*8.6*speed;stridePhase+=dt*14.36*Math.sqrt(speed);extendRoad()
-}else d=Math.min(570,d+dt*8.6)
+}else d=Math.min(570,d+dt*8.6*routeSpeed(d))
 soundscape(previous,d);safetyCue(previous,d);landing=Math.max(0,landing-dt)
 const airborne=jump>0
 if(fastDrop&&jump>.44)jump=.88-jump
@@ -901,7 +918,7 @@ requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
 let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=300)
-let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&activeEvent==='haze'&&!indoors)haze=Math.min(.68,Math.max(haze,.38))
+let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&!indoors&&routePhase(d)==='haze')haze=Math.min(.56,Math.max(haze,.33));if(!intro&&activeEvent==='haze'&&!indoors)haze=Math.min(.59,Math.max(haze,.43))
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
 const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%520)):zoneAt(d)
