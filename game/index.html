@@ -321,7 +321,7 @@ function routePhase(m){
 }
 function routeSpeed(m){
  const phase=routePhase(m);
- return phase==='indoor'?.77:phase==='haze'?.94:1;
+ return (phase==='indoor'?.77:phase==='haze'?.94:1)*(activeEvent==='calm'?.79:1);
 }
 function newCourse(){
  let seed=Number(dayKey.split('-').join(''))
@@ -598,7 +598,7 @@ function extendRoad(){
   if(!sequence.length){
    const phase=routePhase(tail);
    const base=phase==='campus'?[0,0,0,0,0,1,1,1,1,1]:phase==='haze'?[0,0,1,1,1,1,1,2,2,2]:[0,1,1,1,1,1,2,2,2,2];
-   const events=activeEvent==='clear'?[0,0,0,0,0,1,1,1,1,1]:activeEvent==='rush'?[0,0,1,1,1,1,1,2,2,2]:base;
+   const events=base;
    sequence=mixUp(events);
   }
   const count=tail===0?0:sequence.pop(),lanes=mixUp([-1,0,1])
@@ -864,13 +864,16 @@ function updateGameplayVariety(previous){
    stageSeen=stageId;
    // Stage changes remain visible in the compact HUD; no large toast.
  }
+ // Temporary actions, rather than duplicating the three route environments.
  const eventCycle=Math.floor(d/175);
  if(eventCycle!==eventSeen){
    eventSeen=eventCycle;
-   const types=['clear','rush','haze'];
-   activeEvent=types[(eventCycle+Math.floor(runKey%3))%3];
+   const types=['supplies','calm','crosswind'];
+   // Daily challenge stays reproducible for everyone on the same date.
+   const offset=daily?Number(dayKey.replace(/-/g,''))%3:runKey%3;
+   activeEvent=types[(eventCycle+offset)%3];
    eventUntil=d+95;
-   if(d>55)toast(activeEvent==='clear'?'CLEAR ROUTE':activeEvent==='rush'?'RUSH HOUR':'HAZE ALERT',1.3);
+   if(d>55)toast(activeEvent==='supplies'?'SUPPLY PICKUP':activeEvent==='calm'?'SLOW & STEADY':'CROSSWIND',1.3);
  }
  if(d>eventUntil)activeEvent='normal';
 
@@ -888,13 +891,13 @@ jump=Math.max(0,jump-dt*(fastDrop?3.8:1));slide=Math.max(0,slide-dt);hit=Math.ma
 if(airborne&&!jump){landing=.2;brush(620,.17,.095);fastDrop=false}
 
 if(!jump&&!slide&&queued>=0)move(queued)
-let x=player.position.x;player.position.x=x+(1-Math.exp(-15*dt))*(lane*2.2-x)
+let x=player.position.x;player.position.x=x+(1-Math.exp(-(activeEvent==='crosswind'?7:15)*dt))*(lane*2.2-x)
 player.position.y=1.75*Math.sin(jump/.88*Math.PI)
 if(clock>toastEnd)$('tip').innerHTML=''
 for(let o of objects){
 if(o.done||o.d>d)continue;o.done=true
 let close=Math.abs(player.position.x-o.lan*2.2)<=1.12
-if(o.kind==='item'){if(close){items++;note([587,740,880,988,1175][(items-1)%5],.32);toast(icons[o.j]+' +100',.85)}}
+if(o.kind==='item'){if(close||(activeEvent==='supplies'&&Math.abs(player.position.x-o.lan*2.2)<=2.55)){items++;note([587,740,880,988,1175][(items-1)%5],.32);toast(icons[o.j]+' +100',.85)}}
 else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(440,.08,550,.012)}
 else{return crash(o)}
 }
@@ -918,7 +921,7 @@ requestAnimationFrame(render)
 if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt)
 let intro=mode==='menu'||mode==='guide',indoors=indoor||(endless?d%520>=280:d>=300)
-let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&!indoors&&routePhase(d)==='haze')haze=Math.min(.56,Math.max(haze,.33));if(!intro&&activeEvent==='haze'&&!indoors)haze=Math.min(.59,Math.max(haze,.43))
+let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&!indoors&&routePhase(d)==='haze')haze=Math.min(.56,Math.max(haze,.33));
 scene.background.copy(sky).lerp(smog,haze);scene.fog.color.copy(scene.background);scene.fog.far=indoors?46:70-haze*39
 land.position.z=street.position.z=hall.position.z=d%30+10;street.visible=!indoors;hall.visible=indoors
 const district=intro?0:endless?(d%520>=280?Math.max(3,zoneAt(d%520)):zoneAt(d%520)):zoneAt(d)
