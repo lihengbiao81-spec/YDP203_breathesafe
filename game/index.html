@@ -806,16 +806,59 @@ function beginEndless(){
 }
 // Tap the visible 3D character, not the background, to open the wardrobe.
 const runnerRay=new T.Raycaster(),runnerPointer=new T.Vector2();
-let lockerYaw=Math.PI,lockerTargetYaw=Math.PI,lockerFocus='full',lockerFocusY=.95,lockerDistance=3.45,lockerTouch=null;
-function focusRunner(part){lockerFocus=part;lockerTargetYaw=part==='bag'?0:Math.PI;lockerFocusY=part==='shoes'?.38:part==='hat'?1.92:part==='bag'?1.22:part==='full'?1.35:1.35;lockerDistance=part==='bag'?5.25:part==='shoes'?6.1:part==='hat'?5.8:part==='full'?9.1:6.2;}
+let lockerYaw=Math.PI,lockerTargetYaw=Math.PI,lockerFocus='full',lockerFocusY=1.3,lockerDistance=6.25,lockerTouch=null;
+const lockerPointers=new Map();
+let lockerPinchDistance=0,lockerDistanceTarget=6.25;
+const lockerZoomLimits={min:2.65,max:11.5};
+function clampLockerZoom(value){return Math.max(lockerZoomLimits.min,Math.min(lockerZoomLimits.max,value))}
+function setLockerZoom(value){lockerDistanceTarget=clampLockerZoom(value)}
+function focusRunner(part){
+ lockerFocus=part;
+ lockerTargetYaw=part==='bag'?0:Math.PI;
+ lockerFocusY=part==='shoes'?.38:part==='hat'?1.92:part==='bag'?1.22:part==='full'?1.35:1.35;
+ setLockerZoom(part==='bag'?4.35:part==='shoes'?5.2:part==='hat'?4.8:part==='full'?6.25:5.15);
+}
+function pinchSpan(){
+ const points=[...lockerPointers.values()];
+ return points.length<2?0:Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y);
+}
 canvas.style.touchAction='none';
-canvas.addEventListener('pointerdown',e=>{if(mode!=='locker')return;lockerTouch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(mode!=='locker'||!lockerTouch||lockerTouch.id!==e.pointerId)return;const dx=e.clientX-lockerTouch.x;lockerTargetYaw+=dx*.012;lockerTouch.x=e.clientX;lockerTouch.y=e.clientY});
-for(const type of ['pointerup','pointercancel'])canvas.addEventListener(type,e=>{if(lockerTouch?.id===e.pointerId)lockerTouch=null});
+canvas.addEventListener('pointerdown',e=>{
+ if(mode!=='locker')return;
+ lockerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(lockerPointers.size===1)lockerTouch={id:e.pointerId,x:e.clientX,y:e.clientY};
+ else{lockerTouch=null;lockerPinchDistance=pinchSpan()}
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(mode!=='locker'||!lockerPointers.has(e.pointerId))return;
+ const previous=lockerPointers.get(e.pointerId);
+ lockerPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(lockerPointers.size>=2){
+  const span=pinchSpan();
+  if(lockerPinchDistance>0&&span>0)setLockerZoom(lockerDistanceTarget*lockerPinchDistance/span);
+  lockerPinchDistance=span;
+ }else if(lockerTouch?.id===e.pointerId){
+  lockerTargetYaw+=(e.clientX-previous.x)*.012;
+  lockerTouch.x=e.clientX;lockerTouch.y=e.clientY;
+ }
+});
+function endLockerPointer(e){
+ lockerPointers.delete(e.pointerId);
+ lockerPinchDistance=0;
+ const remaining=[...lockerPointers.entries()];
+ lockerTouch=remaining.length===1?{id:remaining[0][0],...remaining[0][1]}:null;
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,endLockerPointer);
+canvas.addEventListener('wheel',e=>{
+ if(mode!=='locker')return;
+ e.preventDefault();
+ setLockerZoom(lockerDistanceTarget*Math.exp(e.deltaY*.001));
+},{passive:false});
 canvas.addEventListener('click',e=>{if(mode!=='menu')return;const rect=canvas.getBoundingClientRect();runnerPointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);runnerRay.setFromCamera(runnerPointer,cam);if(runnerRay.intersectObject(player,true).length)lockerMenu()});
 function lockerMenu(){
-lockerYaw=lockerTargetYaw=Math.PI;focusRunner('full');
-ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><div class=row><button id=pantsChoice>Pants</button><button id=hatChoice>Hat</button></div><div class=row><button id=bagShapeChoice>Bag style</button><button id=fullView>Full view</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag to rotate · Tap an item to focus</div>');
+lockerYaw=lockerTargetYaw=Math.PI;lockerPointers.clear();lockerTouch=null;lockerPinchDistance=0;focusRunner('full');lockerDistance=lockerDistanceTarget;
+ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><div class=row><button id=pantsChoice>Pants</button><button id=hatChoice>Hat</button></div><div class=row><button id=bagShapeChoice>Bag style</button><button id=fullView>Full view</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag to rotate · Pinch to zoom · Tap an item to focus</div>');
 panel.classList.remove('center');
 function choose(x){avatar=x;pony.visible=!!x;hairFringe.visible=hairSideA.visible=hairSideB.visible=!!x;applyRunnerLook();['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
@@ -1162,6 +1205,7 @@ camX+=(player.position.x-camX)*(1-Math.exp(-12*dt))
 const kick=gentle.matches?0:(mode==='lost'?.24*Math.max(0,1-(clock-endAt)/.32):0)
 const fov=Number(app.dataset.fov)+(endless&&!intro&&!gentle.matches?(pace(d)-1)*4:0)
 if(Math.abs(cam.fov-fov)>.04){cam.fov=fov;cam.updateProjectionMatrix()}
+if(mode==='locker')lockerDistance+=(lockerDistanceTarget-lockerDistance)*Math.min(1,dt*9);
 cam.position.set(intro?0:camX*.35,mode==='locker'?lockerFocusY+.18:intro?2.7:3.75-(gentle.matches?0:.065*Math.sin(Math.PI*landing/.2)),mode==='locker'?lockerDistance:intro?5.4:7.7-kick)
 cam.lookAt(intro?0:camX*.26,mode==='locker'?lockerFocusY:intro?.94:.78,intro?0:-4.4)
 // Keep the horizon level: the distant road curves subtly without camera roll.
