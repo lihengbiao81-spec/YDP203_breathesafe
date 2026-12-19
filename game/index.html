@@ -589,16 +589,19 @@ const pack=group(body,0,0,0)
 // Keep all old and new backpack variants on one animated mount.
 for(const node of [classicBag,...bagShapes]){pack.add(node);node.position.set(0,0,0)}
 const waist=group(body,0,.8),headJoint=group(waist,0,.68)
-const face=group(headJoint,0,.27,-.302);
+// Facial decals hug the head surface instead of floating in front of it.
+// Head is an ellipsoid (radius ~.315). Offset features inward at the sides.
+const face=group(headJoint,0,.28,0);
 for(const side of [-1,1]){
- shape(face,0xfff7e8,side*.155,.01,-.006,.092,.073,.043,ball);
- shape(face,0x3c302c,side*.155,.005,-.046,.043,.049,.028,ball);
- shape(face,0xffffff,side*.142,.025,-.068,.014,.015,.009,ball);
- shape(face,hair,side*.155,.105,.012,.115,.024,.035,soft,side*-.08);
- shape(face,0xc77b65,side*.245,-.105,.015,.065,.025,.015,ball);
+ const x=side*.145,eyeZ=-.272;
+ shape(face,0xfff5e8,x,.018,eyeZ,.088,.069,.012,ball);
+ shape(face,0x352b2b,x,.014,eyeZ-.009,.045,.048,.012,ball);
+ shape(face,0xffffff,x-.014,.031,eyeZ-.018,.012,.013,.007,ball);
+ shape(face,hair,x,.106,-.258,.112,.021,.014,soft,side*-.07);
+ shape(face,0xb97663,side*.215,-.104,-.219,.058,.022,.011,ball);
 }
-shape(face,0xa9654b,0,-.075,-.045,.047,.057,.045,ball);
-shape(face,0x713d3c,0,-.17,-.012,.105,.023,.022,soft);
+shape(face,0xa96950,0,-.075,-.307,.045,.055,.018,ball);
+shape(face,0x713d3c,0,-.171,-.265,.097,.019,.012,soft);
 const hairFringe=shape(headJoint,hair,0,.52,-.28,.46,.16,.18,ball);
 const hairSideA=shape(headJoint,hair,-.31,.34,-.12,.13,.42,.18,ball);
 const hairSideB=shape(headJoint,hair,.31,.34,-.12,.13,.42,.18,ball);
