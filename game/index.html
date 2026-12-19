@@ -273,7 +273,7 @@ shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
 const pony=shape(body,hair,0,1.78,.48,.36,.68,.36,ball,.18)
 const cap=group(body,0,2.03,0)
 shape(cap,red,0,0,0,.77,.35,.77,ball);shape(cap,red,0,-.05,-.33,.7,.08,.5,ball)
-const shoes=[];
+const shoes=[];const trouserMeshes=[];
 const jacket=group(body,0,1.15,0);
 const jacketLeft=shape(jacket,0xece4d4,-.26,0,-.35,.23,.73,.12,soft),jacketRight=shape(jacket,0xece4d4,.26,0,-.35,.23,.73,.12,soft);
 const jacketBadge=shape(jacket,0xffc049,0,.12,-.425,.12,.12,.05,ball);
@@ -283,7 +283,7 @@ const limbs=[]
 for(let s of [-1,1]){
 let arm=group(body,s*.37,1.36),leg=group(body,s*.175,.8),knee=group(leg,0,-.34)
 const sleeve=shape(arm,mint,0,-.16,0,.22,.38,.24);sleeve.material=sleeve.material.clone();sleeveMeshes.push(sleeve);shape(arm,skin,0,-.39,-.13,.18,.19,.43,ball)
-shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
+const trouser=shape(leg,navy,0,-.19,0,.26,.42,.28),lowerTrouser=shape(knee,navy,0,-.18,0,.22,.39,.24);trouserMeshes.push(trouser,lowerTrouser)
 const shoe=shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);const shoeTrim=shape(knee,red,0,-.42,-.07,.28,.06,.46,soft);shoes.push({shoe,shoeTrim})
 limbs.push({s,arm,leg,knee})
 }
@@ -300,21 +300,29 @@ for(let side of [-1,1]){
 }
 shape(cap,gold,0,.17,0,.125,.08,.125,ball)
 shape(cap,cream,0,-.02,.362,.2,.07,.035,soft)
+const bucketHat=group(body,0,2.04,0);shape(bucketHat,0x5a91c3,0,.03,0,.83,.34,.83,ball);shape(bucketHat,0x5a91c3,0,-.12,0,1.04,.11,1.04,ball);bucketHat.visible=false;
+const beanieHat=group(body,0,2.04,0);shape(beanieHat,0xe38a75,0,.07,0,.76,.48,.76,ball);shape(beanieHat,0xc96764,0,-.12,0,.8,.16,.8,ball);beanieHat.visible=false;
+const bagShapes=[group(body,0,1.18,.32),group(body,0,1.18,.32)];
+shape(bagShapes[0],0x3a8ca0,0,0,.14,.57,.64,.29,ball);shape(bagShapes[0],0xe3c26f,0,-.16,.35,.38,.19,.1,soft);
+shape(bagShapes[1],0x668f63,0,0,.14,.66,.8,.37,soft);shape(bagShapes[1],0x3e6545,0,.28,.13,.53,.13,.4,soft);shape(bagShapes[1],0xf3d994,0,-.22,.36,.49,.25,.1,soft);
+bagShapes.forEach(x=>x.visible=false);
 let shadow=shape(scene,0x764b42,0,.047,0,1.4,.04,1,ball);shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.33;shadow.material.depthWrite=false
 // Persistent cosmetic progression. No gameplay advantage or leaderboard multiplier.
 const runnerLooks=[{name:'Campus Teal',color:0x1b9b8f,level:1},{name:'Sunrise Coral',color:0xe98574,level:1},{name:'Sky Blue',color:0x529cda,level:2},{name:'Forest Green',color:0x568b64,level:4},{name:'Golden Hour',color:0xe6a84b,level:6}];
 const runnerBags=[{name:'Classic',color:0x075562,trim:0xe9b854,level:1},{name:'Ocean',color:0x346ba1,trim:0xa5e6ee,level:3},{name:'Sunset',color:0xa4526a,trim:0xffd08a,level:5},{name:'Trail',color:0x497f55,trim:0xe5d5a2,level:8}];
 const runnerStyles=[{name:'Classic Tee',level:1},{name:'Campus Jacket',level:4},{name:'Varsity Jacket',level:9}];
+const runnerHats=[{name:'No hat',level:1},{name:'Baseball Cap',level:1},{name:'Bucket Hat',level:3},{name:'Beanie',level:6}];
+const runnerPants=[{name:'Campus Navy',color:0x263f60,level:1},{name:'Stone Gray',color:0x767f8b,level:2},{name:'Forest',color:0x426b5b,level:4},{name:'Sunset',color:0x986273,level:7}];
 const runnerShoes=[{name:'White',color:0xffffff,trim:0xee6244,level:1},{name:'Ocean',color:0x80c8e8,trim:0x2b5e9b,level:3},{name:'Golden',color:0xffe3a2,trim:0xd58b37,level:7}];
-let runnerStyle=0,runnerShoe=0;
+let runnerStyle=0,runnerShoe=0,runnerHat=1,runnerPantsChoice=0,runnerBagShape=0;
 let runnerXP=0,runnerShirt=0,runnerBag=0;
-try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0;runnerStyle=Number(localStorage.getItem('bsDashRunnerStyle'))||0;runnerShoe=Number(localStorage.getItem('bsDashRunnerShoe'))||0}catch{}
+try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0;runnerStyle=Number(localStorage.getItem('bsDashRunnerStyle'))||0;runnerShoe=Number(localStorage.getItem('bsDashRunnerShoe'))||0;runnerHat=Number(localStorage.getItem('bsDashRunnerHat')??1);runnerPantsChoice=Number(localStorage.getItem('bsDashRunnerPants'))||0;runnerBagShape=Number(localStorage.getItem('bsDashRunnerBagShape'))||0}catch{}
 const runnerXPForLevel=lv=>lv<=10?65*(lv-1)*(lv-1):5265+110*(lv-10)*(lv-10);
 const runnerLevel=()=>{let lv=1;while(lv<20&&runnerXP>=runnerXPForLevel(lv+1))lv++;return lv};
-function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag);localStorage.setItem('bsDashRunnerStyle',runnerStyle);localStorage.setItem('bsDashRunnerShoe',runnerShoe)}catch{}}
+function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag);localStorage.setItem('bsDashRunnerStyle',runnerStyle);localStorage.setItem('bsDashRunnerShoe',runnerShoe);localStorage.setItem('bsDashRunnerHat',runnerHat);localStorage.setItem('bsDashRunnerPants',runnerPantsChoice);localStorage.setItem('bsDashRunnerBagShape',runnerBagShape)}catch{}}
 shirtMesh.material=shirtMesh.material.clone();backpackMesh.material=backpackMesh.material.clone();backpackTrim.material=backpackTrim.material.clone();
 for(const m of [jacketLeft,jacketRight,jacketBadge,jacketHem,...shoes.flatMap(x=>[x.shoe,x.shoeTrim])])m.material=m.material.clone();
-function applyRunnerLook(){const lv=runnerLevel();if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);for(const sleeve of sleeveMeshes)sleeve.material.color.setHex(runnerStyle===2?0x253f6b:runnerStyle===1?0xece4d4:runnerLooks[runnerShirt].color);backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);if(!runnerStyles[runnerStyle]||runnerStyles[runnerStyle].level>lv)runnerStyle=0;if(!runnerShoes[runnerShoe]||runnerShoes[runnerShoe].level>lv)runnerShoe=0;jacket.visible=runnerStyle!==0;jacketLeft.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketRight.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketBadge.material.color.setHex(runnerStyle===2?0xf2d17b:0x59b2a3);jacketHem.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);for(const pair of shoes){pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color);pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim)}}
+function applyRunnerLook(){const lv=runnerLevel();if(!runnerHats[runnerHat]||runnerHats[runnerHat].level>lv)runnerHat=1;if(!runnerPants[runnerPantsChoice]||runnerPants[runnerPantsChoice].level>lv)runnerPantsChoice=0;if(![0,1,2].includes(runnerBagShape)||runnerBagShape===1&&lv<3||runnerBagShape===2&&lv<7)runnerBagShape=0;cap.visible=runnerHat===1&&avatar===0;bucketHat.visible=runnerHat===2;beanieHat.visible=runnerHat===3;for(const m of trouserMeshes){m.material=m.material.clone();m.material.color.setHex(runnerPants[runnerPantsChoice].color)};bagShapes.forEach((g,i)=>g.visible=runnerBagShape===i+1);if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);for(const sleeve of sleeveMeshes)sleeve.material.color.setHex(runnerStyle===2?0x253f6b:runnerStyle===1?0xece4d4:runnerLooks[runnerShirt].color);backpackMesh.visible=runnerBagShape===0;backpackTrim.visible=runnerBagShape===0;backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);if(!runnerStyles[runnerStyle]||runnerStyles[runnerStyle].level>lv)runnerStyle=0;if(!runnerShoes[runnerShoe]||runnerShoes[runnerShoe].level>lv)runnerShoe=0;jacket.visible=runnerStyle!==0;jacketLeft.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketRight.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);jacketBadge.material.color.setHex(runnerStyle===2?0xf2d17b:0x59b2a3);jacketHem.material.color.setHex(runnerStyle===2?0x253f6b:0xece4d4);for(const pair of shoes){pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color);pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim)}}
 function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),previous:before,leveled:runnerLevel()>before}}
 function runnerRewardLine(){const r=earnRunnerXP();const unlocked=[...runnerLooks.map(x=>({name:x.name,level:x.level})),...runnerBags,...runnerStyles,...runnerShoes].filter(x=>r.leveled&&x.level<=r.level&&x.level>r.previous).map(x=>x.name);return '<div class="runnerReward" style="padding:10px;border-radius:14px;background:#e9f8f4;color:#087478;font-weight:800">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · ✨ LEVEL UP!':'')+(unlocked.length?'<small>Unlocked: '+unlocked.join(', ')+'</small>':'')+'</div>'}
 applyRunnerLook();
@@ -710,7 +718,7 @@ function beginEndless(){
 // Tap the visible 3D character, not the background, to open the wardrobe.
 const runnerRay=new T.Raycaster(),runnerPointer=new T.Vector2();
 let lockerYaw=Math.PI,lockerTargetYaw=Math.PI,lockerFocus='full',lockerFocusY=.95,lockerDistance=3.45,lockerTouch=null;
-function focusRunner(part){lockerFocus=part;lockerTargetYaw=part==='bag'?0:Math.PI;lockerFocusY=part==='shoes'?.24:part==='bag'?1.12:1.22;lockerDistance=part==='shoes'?2.8:part==='full'?3.45:2.65;}
+function focusRunner(part){lockerFocus=part;lockerTargetYaw=part==='bag'?0:Math.PI;lockerFocusY=part==='shoes'?.24:part==='hat'?1.86:part==='bag'?1.12:1.22;lockerDistance=part==='shoes'?2.8:part==='full'?3.45:2.65;}
 canvas.style.touchAction='none';
 canvas.addEventListener('pointerdown',e=>{if(mode!=='locker')return;lockerTouch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(mode!=='locker'||!lockerTouch||lockerTouch.id!==e.pointerId)return;const dx=e.clientX-lockerTouch.x;lockerTargetYaw+=dx*.012;lockerTouch.x=e.clientX;lockerTouch.y=e.clientY});
@@ -718,15 +726,19 @@ for(const type of ['pointerup','pointercancel'])canvas.addEventListener(type,e=>
 canvas.addEventListener('click',e=>{if(mode!=='menu')return;const rect=canvas.getBoundingClientRect();runnerPointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);runnerRay.setFromCamera(runnerPointer,cam);if(runnerRay.intersectObject(player,true).length)lockerMenu()});
 function lockerMenu(){
 lockerYaw=lockerTargetYaw=Math.PI;focusRunner('full');
-ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag the runner to rotate · Tap an item to zoom</div>');
+ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 style="font-size:20px;margin:5px 0">Customize your runner</h2><div class=row id=runnerSelect><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker><div id=runnerProgress></div><div class=row><button id=shirtChoice>Shirt</button><button id=bagChoice>Backpack</button></div><div class=row><button id=styleChoice>Jacket</button><button id=shoeChoice>Shoes</button></div><div class=row><button id=pantsChoice>Pants</button><button id=hatChoice>Hat</button></div><div class=row><button id=bagShapeChoice>Bag style</button><button id=fullView>Full view</button></div><small id=runnerUnlock></small></div><div id=runnerViewHint>↔ Drag the runner to rotate · Tap an item to zoom</div>');
 panel.classList.remove('center');
-function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
+function choose(x){avatar=x;pony.visible=!!x;applyRunnerLook();['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
-function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:runnerXPForLevel(lv+1);const prev=runnerXPForLevel(lv);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
+function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:runnerXPForLevel(lv+1);const prev=runnerXPForLevel(lv);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('pantsChoice').textContent='Pants: '+runnerPants[runnerPantsChoice].name+' ↻';$('hatChoice').textContent='Hat: '+runnerHats[runnerHat].name+' ↻';$('bagShapeChoice').textContent='Bag style: '+['Classic','Sport','Trail'][runnerBagShape]+' ↻';$('runnerUnlock').textContent='Unlock more styles by running. Outfits do not change your score.'}
 $('shirtChoice').onclick=()=>{focusRunner('shirt');runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('bagChoice').onclick=()=>{focusRunner('bag');runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('styleChoice').onclick=()=>{focusRunner('jacket');runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
-$('shoeChoice').onclick=()=>{focusRunner('shoes');runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
+$('shoeChoice').onclick=()=>{focusRunner('shoes');runnerShoe=(runnerShoe+1)%runnerShoes.length;while(runnerShoes[runnerShoe].level>runnerLevel())runnerShoe=(runnerShoe+1)%runnerShoes.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker();
+$('pantsChoice').onclick=()=>{focusRunner('shoes');do{runnerPantsChoice=(runnerPantsChoice+1)%runnerPants.length}while(runnerPants[runnerPantsChoice].level>runnerLevel());applyRunnerLook();saveRunner();refreshLocker()};
+$('hatChoice').onclick=()=>{focusRunner('hat');do{runnerHat=(runnerHat+1)%runnerHats.length}while(runnerHats[runnerHat].level>runnerLevel());applyRunnerLook();saveRunner();refreshLocker()};
+$('bagShapeChoice').onclick=()=>{focusRunner('bag');do{runnerBagShape=(runnerBagShape+1)%3}while((runnerBagShape===1&&runnerLevel()<3)||(runnerBagShape===2&&runnerLevel()<7));applyRunnerLook();saveRunner();refreshLocker()};
+$('fullView').onclick=()=>focusRunner('full');
 
 btn('✓ Done',menu,true);
 }
