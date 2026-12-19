@@ -1015,7 +1015,8 @@ function result(){
 ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score().toLocaleString()+' pts</h2><p>Score ×'+scoreMultiplier()+' · Best '+Math.max(best,score()).toLocaleString()+' pts<br>'+items+'/15 items · '+clear+'/30 hazards avoided · Finish +1,000</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
 if(daily){
  panel.querySelector('.tag').textContent='DAILY COMPLETE · '+dayKey
- panel.querySelector('h2').textContent=score().toLocaleString()+' pts · Best '+Math.max(score(),personal(dayKey)).toLocaleString()
+ panel.querySelector('h2').textContent=score().toLocaleString()+' pts'
+ panel.querySelectorAll('p')[0].innerHTML='Score ×'+scoreMultiplier()+' · Today’s best '+Math.max(score(),personal(dayKey)).toLocaleString()+' pts<br>'+items+'/15 items · '+clear+'/30 hazards avoided · Finish +1,000'
  panel.querySelectorAll('p')[1].textContent=items===15?'Perfect run · All 15 items!':(15-items)+' more to collect for a perfect run.'
 }
 let report=$('report')
