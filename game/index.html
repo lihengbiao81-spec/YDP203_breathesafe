@@ -309,7 +309,8 @@ const runnerShoes=[{name:'White',color:0xffffff,trim:0xee6244,level:1},{name:'Oc
 let runnerStyle=0,runnerShoe=0;
 let runnerXP=0,runnerShirt=0,runnerBag=0;
 try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0;runnerStyle=Number(localStorage.getItem('bsDashRunnerStyle'))||0;runnerShoe=Number(localStorage.getItem('bsDashRunnerShoe'))||0}catch{}
-const runnerLevel=()=>Math.min(20,1+Math.floor(Math.sqrt(runnerXP/180)));
+const runnerXPForLevel=lv=>lv<=10?65*(lv-1)*(lv-1):5265+110*(lv-10)*(lv-10);
+const runnerLevel=()=>{let lv=1;while(lv<20&&runnerXP>=runnerXPForLevel(lv+1))lv++;return lv};
 function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag);localStorage.setItem('bsDashRunnerStyle',runnerStyle);localStorage.setItem('bsDashRunnerShoe',runnerShoe)}catch{}}
 shirtMesh.material=shirtMesh.material.clone();backpackMesh.material=backpackMesh.material.clone();backpackTrim.material=backpackTrim.material.clone();
 for(const m of [jacketLeft,jacketRight,jacketBadge,jacketHem,...shoes.flatMap(x=>[x.shoe,x.shoeTrim])])m.material=m.material.clone();
@@ -721,7 +722,7 @@ ui('locker','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><h2 st
 panel.classList.remove('center');
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1);
-function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
+function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:runnerXPForLevel(lv+1);const prev=runnerXPForLevel(lv);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('styleChoice').textContent=runnerStyles[runnerStyle].name+' ↻';$('shoeChoice').textContent='Shoes: '+runnerShoes[runnerShoe].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
 $('shirtChoice').onclick=()=>{focusRunner('shirt');runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('bagChoice').onclick=()=>{focusRunner('bag');runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};
 $('styleChoice').onclick=()=>{focusRunner('jacket');runnerStyle=(runnerStyle+1)%runnerStyles.length;while(runnerStyles[runnerStyle].level>runnerLevel())runnerStyle=(runnerStyle+1)%runnerStyles.length;applyRunnerLook();saveRunner();refreshLocker()};
