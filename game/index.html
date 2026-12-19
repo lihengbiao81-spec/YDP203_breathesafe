@@ -210,7 +210,7 @@ function campusLife(zone,indoors,intro){
  doors.forEach((wing,i)=>wing.position.x=(i?1:-1)*(2.55+1.86*open))
 }
 const player=group(scene),body=group(player),skin=0xb97957,hair=0x302839
-shape(body,green,0,1.1,0,.74,.85,.5,ball)
+const shirtMesh=shape(body,green,0,1.1,0,.74,.85,.5,ball)
 shape(body,skin,0,1.76,0,.63,.69,.63,ball)
 shape(body,hair,0,1.93,0,.72,.54,.72,ball)
 shape(body,hair,0,1.78,.13,.7,.55,.49,ball)
@@ -225,7 +225,7 @@ shape(leg,navy,0,-.19,0,.26,.42,.28);shape(knee,navy,0,-.18,0,.22,.39,.24)
 shape(knee,white,0,-.36,-.07,.27,.18,.45,soft);shape(knee,red,0,-.42,-.07,.28,.06,.46,soft)
 limbs.push({s,arm,leg,knee})
 }
-shape(body,0x075562,0,1.16,.29,.62,.74,.34,soft);shape(body,gold,0,1.025,.46,.52,.27,.15,soft)
+const backpackMesh=shape(body,0x075562,0,1.16,.29,.62,.74,.34,soft);const backpackTrim=shape(body,gold,0,1.025,.46,.52,.27,.15,soft)
 shape(body,white,0,1.34,.49,.22,.07,.04);shape(body,white,0,1.34,.49,.07,.22,.04)
 shape(body,0x11918a,0,1.32,.46,.54,.29,.09,soft)
 shape(body,0xcb7738,0,1.08,.54,.43,.025,.02)
@@ -239,6 +239,17 @@ for(let side of [-1,1]){
 shape(cap,gold,0,.17,0,.125,.08,.125,ball)
 shape(cap,cream,0,-.02,.362,.2,.07,.035,soft)
 let shadow=shape(scene,0x764b42,0,.047,0,1.4,.04,1,ball);shadow.material=shadow.material.clone();shadow.material.transparent=true;shadow.material.opacity=.33;shadow.material.depthWrite=false
+// Persistent cosmetic progression. No gameplay advantage or leaderboard multiplier.
+const runnerLooks=[{name:'Campus Teal',color:0x1b9b8f,level:1},{name:'Sunrise Coral',color:0xe98574,level:1},{name:'Sky Blue',color:0x529cda,level:2},{name:'Forest Green',color:0x568b64,level:4},{name:'Golden Hour',color:0xe6a84b,level:6}];
+const runnerBags=[{name:'Classic',color:0x075562,trim:0xe9b854,level:1},{name:'Ocean',color:0x346ba1,trim:0xa5e6ee,level:3},{name:'Sunset',color:0xa4526a,trim:0xffd08a,level:5},{name:'Trail',color:0x497f55,trim:0xe5d5a2,level:8}];
+let runnerXP=0,runnerShirt=0,runnerBag=0;
+try{runnerXP=Math.max(0,Number(localStorage.getItem('bsDashRunnerXP'))||0);runnerShirt=Number(localStorage.getItem('bsDashRunnerShirt'))||0;runnerBag=Number(localStorage.getItem('bsDashRunnerBag'))||0}catch{}
+const runnerLevel=()=>Math.min(20,1+Math.floor(Math.sqrt(runnerXP/180)));
+function saveRunner(){try{localStorage.setItem('bsDashRunnerXP',runnerXP);localStorage.setItem('bsDashRunnerShirt',runnerShirt);localStorage.setItem('bsDashRunnerBag',runnerBag)}catch{}}
+function applyRunnerLook(){const lv=runnerLevel();if(!runnerLooks[runnerShirt]||runnerLooks[runnerShirt].level>lv)runnerShirt=0;if(!runnerBags[runnerBag]||runnerBags[runnerBag].level>lv)runnerBag=0;shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color);backpackMesh.material.color.setHex(runnerBags[runnerBag].color);backpackTrim.material.color.setHex(runnerBags[runnerBag].trim);}
+function earnRunnerXP(){const gained=Math.min(450,Math.floor(d/12)+items*9+clear*3+(d>=570?75:0));const before=runnerLevel();runnerXP+=gained;saveRunner();return {gained,level:runnerLevel(),leveled:runnerLevel()>before}}
+function runnerRewardLine(){const r=earnRunnerXP();return '<p style="font-weight:800;color:#087478">+'+r.gained+' Runner XP · Lv. '+r.level+(r.leveled?' · LEVEL UP!':'')+'</p>'}
+applyRunnerLook();
 const icons=['Reliever','Phone','Action plan','Water','Kit'],objects=[]
 function obstacle(i){
 let p=group(scene),kind=i%3===0?'item':['jump','slide','smoke','jump','smoke','slide'][Math.floor(i/3)%6],j=Math.floor(i/3)%5
@@ -463,15 +474,16 @@ function crash(o){
  endAt=clock
  let hint={jump:'Jump over the low barrier.',slide:'Duck under the high bar.',smoke:'Switch lanes to avoid the cloud.'}[o.kind]
  brush(420,.32,.18);note(156,.38,56,.065);navigator.vibrate?.(65)
+ const reward=runnerRewardLine();
  if(endless){
   const meters=Math.floor(d),won=meters>record
   record=Math.max(record,meters)
   try{localStorage.setItem('bsDashEndlessMeters',record)}catch{}
   ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW BEST':'RUN OVER')+'</div><h2>'+meters+' m</h2><p>Best '+record+' m · '+pace(d).toFixed(2)+'× speed</p><p>'+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
-  runFeedback(o.kind);btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
+  panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
  }
  ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
- runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
+ panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
 }
 const pack=group(body,0,1.19,.32)
 for(const node of [...body.children])if(node!==pack&&node.position.z>=.29&&node.position.y<1.5){
@@ -621,9 +633,12 @@ daily=false
 resetMotion()
 endless=false
 d=0;lane=jump=slide=hit=0;player.position.set(0,0,0);indoor=false
-ui('menu','<div class=tag>CHOOSE YOUR RUNNER</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div>')
+ui('menu','<div class=tag>RUNNER LOCKER · LEVEL '+runnerLevel()+'</div><div id=station></div><div class=row><button id=a>Runner A</button><button id=b>Runner B</button></div><div id=runnerLocker style="background:#e9f8f4;border-radius:15px;padding:9px;margin:8px 0;font-size:12px"><div id=runnerProgress></div><div class=row style="margin-top:6px"><button id=shirtChoice style="font-size:12px;padding:8px">Shirt</button><button id=bagChoice style="font-size:12px;padding:8px">Backpack</button></div><small id=runnerUnlock></small></div>')
 function choose(x){avatar=x;cap.visible=!x;pony.visible=!!x;['a','b'].forEach((id,i)=>$(id).setAttribute('aria-pressed',x===i))}
 choose(avatar);$('a').onclick=()=>choose(0);$('b').onclick=()=>choose(1)
+function refreshLocker(){const lv=runnerLevel(),next=lv>=20?runnerXP:180*lv*lv;const prev=180*(lv-1)*(lv-1);$('runnerProgress').textContent='Lv. '+lv+' · '+runnerXP+' XP'+(lv<20?' · '+Math.round(100*(runnerXP-prev)/(next-prev))+'% to next level':' · MAX LEVEL');$('shirtChoice').textContent='Shirt: '+runnerLooks[runnerShirt].name+' ↻';$('bagChoice').textContent='Bag: '+runnerBags[runnerBag].name+' ↻';$('runnerUnlock').textContent='Unlock more colors by running. Outfits do not change your score.'}
+$('shirtChoice').onclick=()=>{runnerShirt=(runnerShirt+1)%runnerLooks.length;while(runnerLooks[runnerShirt].level>runnerLevel())runnerShirt=(runnerShirt+1)%runnerLooks.length;applyRunnerLook();saveRunner();refreshLocker()};
+$('bagChoice').onclick=()=>{runnerBag=(runnerBag+1)%runnerBags.length;while(runnerBags[runnerBag].level>runnerLevel())runnerBag=(runnerBag+1)%runnerBags.length;applyRunnerLook();saveRunner();refreshLocker()};refreshLocker()
 const dailyBtn=btn('Daily challenge · 570 m →',()=>instructions(false,true),true)
 dailyBtn.className='dailyBtn'
 const badge=document.createElement('small')
@@ -825,6 +840,7 @@ function share(){
 }
 let submitted=false,saveJob
 function finish(){
+const reward=runnerRewardLine();
 endAt=clock
 ;[587,740,880,1175].forEach((hz,i)=>note(hz,.55,hz,.048,i*.11));submitted=false
 if(daily){
@@ -832,7 +848,7 @@ if(daily){
 }else{best=Math.max(best,score());try{localStorage.setItem('bsDashBest',best)}catch{}}
 let payload={p_items:items,p_clear:clear}
 saveJob=session.then(k=>k?rpc('finish',{p_id:k,...payload}):null).catch(()=>null)
-result()
+result();panel.insertAdjacentHTML('beforeend',reward)
 }
 function result(){
 ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score()+' pts · Best '+best+'</h2><p>'+items+'/15 items · '+clear+'/30 hazards avoided<br>Finish bonus +900</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
