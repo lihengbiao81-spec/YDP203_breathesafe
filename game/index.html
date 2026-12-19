@@ -385,6 +385,15 @@ let gates=[78,258,426],trackName='',lastRoute='',bend={value:0},sway={value:0}
 const mixUp=(a,rng=Math.random)=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const original=objects.slice()
 let daily=false,dayKey=''
+// Clear legacy score records once per browser; preserve runner XP and cosmetics.
+try{
+ if(localStorage.getItem('bsDashScoreSeason')!=='2'){
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('dash.daily.'))localStorage.removeItem(k)}
+  localStorage.removeItem('bsDashBest');localStorage.removeItem('bsDashEndlessMeters');
+  localStorage.setItem('bsDashScoreSeason','2');
+  best=0;record=0;
+ }
+}catch{}
 const todayMY=()=>new Date(Date.now()+28800000).toISOString().slice(0,10)
 function personal(day){
  try{return Number(localStorage.getItem('dash.daily.'+day))||0}catch{return 0}
