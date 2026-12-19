@@ -628,7 +628,7 @@ function pose(intro){
  pack.position.y=.39+.032*Math.sin(2*cycle-1)*run-.05*settle
  pack.rotation.z=.09*stride*run+turn*.08
 }
-let song,source,bus,offset=0,began=0,muted=false
+let song,source,bus,offset=0,began=0,muted=false,musicTrack='',menuSong,lockerSong
 function compose(){
  const rate=22050,N=rate*32,buf=audio.createBuffer(1,N,rate),out=buf.getChannelData(0),tau=2*Math.PI
  function play(t,m,d,v,type='keys'){
@@ -656,18 +656,58 @@ function compose(){
  })
  return buf
 }
-function syncMusic(){
- if(fx)fx.gain.setTargetAtTime(sfx&&!document.hidden&&mode!=='paused'?1:0,audio.currentTime,.01)
- const active=mode==='run'&&sfx&&!document.hidden
- if(source&&!active){
-  const now=audio.currentTime
-  offset=(offset+now-began)%song.duration
-  bus.gain.cancelScheduledValues(now);bus.gain.setTargetAtTime(0,now,.012);source.stop(now+.08);source=null
+// Two original, distinct, seamless instrumental loops generated locally with Web Audio.
+function composeAmbient(kind){
+ const rate=22050,duration=kind==='menu'?24:32,N=rate*duration,buffer=audio.createBuffer(1,N,rate),out=buffer.getChannelData(0),tau=Math.PI*2;
+ const isLocker=kind==='locker',beat=isLocker?.5:.75;
+ function tone(at,midi,len,vol,wave='sine'){
+  const hz=440*Math.pow(2,(midi-69)/12),start=Math.round(at*rate),count=Math.floor(len*rate);
+  for(let i=0;i<count;i++){
+   const a=i/rate,u=a/len,attack=Math.min(1,a/.035),release=Math.pow(1-u,1.8);
+   const x=tau*hz*a,signal=wave==='pluck'?Math.sin(x)+.32*Math.sin(2*x)+.13*Math.sin(3*x):wave==='bell'?Math.sin(x)+.38*Math.sin(2.01*x)+.14*Math.sin(4.02*x):Math.sin(x)+.12*Math.sin(2*x);
+   out[(start+i)%N]+=signal*vol*attack*release;
+  }
  }
- if(active&&!source){
-  song??=compose();source=audio.createBufferSource();source.buffer=song;source.loop=true
-  bus=audio.createGain();bus.gain.value=0;source.connect(bus);bus.connect(audio.destination)
-  began=audio.currentTime;source.start(began,offset);bus.gain.linearRampToValueAtTime(.36,began+.06)
+ function tick(at,vol){const start=Math.round(at*rate),len=Math.floor(rate*.065);for(let i=0;i<len;i++){const u=i/len;out[(start+i)%N]+=(Math.random()*2-1)*vol*Math.pow(1-u,3)}}
+ if(isLocker){
+  // Airy, slow music-box / boutique feel: sparse bells, warm sustained pads, no drums.
+  const chords=[[60,64,67,71],[57,60,64,69],[53,57,60,64],[55,59,62,67]];
+  for(let bar=0;bar<8;bar++){
+   const at=bar*4,ch=chords[bar%4];
+   for(const m of ch)tone(at,m-12,3.85,.018,'sine');
+   [0,1,2.5,3.25].forEach((t,i)=>tone(at+t,ch[[0,2,1,3][i]]+12,.8,.046,'bell'));
+   tone(at+1.75,ch[0]+24,1.4,.025,'bell');
+  }
+ }else{
+  // Bright laid-back campus welcome: syncopated marimba-like plucks and soft shaker.
+  const chords=[[60,64,67,72],[62,65,69,74],[57,60,64,69],[55,59,62,67]];
+  for(let bar=0;bar<8;bar++){
+   const at=bar*3,ch=chords[bar%4];
+   tone(at,ch[0]-24,2.5,.065,'sine');
+   [0,.75,1.5,2.25].forEach((t,i)=>tone(at+t,ch[[0,2,1,3][i]],.42,.064,'pluck'));
+   [0,.375,.75,1.125,1.5,1.875,2.25,2.625].forEach((t,i)=>tick(at+t,i%2?.006:.011));
+   tone(at+1.875,ch[2]+12,.55,.036,'pluck');
+  }
+ }
+ return buffer;
+}
+function syncMusic(){
+ if(!audio)return;
+ if(fx)fx.gain.setTargetAtTime(sfx&&!document.hidden&&mode!=='paused'?1:0,audio.currentTime,.01);
+ const wanted=sfx&&!document.hidden?(mode==='run'?'run':mode==='menu'?'menu':mode==='locker'?'locker':''):'';
+ if(source&&musicTrack!==wanted){
+  const now=audio.currentTime;
+  if(musicTrack==='run')offset=(offset+now-began)%song.duration;
+  bus.gain.cancelScheduledValues(now);bus.gain.setTargetAtTime(0,now,.035);
+  source.stop(now+.22);source=null;musicTrack='';
+ }
+ if(wanted&&!source){
+  const track=wanted==='run'?(song??=compose()):wanted==='menu'?(menuSong??=composeAmbient('menu')):(lockerSong??=composeAmbient('locker'));
+  source=audio.createBufferSource();source.buffer=track;source.loop=true;
+  bus=audio.createGain();bus.gain.value=0;source.connect(bus);bus.connect(audio.destination);
+  began=audio.currentTime;source.start(began,wanted==='run'?offset:0);
+  bus.gain.linearRampToValueAtTime(wanted==='run'?.34:wanted==='menu'?.19:.16,began+.24);
+  musicTrack=wanted;
  }
 }
 function soundOn(enable){
@@ -678,6 +718,8 @@ function soundOn(enable){
  $('sound').textContent=sfx?'♫ Sound on':'Sound off'
 }
 $('sound').onclick=()=>{muted=sfx;soundOn(!muted)}
+// Browsers require a user gesture before audio playback. Start music on the first interaction.
+document.addEventListener('pointerdown',()=>{if(!sfx&&!muted&&mode!=='run')soundOn(true)},{once:true});
 document.addEventListener('visibilitychange',syncMusic)
 function showAir(){
 let el=$('station');if(!el)return
