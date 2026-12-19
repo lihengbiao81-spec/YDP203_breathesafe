@@ -556,10 +556,10 @@ function crash(o){
   const meters=Math.floor(d),won=meters>record
   record=Math.max(record,meters)
   try{localStorage.setItem('bsDashEndlessMeters',record)}catch{}
-  ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW BEST':'RUN OVER')+'</div><h2>'+meters+' m</h2><p>Best '+record+' m · '+pace(d).toFixed(2)+'× speed</p><p>'+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
+  ui('lost','<div class=tag>∞ ENDLESS · '+(won?'NEW DISTANCE':'RUN OVER')+'</div><h2>'+score().toLocaleString()+' pts</h2><p>'+meters+' m · Best distance '+record+' m</p><p>Score ×'+scoreMultiplier()+' · '+items+' items · '+clear+' hazards cleared</p><small>'+hint+'</small>')
   panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Score card ↗',share);btn('Main menu',menu);return
  }
- ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>Run over</h2><p>'+hint+'</p><p>'+score()+' pts · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
+ ui('lost','<div class=tag>'+trackName+' · '+Math.floor(d)+' / 570 M</div><h2>'+score().toLocaleString()+' pts</h2><p>'+hint+'</p><p>Score ×'+scoreMultiplier()+' · '+items+' items · '+clear+' hazards cleared</p><small>Finish the course to post a score.</small>')
  panel.insertAdjacentHTML('beforeend',reward);runFeedback(o.kind);btn('Run again →',start,true);btn('Main menu',menu)
 }
 const pack=group(body,0,1.19,.32)
@@ -847,7 +847,8 @@ canvas.onpointermove=canvas.onpointerup=e=>{
 canvas.onpointercancel=()=>{finger=null}
 document.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')return pause();let i=['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].indexOf(e.key.toLowerCase());if(i>=0&&mode==='run'){e.preventDefault();if(!e.repeat)move(i%4)}}
 ;['← Left','↑ Jump','↓ Slide','→ Right'].forEach((t,i)=>{let b=document.createElement('button');b.innerHTML=t[0]+'<small>'+t.slice(2)+'</small>';b.onclick=()=>move([0,2,3,1][i]);$('controls').append(b)})
-function score(){return items*100+clear*50+(d>=570?900:0)}
+function scoreMultiplier(){return Math.min(10,1+Math.floor(clear/5))}
+function score(){return (Math.floor(d)*10+items*100+clear*20)*scoreMultiplier()+(!endless&&d>=570?1000:0)}
 async function ranking(back){
 ui('ranking','<div class=tag>'+(daily?'DAILY · '+todayMY()+' MYT':'CAMPUS DASH · 570 M')+'</div><h2>Top 10 runs</h2><ol id=list>Loading…</ol>');btn('Back',back,true)
 let el=$('list')
@@ -944,15 +945,15 @@ endAt=clock
 if(daily){
  try{localStorage.setItem('dash.daily.'+dayKey,String(Math.max(score(),personal(dayKey))))}catch{}
 }else{best=Math.max(best,score());try{localStorage.setItem('bsDashBest',best)}catch{}}
-let payload={p_items:items,p_clear:clear}
+let payload={p_items:items,p_clear:clear,p_distance:Math.floor(d)}
 saveJob=session.then(k=>k?rpc('finish',{p_id:k,...payload}):null).catch(()=>null)
 result();panel.insertAdjacentHTML('beforeend',reward)
 }
 function result(){
-ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score()+' pts · Best '+best+'</h2><p>'+items+'/15 items · '+clear+'/30 hazards avoided<br>Finish bonus +900</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
+ui('result','<div class=tag>MISSION COMPLETE · 570 M</div><h2>'+score().toLocaleString()+' pts</h2><p>Score ×'+scoreMultiplier()+' · Best '+Math.max(best,score()).toLocaleString()+' pts<br>'+items+'/15 items · '+clear+'/30 hazards avoided · Finish +1,000</p><p>You can’t outrun haze. But you can make smarter choices.</p><div id=report></div>')
 if(daily){
  panel.querySelector('.tag').textContent='DAILY COMPLETE · '+dayKey
- panel.querySelector('h2').textContent=score()+' pts · Best '+Math.max(score(),personal(dayKey))
+ panel.querySelector('h2').textContent=score().toLocaleString()+' pts · Best '+Math.max(score(),personal(dayKey)).toLocaleString()
  panel.querySelectorAll('p')[1].textContent=items===15?'Perfect run · All 15 items!':(15-items)+' more to collect for a perfect run.'
 }
 let report=$('report')
@@ -1012,21 +1013,21 @@ for(let o of objects){
 if(o.done||o.d>d)continue;o.done=true
 let close=Math.abs(player.position.x-o.lan*2.2)<=1.12
 if(o.kind==='item'){if(close||(activeEvent==='supplies'&&Math.abs(player.position.x-o.lan*2.2)<=2.55)){items++;note([587,740,880,988,1175][(items-1)%5],.32);toast(icons[o.j]+' +100',.85)}}
-else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;note(440,.08,550,.012)}
+else if(!close||o.kind==='jump'&&player.position.y>.78||o.kind==='slide'&&duckAmount()>.78){clear++;combo++;if(clear%5===0)toast('SCORE ×'+scoreMultiplier()+'!',1.1);note(440,.08,550,.012)}
 else{return crash(o)}
 }
 updateGameplayVariety(previous);
 if(endless){
  if(Math.floor(d)!==lastTick){
   lastTick=Math.floor(d)
-  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+lastTick+' m</strong><span style="text-align:right;color:#ffda80">'+pace(d).toFixed(2)+'×</span></div><progress max=500 value='+d%500+'></progress><div>'+items+' items &nbsp; · &nbsp; '+clear+' cleared &nbsp; · &nbsp; Best '+Math.max(record,lastTick)+' m</div>'
+  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+score().toLocaleString()+' pts</strong><span style="text-align:right;color:#ffda80">Score ×'+scoreMultiplier()+'</span></div><progress max=500 value='+d%500+'></progress><div>'+lastTick+' m &nbsp; · &nbsp; '+items+' items &nbsp; · &nbsp; '+clear+' avoided</div>'
   if(lastTick>=500&&Math.floor(lastTick/500)>Math.floor(previous/500))toast(Math.floor(d/500)*500+' m!',1)
  }
  return
 }
 if(d>=570)return finish()
 let stage=zoneAt(d)
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+(daily?'★ ':'')+score()+' pts</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+score().toLocaleString()+' pts · ×'+scoreMultiplier()+'</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
 
 }
 let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
