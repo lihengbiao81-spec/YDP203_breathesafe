@@ -286,38 +286,21 @@ footer {
     top: 0;
   }
 }
-main .sheet > #dash {
-  isolation: isolate;
-  background: linear-gradient(135deg, #073549, #075d67);
+#dash {
+  background:
+    linear-gradient(0deg, #073549b0, transparent 33%),
+    linear-gradient(90deg, #073549 34%, #075564bf 44%, transparent 69%),
+    url('./game/runners.webp') right center / max(66%, var(--room)) auto no-repeat,
+    #073549;
   color: white;
-  min-height: max(var(--room), min(56vw, 680px));
 }
-#dash::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 57%;
-  z-index: -1;
-  pointer-events: none;
-  background: url('./game/runners.webp') center / 100% auto no-repeat;
-  mask-image:
-    linear-gradient(to right, transparent, black 18%),
-    linear-gradient(to bottom, transparent, black 12%, black 90%, transparent);
-  mask-composite: intersect;
-  aspect-ratio: 1;
-  margin-block: auto;
-  height: min(54.72vw, 678px);
-  max-height: 100%;
-}
-#dash > .turn {
-  max-width: 42%;
-}
+#dash .turn a {text-shadow: 0 1px 4px #073549;}
 #dash .tag,
 #dash .turn a {
   color: #aaf1dc;
 }
 #dash h2 {
-  font-size: clamp(36px, 5.4vw, 69px);
+  font-size: clamp(36px, 6vw, 82px);
   font-weight: 800;
   line-height: 0.97;
   margin: 24px 0;
@@ -328,7 +311,7 @@ main .sheet > #dash {
   color: #ffda79;
 }
 #dash p {
-  max-width: min(420px, 41%);
+  max-width: 440px;
   text-shadow: 0 1px 4px #073549;
 }
 #dash .cta {
@@ -338,34 +321,24 @@ main .sheet > #dash {
   padding: 16px 36px;
   margin-bottom: 12px;
 }
-@media (max-width: 800px), (max-width: 1050px) and (orientation: portrait) {
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  #dash {
+    background:
+      linear-gradient(to bottom, transparent min(36vw, 24%), #07354970 min(66vw, 42%), #073549de min(99vw, 63%), #073549 min(115vw, 85%)) top / 100% 100% no-repeat,
+      url('./game/runners.webp') center top / 121% auto no-repeat,
+      #073549;
+  }
   main .sheet > #dash {
-    background: #073549;
-    justify-content: center;
-    padding-top: min(91vw, 799px) !important;
+    justify-content: flex-end;
+    min-height: max(var(--room), calc(48vw + 440px));
   }
-  #dash::before {
-    inset: 0 0 auto;
-    width: 100%;
-    height: min(96vw, 855px);
-    background-size: 100% auto;
-    background-position: center top;
-    mask-image: linear-gradient(black 82%, transparent);
-    mask-composite: add;
-  }
+  #dash > .turn {padding-right: 46px;}
   #dash h2 {
     margin: 8px 0;
   }
-  #dash > .turn {
-    margin-bottom: 16px;
-  }
-
-  #dash p,
-  #dash > .turn {
-    max-width: none;
-  }
-  #dash p {
-    margin: 6px 0 15px;
+  #dash .tag {
+    color: white;
+    text-shadow: 0 1px 5px #073549;
   }
 }
 @media (min-width: 961px) and (max-width: 1170px) {
