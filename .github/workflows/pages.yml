@@ -31,6 +31,8 @@ jobs:
           cp /tmp/graphics/node_modules/three/build/three.min.js public/game/three.js
           cp /tmp/graphics/node_modules/three/LICENSE public/game/three-license.txt
       - name: Fetch official station snapshot
+        id: doe
+        continue-on-error: true
         timeout-minutes: 3
         run: |
           npm install --prefix /tmp/doe playwright-core@1.56.1 --ignore-scripts
@@ -67,11 +69,47 @@ jobs:
           node <<'JS'
           const fs = require('node:fs')
           const {features} = JSON.parse(fs.readFileSync('/tmp/doe.json'))
-          if (!features?.some(f => f.attributes?.STATION_ID && f.attributes.API != null)) throw Error('No station data')
+          fs.writeFileSync('/tmp/stations.json',JSON.stringify({checkedAt:Date.now(),features}))
+          JS
+      - name: Publish validated stations or fall back to the previous deployment
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          DOE_STATUS: ${{ steps.doe.outcome }}
+        run: |
+          node <<'JS'
+          const fs = require('node:fs')
           const keys = 'STATION_ID STATION_LOCATION PLACE API CLASS LATITUDE LONGITUDE DATETIME'.split(' ')
-          console.log(features.length,"stations",features[0].attributes.RECORD_DT)
-          const clean = features.map(({attributes:a}) => ({attributes:Object.fromEntries(keys.map(k=>[k,a[k]]))}))
-          fs.writeFileSync('public/apims.json',JSON.stringify({checkedAt:Date.now(),features:clean}))
+          function publish({checkedAt,features}) {
+            const now = Date.now()
+            const fresh = t => Number.isFinite(t) && t <= now && now-t <= 7200000
+            if (!fresh(checkedAt) || !Array.isArray(features)) throw Error('Invalid or expired snapshot')
+            const rows = features.map(f=>f?.attributes).filter(a=>a?.STATION_ID &&
+              +a.LATITUDE>0 && +a.LATITUDE<9 && +a.LONGITUDE>98 && +a.LONGITUDE<121)
+            if (!rows.some(a=>fresh(a.DATETIME) && a.API!=null && String(a.API).trim() &&
+              Number.isFinite(+a.API) && +a.API>=0)) throw Error('No recent station reading')
+            const clean = rows.map(a=>({attributes:Object.fromEntries(keys.map(k=>[k,a[k]]))}))
+            fs.writeFileSync('/tmp/validated.json',JSON.stringify({checkedAt,features:clean}))
+            fs.copyFileSync('/tmp/validated.json','public/apims.json')
+            console.log(clean.length,'stations, retrieved',new Date(checkedAt).toISOString())
+          }
+          async function main(){
+            fs.writeFileSync('public/apims.json','{"checkedAt":0,"features":[]}')
+            if(process.env.DOE_STATUS==='success'){
+              try { return publish(JSON.parse(fs.readFileSync('/tmp/stations.json','utf8'))) }
+              catch { console.warn('::warning::Invalid DOE station data') }
+            }
+            console.warn('::warning::DOE unavailable. Checking the last published snapshot.')
+            try {
+              const response = await fetch('https://lihengbiao81-spec.github.io/YDP203_breathesafe/apims.json',
+                {cache:'no-store',signal:AbortSignal.timeout(10000)})
+              if(!response.ok) throw Error('No previous snapshot')
+              publish(await response.json())
+            } catch {
+              console.warn('::warning::No usable snapshot. The map will try DOE directly.')
+            }
+          }
+          main().catch(error=>{console.error(error);process.exitCode=1})
           JS
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -91,8 +129,12 @@ jobs:
               await p.waitForSelector('#clearAir .speck')
               await p.locator('#clearAir .speck').first().click()
               console.log('Clear the Air',await p.locator('#airScore').innerText())
-              await p.waitForSelector('#station select',{timeout:45000})
-              console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
+              await p.waitForFunction(()=>document.querySelector('#station select') ||
+                document.querySelector('#station')?.textContent.includes('Official readings unavailable'),null,{timeout:45000})
+              const hasStation=await p.locator('#station select').count()
+              if(!hasStation)console.warn('::warning::Verified the map unavailable state')
+              else
+                console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
               await p.waitForTimeout(3000)
               p.on('requestfailed',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll connection:',r.failure()?.errorText)})
               p.on('response',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll HTTP:',r.status())})
@@ -118,9 +160,12 @@ jobs:
               console.log('Touch test passed: bed changed, upper illustration unchanged')
               await pack.getByRole('button',{name:'Morning',exact:true}).click()
               const choose=name=>pack.locator('#choices').getByRole('button',{name,exact:true}).click()
-              await choose('Check station API')
-              await pack.locator('#note').filter({hasText:/API [0-9]+/}).waitFor()
-              console.log('Room station:',await pack.locator('#note').innerText())
+              if(hasStation && /^API [0-9]+/.test(await p.locator('#station b').innerText()) &&
+                 !(await p.locator('#station').innerText()).includes('Time unverified')){
+                await choose('Check station API')
+                await pack.locator('#note').filter({hasText:/API [0-9]+/}).waitFor()
+                console.log('Room station:',await pack.locator('#note').innerText())
+              }
               await choose('Pack for class')
               await choose('Prescribed inhaler')
               await choose('Asthma action plan')
