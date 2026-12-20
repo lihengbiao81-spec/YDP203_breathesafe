@@ -209,12 +209,15 @@ jobs:
               const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
               page.on('pageerror',e=>console.log('Game error',e.message))
               await page.goto('https://lihengbiao81-spec.github.io/YDP203_breathesafe/game/?check='+Date.now())
-              await page.waitForSelector('#panel .primary')
+              await page.locator('#dailyRun').waitFor({state:'visible'})
               await page.waitForFunction(()=>window.THREE && document.querySelector('canvas')?.width>0)
               console.log('Dash ready',await page.locator('#station').innerText())
-              await page.getByText('Leaderboard',{exact:true}).click()
-              await page.waitForFunction(()=>!document.querySelector('#list')?.textContent.includes('Loading'))
-              console.log('Score service',await page.locator('#list').evaluate(el=>el.textContent.includes('unavailable')?'offline':'online'))
+              await page.getByRole('button',{name:'Leaderboard',exact:true}).click()
+              await page.waitForFunction(()=>{
+                const list=document.querySelector('#list')
+                return list && (list.querySelector('li') || list.textContent.startsWith('Be the first') || list.textContent.startsWith('Leaderboard unavailable'))
+              })
+              console.log('Score service',await page.locator('#list').evaluate(el=>el.textContent.startsWith('Leaderboard unavailable')?'offline':'online'))
             }finally{await browser.close()}
           })()
           JS
