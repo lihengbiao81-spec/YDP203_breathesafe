@@ -67,7 +67,7 @@ page('game/', {
     ),
   ),
 })
-writeFileSync('public/game/campus.jpg', Buffer.from(read('game/campus.b64'), 'base64'))
+writeFileSync('public/game/runners.webp', Buffer.from(read('game/campus.b64'), 'base64'))
 mkdirSync('public/assets', { recursive: true })
 for (const file of ['communication.webp', 'sejahtera.webp', 'instagram.jpg']) {
   writeFileSync('public/assets/' + file, Buffer.from(read('assets/' + file + '.b64'), 'base64'))
