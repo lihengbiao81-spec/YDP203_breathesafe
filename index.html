@@ -1098,17 +1098,21 @@ function report(d,from,to){
  '<h3>Exit feedback · '+responses+' responses</h3>'+cards([['Reported better understanding',awareness],['Plan to check air quality',intent]])+
  feedbackRows.map((rows,i)=>'<h4>'+survey[i][0]+'</h4>'+table(['Response','Count','Share'],rows)).join('')+'<p>Better understanding includes “Yes, a lot” and “A little”. Intent counts “Yes”. These are self-reports.</p></div>'
  const plays=d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0};
+ const starts=Number(plays.daily||0)+Number(plays.endless||0)
  html+='<div class="sBlock" id="edashplays"><h2>Campus Dash · Game plays</h2>'+
- cards([['Game link clicks',stat('run').n],['Total play starts',(Number(plays.daily)||0)+(Number(plays.endless)||0)],['Daily challenges',plays.daily||0],['Endless runs',plays.endless||0],['Recorded finishes',plays.completed||0]])+
+ cards([['Game link clicks',stat('run').n],['Total play starts',starts],['Daily challenges',plays.daily||0],['Endless runs',plays.endless||0],['Recorded finishes',plays.completed||0]])+
  '<p>Each tap to start or restart a run counts as one play, including unfinished attempts. Click and start tracking began at different times. Earlier endless plays cannot be recovered. Historical standard-run records are excluded from the current-mode total. Recorded finishes are saved completed runs.</p></div>';
  const dash=d.dashSurvey||{responses:0,choices:[]},dashTotal=Number(dash.responses)||0;
+
+ const dashCounts=[x=>x.question===1&&x.choice<=1,x=>x.question===2&&x.choice===0,x=>x.question===3&&x.choice===3].map(test=>total((dash.choices||[]).filter(test)))
+ const dashRates=dashCounts.map(n=>pct(n,dashTotal))
  const dashQuestions=[
  ['Did Campus Dash help you understand how haze affects asthma?',['Yes, a lot','A little','Not really']],
  ['Will you check air quality before going outdoors?',['Yes','Maybe','No']],
  ['Which part of Campus Dash helped you most?',['Avoiding smoke clouds','Indoor route reminder','Post-run safety tips','Learning through gameplay']]
  ];
  html+='<div class="sBlock" id="edashfeedback"><h2>Campus Dash · Exit feedback</h2>'+
- cards([['Completed feedback forms',dashTotal],['Reported better understanding',pct((dash.choices||[]).filter(x=>x.question===1&&x.choice<=1).reduce((n,x)=>n+Number(x.n||0),0),dashTotal)],['Plan to check air quality',pct((dash.choices||[]).filter(x=>x.question===2&&x.choice===0).reduce((n,x)=>n+Number(x.n||0),0),dashTotal)]])+
+ cards([['Completed feedback forms',dashTotal],['Reported better understanding',dashRates[0]],['Plan to check air quality',dashRates[1]],['Gameplay most helpful',dashRates[2]]])+
  '<p>Anonymous game feedback, filtered by submission date (Malaysia time). Percentages are self-reported responses, not measured learning outcomes.</p>'+
  dashQuestions.map(([q,opts],i)=>'<h4>'+safe(q)+'</h4>'+table(['Response','Count','Share'],opts.map((label,j)=>{const n=Number((dash.choices||[]).find(x=>x.question===i+1&&x.choice===j)?.n||0);return [label,n,pct(n,dashTotal)]}))).join('')+'</div>';
  html+=section(0,'Asthma & haze quiz','quiz',49116467412)+cards([['Sessions answering',sn('answer')],['Answers incl. retries',attempts],['Correct answers',ticks],['Accuracy',pct(ticks,attempts)],['Finished rounds',complete],['Mean score / 4',complete?(fin.reduce((a,x)=>a+x.n*x.val,0)/complete).toFixed(2):'—'],['All 3 rounds · sessions',d.full],['3-round completion',pct(d.full,sn('answer'))],['Retry taps',stat('retry').n]])
@@ -1127,7 +1131,7 @@ function report(d,from,to){
  html+='<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
  html+=table(['Activity','Total','Sessions'],[['Myth reveals','myth'],['First discoveries','discover'],['Guide page views','read']].map(([label,k])=>[label,stat(k).n,sn(k)]))+'</div>'
  html+='<div class="sBlock"><h2>Campus blog</h2>'+cards([['Card impressions',events.article_impression||0],['All entry opens',events.card_open||0],['Eligible homepage impressions',reach.seen??'—'],['Clicked impressions',reach.opened??'—'],['Homepage CTR',ctr],['Article views',views],['Article likes',likes]])+(articles.length?table(['Article','Views','Likes'],articles.map(a=>[a.title,a.views,a.likes])):'')+'</div>'
- posterData={...outreach,dashPlays:d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0},dashSurvey:d.dashSurvey||{responses:0,choices:[]},since,sessions:sn('visit'),browsers:reach.identified?reach.browsers:'—',views,likes,range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
+ posterData={...outreach,starts,dashCounts,dashRates,dashTotal,gameClicks:stat('run').n,eligible:reach.seen??'—',clicked:reach.opened??'—',social:rate,datedVotes:total(votes)-undated,dashPlays:d.dashPlays||{total:0,standard:0,daily:0,endless:0,completed:0},dashSurvey:d.dashSurvey||{responses:0,choices:[]},since,sessions:sn('visit'),browsers:reach.identified?reach.browsers:'—',views,likes,range:from||to?range:'All dates',stamp,filter:from+'|'+to,visitors:stat('visit').n,actions:interactions,quiz:sn('answer'),answers:attempts,accuracy:pct(ticks,attempts),rounds:complete,voters:sn('vote'),votes:total(votes),questions:new Set(votes.map(x=>x.question)).size,undated,myth:stat('myth').n,room:stat('discover').n,read:stat('read').n}
  result.innerHTML=html
 }
 
@@ -1177,7 +1181,7 @@ el('staffBack').onclick=()=>dlg.close()
 el('staffExit').onclick=()=>{if(key)clear();dlg.close()}
 async function refresh(){
  const from=el('bsFrom').value,to=el('bsTo').value,run=++seq
- if(from&&to&&from>to){status.textContent='Check your date range.';return}
+ if(from&&to&&from>to){discardPoster();status.textContent='Check your date range.';return}
  discardPoster();status.textContent='Loading totals…';result.textContent='';
  try{
  const data=await rpc('bs_report',{p_key:key,p_from:from||null,p_to:to||null})
@@ -1199,7 +1203,7 @@ async function refresh(){
  if(run!==seq)return;
  if(plays.error)throw Error(plays.error);
  data.dashPlays=plays;
- report(data,from,to);status.textContent=''
+ report(data,from,to);status.textContent='All three posters use this report. Apply / refresh to update the figures.'
  }catch{if(run===seq)status.textContent='Could not load report. Refresh to try again.'}
 }
 form.onsubmit=async e=>{
@@ -1221,6 +1225,9 @@ form.onsubmit=async e=>{
 el('bsRefresh').onclick=refresh
 el('bsReset').onclick=()=>{el('bsFrom').value=el('bsTo').value='';refresh()}
 el('staffTab').onclick=e=>{if(e.target.dataset.jump&&el(e.target.dataset.jump))el(e.target.dataset.jump).scrollIntoView({block:'start'})}
+for(const field of ['bsFrom','bsTo'])el(field).addEventListener('input',()=>{
+ seq++;discardPoster();status.textContent='Apply your dates to refresh all three posters.'
+})
 let posterData=null,posterURL=''
 function discardPoster(){
  posterData=null
@@ -1258,14 +1265,17 @@ async function exportEvidence(impact){
  box(40,84,720,1,0,0,'#42717b')
  c.save();c.textAlign='center'
  text(dashPoster?'03   /   CAMPUS DASH':impact?'02   /   CAMPAIGN IMPACT':'01   /   REACH & ENGAGEMENT',400,132,16,710,cream)
- text(dashPoster?'Campus Dash':'Asthma & haze',400,203,59,710,white,800)
+ text(dashPoster?'Campus Dash':impact?'Learning & participation':'Website reach',400,203,59,710,white,800)
  text(dashPoster?'Game participation and post-run learning feedback.':'Helping students make safer choices on days with poor air quality.',400,248,19,710,white,500)
- text(dashPoster?'Starts include retries and unfinished attempts.':'Quiz and poll published 13 Dec 2026',400,310,16,710,'#a8ebdc')
+ text(dashPoster?'Starts include retries and unfinished attempts.':impact?'Quiz and poll published 13 Dec 2026':'Page views include reloads. Sessions use distinct tab IDs.',400,310,16,710,'#a8ebdc')
  text(d.range+'  ·  MYT',400,342,16,710,white)
  c.restore()
  box(36,398,728,109,19,cream)
  const metric=(value,label,x,y,w=197)=>{text(value,x,y,34,w,ink,800);text(label,x,y+25,15,w,ink,500)}
- metric(dashPoster?(Number(d.dashPlays.daily||0)+Number(d.dashPlays.endless||0)):d.actions,dashPoster?'Game starts':'Selected interactions',66,453,300);metric(dashPoster?d.dashSurvey.responses:d.visitors,dashPoster?'Feedback forms':'Page views',430,453,300)
+ const headline=dashPoster?[[d.starts,'Daily + endless starts'],[d.dashTotal,'Game feedback forms']]:
+ impact?[[d.quiz,'Quiz sessions'],[d.votes,'Poll votes across all questions']]:
+ [[d.visitors,'Page views'],[d.browsers,'Unique browsers']]
+ headline.forEach(([value,label],i)=>metric(value,label,66+i*364,453,300))
  box(400,419,1,64,0,'#cb9b43')
  function section(y,num,title,sub,values){
  box(36,y,728,146,18,white)
@@ -1274,31 +1284,34 @@ async function exportEvidence(impact){
  values.forEach(([v,label],i)=>{let x=55+i*174;text(v,x,y+106,27,159,ink,700);text(label,x,y+128,14,159,ink,500)})
  }
  if(dashPoster){
- const p=d.dashPlays,f=d.dashSurvey,opts=f.choices||[];
- section(521,'01','Play activity','Counted when each run starts, including restarts.',[[p.daily,'Daily challenge'],[p.endless,'Endless'],[p.completed,'Recorded finishes']])
- box(36,677,728,216,18,white);
- box(54,695,36,30,9,teal);text('02',62,716,15,25,white);
- text('Post-run feedback',102,718,23,440,ink,700);
- text('Share of submitted Campus Dash feedback forms.',55,745,15,685,teal,500);
- const labels=['Understood haze better','Will check air quality','Found gameplay most helpful'];
- const positive=[opts.filter(x=>x.question===1&&x.choice<=1).reduce((a,x)=>a+Number(x.n),0),opts.filter(x=>x.question===2&&x.choice===0).reduce((a,x)=>a+Number(x.n),0),opts.filter(x=>x.question===3&&x.choice===3).reduce((a,x)=>a+Number(x.n),0)];
- labels.forEach((label,i)=>{const y=777+i*35,n=positive[i],share=f.responses?Math.round(100*n/f.responses):0;text(label,55,y,14,255,ink,500);box(320,y-13,318,14,7,'#e3f1ed');if(share)box(320,y-13,318*share/100,14,7,teal);text(f.responses?share+'%':'No data',649,y,14,90,ink,700)});
- text('Self-reported feedback; not a measured change in health behavior.',40,907,14,715,teal);
+ const p=d.dashPlays
+ section(521,'01','Play activity','Link clicks and starts have different tracking periods. Finishes include legacy runs.',[[d.gameClicks,'Game link clicks'],[p.daily,'Daily starts'],[p.endless,'Endless starts'],[p.completed,'All recorded finishes']])
+ box(36,677,728,216,18,white)
+ box(54,695,36,30,9,teal);text('02',62,716,15,25,white)
+ text('Post-run feedback',102,718,23,440,ink,700)
+ text(d.dashTotal?'Self-reported responses from '+d.dashTotal+' game feedback forms.':'No game feedback forms in this period.',55,745,15,685,teal,500)
+ ;['Understood haze better','Will check air quality','Gameplay helped most'].forEach((label,i)=>{
+  const y=777+i*35,n=d.dashCounts[i]
+  text(label,55,y,14,225,ink,500)
+  box(288,y-13,280,14,7,'#e3f1ed')
+  if(d.dashTotal&&n)box(288,y-13,280*n/d.dashTotal,14,7,teal)
+  text(d.dashTotal?n+' / '+d.dashTotal+'  ·  '+d.dashRates[i]:'—',586,y,14,158,ink,700)
+ })
  }else if(!impact){
- section(521,'01','Homepage visibility','One impression per slide exposure of at least 50% for one second.',[[d.impressions,'Impressions'],[d.articleImpressions,'Article impressions'],[d.views,'Article views'],[d.ctr,'Homepage CTR']])
- section(677,'02','Community engagement','Share actions include copies, WhatsApp clicks and system shares.',[[d.allLikes,'Likes'],[d.comments,'Comments'],[d.shares,'Share actions'],[d.referrals,'Shared link visits']])
- text('Homepage CTR since '+d.since+' · One click per qualifying article exposure.',40,868,16,720,teal)
+ section(521,'01','Website activity','Interactions include navigation and learning activities. Poll skips are excluded.',[[d.sessions,'Tab sessions'],[d.actions,'Selected interactions'],[d.impressions,'Slide impressions'],[d.views,'Article views']])
+ section(677,'02','Community engagement','Social actions combine article and comment likes, comments and shares.',[[d.social,'Social actions'],[d.allLikes,'Likes'],[d.comments,'Comments'],[d.shares,'Share actions']])
+ text('Homepage article CTR  ·  '+d.ctr+'     '+d.clicked+' clicked / '+d.eligible+' eligible impressions',40,854,17,720,ink)
+ text('Shared link visits: '+d.referrals+'   ·   Share actions do not confirm delivery.',40,886,15,720,teal)
  }else{
- section(521,'01','Asthma & haze quiz','Completion counts answering sessions finishing all three rounds.',[[d.quiz,'Quiz sessions'],[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.completion,'Completion']])
- section(677,'02','Poll & exit feedback','Students reported their understanding and plans after using BreatheSafe.',[[d.votes,'Votes'],[d.responses,'Feedback forms'],[d.awareness,'Better understanding'],[d.intent,'Plan to check air']])
- text('Campus Dash starts: '+(Number(d.dashPlays.daily||0)+Number(d.dashPlays.endless||0))+'  ·  Game feedback: '+d.dashSurvey.responses,40,841,15,710,teal);text(d.pollFinding,40,861,16,710,ink);text('Most helpful website tool',40,882,14,710,teal)
- const best=Math.max(...d.feedbackRows[2].map(x=>x[1]))
- text(best?d.feedbackRows[2].filter(x=>x[1]===best).map(x=>x[0]).join(' / ')+' · '+best+' of '+d.responses:'No feedback yet',40,903,16,720,ink)
+ section(521,'01','Asthma & haze quiz','Accuracy includes retries. Completion covers all three rounds per answering tab.',[[d.answers,'Answers'],[d.accuracy,'Accuracy'],[d.rounds,'Finished rounds'],[d.completion,'Completion']])
+ section(677,'02','Poll & website feedback','Feedback reflects reported understanding and intentions among respondents.',[[d.questions,'Questions with votes'],[d.responses,'Website forms'],[d.awareness,'Better understanding'],[d.intent,'Plan to check air']])
+ text('Sessions completing all rounds: '+d.full+' / '+d.quiz+'   ·   Poll confirmation tabs: '+d.voters,40,852,16,715,ink)
+ text('Dated votes: '+d.datedVotes+'   ·   Undated votes included: '+d.undated+'   ·   Skips excluded',40,885,15,715,teal)
  }
  box(0,912,800,88,0,ink)
- text(dashPoster?'Campus Dash mode tracking coverage varies by launch date.':'Tab sessions: '+d.sessions+'   ·   Unique browsers since '+d.since+': '+d.browsers+'   ·   Undated votes included: '+d.undated+'',38,938,14,726,white,500)
+ text(dashPoster?'Runs use start dates. Game surveys use submission dates.':impact?'A browser may vote once per question. Website forms exclude game feedback.':'Browser counts and CTR since '+d.since+' · Browsers are estimates of reach.',38,938,14,726,white,500)
  text('BreatheSafe website   /   @breathe.safe__',38,974,14,350,cream)
- text('Generated '+d.stamp+' MYT',431,974,14,333,white,500)
+ text('Report '+d.stamp+' MYT',431,974,14,333,white,500)
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
  if(d!==posterData)return
  if(!blob)throw Error()
