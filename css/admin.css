@@ -1,0 +1,281 @@
+#staffDesk {
+  background: #f1f8f6;
+  color: #103e50;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  width: 96vw;
+  max-width: 1080px;
+  top: 0;
+  bottom: 0;
+  max-height: 94vh;
+  max-height: 94dvh;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  font:
+    500 15px/1.5 Poppins,
+    Arial,
+    sans-serif;
+}
+#staffDesk::backdrop {
+  background: #082f40ca;
+}
+#staffDesk [hidden] {
+  display: none !important;
+}
+#staffDesk * {
+  box-sizing: border-box;
+}
+#staffDesk .tools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#staffDesk .staffHead {
+  background: #103e50;
+  padding: 14px 4%;
+  color: white;
+  justify-content: space-between;
+}
+#staffDesk .staffHead b {
+  font-size: 18px;
+  margin-right: auto;
+}
+#staffDesk #staffBack[hidden] {
+  display: none;
+}
+@media (max-width: 520px) {
+  #staffDesk .staffHead b {
+    flex-basis: 100%;
+  }
+  #staffDesk .staffHead {
+    flex-wrap: wrap;
+  }
+}
+#staffDesk button,
+#staffDesk input {
+  font:
+    600 14px Poppins,
+    Arial,
+    sans-serif;
+  min-height: 42px;
+  padding: 9px 15px;
+}
+#staffDesk input {
+  border-radius: 12px;
+  border: 1px solid #96bfbb;
+  max-width: 100%;
+  background: white;
+  color: #103e50;
+}
+#staffDesk label {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: none;
+  font-weight: 600;
+}
+#staffDesk #staffForm {
+  width: 92%;
+  max-width: 400px;
+  margin: 28px auto;
+  padding: 12px;
+}
+#staffForm input,
+#staffForm button {
+  display: block;
+  width: 100%;
+  margin: 6px 0 18px;
+}
+#staffDesk .bodyBox {
+  padding: 16px 4% 24px;
+}
+#staffDesk .sBlock {
+  background: white;
+  padding: clamp(14px, 2.6vw, 26px);
+  border-radius: 18px;
+  margin-top: 16px;
+  border: 1px solid #d8e9e4;
+}
+#staffDesk h2,
+#staffDesk h3 {
+  font:
+    700 24px/1.23 Poppins,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.5px;
+  margin: 8px 0;
+}
+#staffDesk h3 {
+  font-size: 18px;
+}
+#staffDesk p {
+  margin: 9px 0 14px;
+  font-size: 14px;
+}
+#staffDesk a {
+  color: #076966;
+  text-decoration: underline;
+}
+#staffDesk .gridStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+#staffDesk .stat {
+  font-size: 13px;
+  background: #e2f5ef;
+  padding: 14px;
+  border-radius: 12px;
+  break-inside: avoid;
+}
+#staffDesk .stat b {
+  display: block;
+  font-size: 27px;
+  color: #075e5f;
+}
+#staffDesk table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#staffDesk th,
+#staffDesk td {
+  padding: 8px 5px;
+  border-bottom: 1px solid #dae8e6;
+  vertical-align: top;
+}
+#staffDesk th {
+  font-weight: 700;
+  color: #0a6363;
+}
+#staffDesk .questions {
+  margin: 14px 0;
+  break-inside: avoid;
+  border-top: 1px solid #dbe6e4;
+  padding: 12px 0 0;
+}
+#staffDesk .countbar {
+  height: 6px;
+  background: #e9f1ef;
+  margin: 5px 0 10px;
+  border-radius: 4px;
+}
+#staffDesk .countbar i {
+  display: block;
+  background: #14847d;
+  height: 6px;
+  border-radius: 4px;
+}
+#staffDesk .response {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 14px;
+}
+#staffDesk .response b {
+  white-space: nowrap;
+}
+#staffDesk .reportNote {
+  background: #fff1cf;
+  border-radius: 12px;
+  padding: 14px;
+}
+#staffDesk #staffStatus {
+  margin: 8px 4%;
+  font-weight: 600;
+}
+#staffDesk .filters {
+  align-items: flex-end;
+}
+#staffDesk .filters input {
+  display: block;
+  width: 150px;
+  font-size: 13px;
+  padding: 6px;
+}
+#staffDesk .jump button {
+  background: #d7eee9;
+  color: #0c5656;
+  font-size: 13px;
+  padding: 8px 11px;
+}
+#staffDesk #staffTab {
+  margin-top: 12px;
+}
+#staffDesk .tag {
+  letter-spacing: 1.4px;
+}
+@media (max-width: 550px) {
+  #staffDesk .gridStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  #staffDesk .filters label {
+    width: 47%;
+  }
+  #staffDesk .stat {
+    font-size: 12px;
+    padding: 10px;
+  }
+  #staffDesk table {
+    font-size: 12px;
+  }
+  #staffDesk .response {
+    font-size: 13px;
+  }
+}
+@media print {
+  body:has(#staffDesk[open]) > *:not(#staffDesk) {
+    display: none !important;
+  }
+  html:has(#staffDesk[open]),
+  body:has(#staffDesk[open]) {
+    overflow: visible !important;
+    height: auto !important;
+    background: white;
+  }
+  #staffDesk[open] {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    width: 100% !important;
+    background: white;
+    margin: 0;
+  }
+  #staffDesk::backdrop {
+    background: transparent;
+  }
+  #staffDesk .tools,
+  #staffStatus,
+  #staffDesk button {
+    display: none !important;
+  }
+  #staffDesk .bodyBox {
+    padding: 0;
+  }
+  #staffDesk .sBlock {
+    padding: 10px;
+    border: 0;
+  }
+  #staffDesk #epoll,
+  #staffDesk #eother {
+    break-before: page;
+  }
+  #staffDesk tr,
+  #staffDesk .questions {
+    break-inside: avoid;
+  }
+  #staffDesk h2,
+  #staffDesk h3 {
+    break-after: avoid;
+  }
+  #staffDesk a {
+    color: #103e50;
+  }
+}

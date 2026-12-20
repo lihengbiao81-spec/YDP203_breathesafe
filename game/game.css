@@ -1,0 +1,649 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #22636c, #062333);
+  font: 600 15px/1.4 system-ui;
+  color: #103e50;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  max-width: 590px;
+  height: 100vh;
+  height: 100dvh;
+  margin: auto;
+  overflow: hidden;
+  background: #c8eeee;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: -2;
+}
+button,
+a,
+input {
+  font: inherit;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  text-decoration: none;
+  padding: 11px 15px;
+  cursor: pointer;
+  background: #dcf5ee;
+  touch-action: manipulation;
+}
+button:active {
+  transform: scale(0.96);
+}
+button:disabled {
+  opacity: 0.6;
+}
+.primary {
+  background: #087478;
+  color: white;
+  box-shadow: 0 4px #084958;
+}
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+}
+nav {
+  padding: max(10px, env(safe-area-inset-top)) 12px 6px;
+}
+nav > * {
+  background: #0b3649ee;
+  color: white;
+  font-size: 13px;
+  padding: 9px 13px;
+}
+nav b {
+  margin-right: auto;
+  background: none;
+  color: #123948;
+  text-shadow: 0 0 8px white;
+}
+h1,
+h2,
+p {
+  margin: 6px 0 12px;
+}
+h1 {
+  font: 1000 italic clamp(48px, 9vh, 90px) / 0.95 system-ui;
+  letter-spacing: -4px;
+  color: #fff;
+  text-shadow:
+    0 5px #075863,
+    0 8px 20px #103e5080;
+}
+h2 {
+  font-size: 26px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+small {
+  font-size: 12px;
+  display: block;
+}
+#title {
+  text-align: center;
+  pointer-events: none;
+  padding-top: 1vh;
+}
+#title b,
+.tag {
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-size: 12px;
+  color: #096b6a;
+}
+#title b {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+#panel {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 4%;
+  width: 92%;
+  background: #f8fffcf7;
+  border: 1px solid white;
+  border-radius: 26px;
+  padding: 17px;
+  box-shadow: 0 8px 35px #12394842;
+  max-height: calc(100% - 80px);
+  overflow: auto;
+}
+#panel.center {
+  bottom: 48%;
+  transform: translateY(50%);
+}
+#panel button {
+  margin: 4px 0;
+  width: 100%;
+}
+.row > * {
+  flex: 1;
+  min-width: 0;
+}
+#hud {
+  margin: 3px 12px;
+  border-radius: 18px;
+  padding: 10px 15px;
+  color: white;
+  background: #092f41ed;
+  font-size: 13px;
+  pointer-events: none;
+}
+#hud strong {
+  color: #fadc89;
+}
+progress {
+  width: 100%;
+  accent-color: #55daba;
+  height: 9px;
+}
+#tip,
+#controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 94%;
+  text-align: center;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+#tip span {
+  background: #103e50ed;
+  color: white;
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 18px;
+}
+#tip:empty {
+  display: none;
+}
+#safetyHint {
+  position: relative;
+  display: block;
+  margin: 7px auto 0;
+  width: min(calc(100% - 56px), 390px);
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: #103e50df;
+  color: #fff;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 3px 12px #082c3b20;
+}
+#safetyHint[hidden] {
+  display: none !important;
+}
+@media (max-height: 650px) {
+  #safetyHint {
+    font-size: 12px;
+    padding: 7px 11px;
+    margin-top: 6px;
+  }
+}
+#controls {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-evenly;
+}
+#controls button {
+  pointer-events: auto;
+  font-size: 23px;
+  background: #082e43bc;
+  color: white;
+  border: 1px solid #ffffff71;
+  width: 21%;
+  padding: 6px;
+}
+#controls small {
+  font-size: 10px;
+}
+input {
+  width: 100%;
+  font-size: 16px;
+}
+#report {
+  font-size: 13px;
+}
+#station {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+button[aria-pressed='true'] {
+  background: #0d4153;
+  color: white;
+}
+#panel .row button {
+  font-size: 13px;
+  padding: 11px 5px;
+}
+[hidden] {
+  display: none !important;
+}
+ol {
+  padding-left: 26px;
+}
+li {
+  padding: 5px;
+}
+li b {
+  float: right;
+}
+@media (max-height: 680px) {
+  #panel {
+    padding: 11px 15px;
+    font-size: 13px;
+  }
+  #title {
+    padding: 0;
+  }
+  h1 {
+    font-size: 46px;
+  }
+  #panel button {
+    padding: 7px;
+  }
+  nav {
+    padding: 5px;
+  }
+  #hud {
+    padding: 4px 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #title {
+    display: none;
+  }
+  #panel {
+    max-height: 74%;
+    font-size: 13px;
+  }
+  #controls {
+    width: 60%;
+  }
+}
+body {
+  background: radial-gradient(ellipse at 50% 0, #cdefe5, #80c9bf);
+  font-family: Poppins, 'Trebuchet MS', system-ui, sans-serif;
+}
+main {
+  box-shadow: 0 0 60px #12465330;
+}
+#panel {
+  background: #f8fffcfa;
+  border: 1px solid #fff;
+  box-shadow: 0 12px 38px #11374b32;
+}
+#hud {
+  background: #103e50f5;
+  border: 1px solid #ffffff40;
+}
+button,
+a {
+  border-radius: 26px;
+}
+.primary {
+  background: #087778;
+  box-shadow: 0 3px #085961;
+}
+#title b {
+  display: inline-block;
+  background: #fff9e6;
+  color: #103e50;
+  border-radius: 22px;
+  padding: 2px 16px;
+  font-size: 16px;
+}
+h1 {
+  color: #ffda80;
+  -webkit-text-stroke: 2px #103e50;
+  text-shadow: 0 5px #103e50;
+}
+nav b {
+  background: #e9faf4e8;
+  text-shadow: none;
+  border-radius: 20px;
+}
+#panel .dailyBtn {
+  background: #103e50;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 11px 16px;
+}
+.dailyBtn small {
+  color: #ffdb85;
+  font-weight: 800;
+}
+#panel .dailyMark {
+  background: #e1f5ee;
+  border-radius: 14px;
+  padding: 9px 12px;
+  color: #075c60;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.cardPreview {
+  padding: 12px;
+  background: #103e50;
+  border: 0;
+  border-radius: 24px;
+  width: min(92vw, 410px, calc(47vh + 24px));
+  max-height: 96vh;
+  margin: auto;
+}
+.cardPreview::backdrop {
+  background: #061f2bce;
+}
+.cardPreview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9/16;
+  object-fit: contain;
+}
+.cardPreview .primary {
+  background: #ffcf70;
+  color: #103e50;
+  box-shadow: none;
+}
+
+/* Compact runner menu: gameplay remains primary; customization expands in place. */
+#panel:has(#lockerToggle) {
+  padding: 14px 16px;
+  max-height: calc(100% - 110px);
+}
+#panel:has(#lockerToggle) .tag {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+#panel:has(#lockerToggle) #runnerSelect {
+  gap: 8px;
+  margin: 6px 0;
+}
+#panel:has(#lockerToggle) #runnerSelect button {
+  padding: 9px 8px;
+  margin: 0;
+  border-radius: 14px;
+}
+#panel:has(#lockerToggle) #lockerToggle {
+  background: #e7f5f0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 10px 13px;
+  border-radius: 14px;
+  margin: 6px 0;
+}
+#panel:has(#lockerToggle) #runnerLocker {
+  background: #e9f8f4;
+  border-radius: 14px;
+  padding: 10px;
+  margin: 4px 0 9px;
+  font-size: 12px;
+}
+#panel:has(#lockerToggle) #runnerLocker[hidden] {
+  display: none;
+}
+#panel:has(#lockerToggle) #runnerLocker .row {
+  gap: 7px;
+  margin-top: 6px;
+}
+#panel:has(#lockerToggle) #runnerLocker button {
+  padding: 8px 5px;
+  font-size: 12px;
+  margin: 0;
+  border-radius: 12px;
+}
+#panel:has(#lockerToggle) #runnerUnlock {
+  font-size: 11px;
+  line-height: 1.35;
+  margin-top: 6px;
+  color: #476b70;
+}
+#panel:has(#lockerToggle) .dailyBtn,
+#panel:has(#lockerToggle) > button:not(#lockerToggle) {
+  padding: 12px 13px;
+  margin: 5px 0;
+  border-radius: 17px;
+  font-size: 15px;
+}
+#panel:has(#lockerToggle) .dailyBtn small {
+  font-size: 11px;
+}
+@media (max-height: 740px) {
+  #panel:has(#lockerToggle) {
+    max-height: calc(100% - 105px);
+    padding: 11px 14px;
+  }
+  #panel:has(#lockerToggle) > button:not(#lockerToggle) {
+    padding: 9px 11px;
+  }
+}
+
+/* Character-first menu: wardrobe is opened by tapping the 3D runner. */
+#panel:has(#runnerOpen) {
+  padding: 13px 15px;
+  max-height: calc(100% - 135px);
+}
+#panel:has(#runnerOpen) #runnerOpen {
+  background: #e5f5ee;
+  font-size: 13px;
+  padding: 9px 12px;
+  margin: 5px 0 8px;
+  border-radius: 13px;
+}
+#panel:has(#runnerOpen) > button:not(#runnerOpen) {
+  padding: 11px;
+  margin: 5px 0;
+  font-size: 15px;
+  border-radius: 16px;
+}
+#panel:has(#runnerOpen) .dailyBtn small {
+  font-size: 11px;
+}
+#panel:has(#runnerLocker) {
+  padding: 13px 15px;
+  max-height: calc(100% - 95px);
+}
+#panel:has(#runnerLocker) #runnerLocker {
+  background: #e9f8f4;
+  border-radius: 14px;
+  padding: 10px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+#panel:has(#runnerLocker) #runnerLocker .row {
+  gap: 7px;
+  margin: 6px 0;
+}
+#panel:has(#runnerLocker) #runnerLocker button {
+  padding: 9px 5px;
+  margin: 0;
+  font-size: 12px;
+  border-radius: 12px;
+}
+#panel:has(#runnerLocker) #runnerSelect button {
+  padding: 9px;
+  margin: 4px 0;
+}
+#panel:has(#runnerLocker) #runnerUnlock {
+  font-size: 11px;
+  line-height: 1.35;
+  margin-top: 5px;
+}
+#panel:has(#runnerLocker) > button {
+  padding: 10px;
+  margin: 5px 0;
+}
+
+/* Wardrobe preview: large live 3D runner above a compact bottom tray. */
+#panel:has(#runnerLocker) {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  max-height: 47%;
+  overflow: auto;
+  padding: 11px 13px;
+  border-radius: 21px;
+}
+#panel:has(#runnerLocker) h2 {
+  display: none;
+}
+#panel:has(#runnerLocker) #runnerLocker {
+  padding: 6px 9px;
+  margin: 4px 0;
+}
+#panel:has(#runnerLocker) #runnerSelect {
+  gap: 6px;
+}
+#panel:has(#runnerLocker) #runnerSelect button {
+  padding: 7px;
+  margin: 2px 0;
+}
+#panel:has(#runnerLocker) #runnerLocker .row {
+  margin: 4px 0;
+}
+#panel:has(#runnerLocker) #runnerLocker button {
+  padding: 7px 4px;
+}
+#panel:has(#runnerLocker) #runnerUnlock {
+  display: none;
+}
+#panel:has(#runnerLocker) > button {
+  padding: 9px;
+  margin: 3px 0;
+}
+
+/* Wardrobe: reserve the upper viewport for the live character, not the form. */
+#panel:has(#runnerLocker) {
+  left: 3%;
+  width: 94%;
+  bottom: max(7px, env(safe-area-inset-bottom));
+  max-height: 34dvh;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 9px 12px;
+  border-radius: 18px;
+}
+#panel:has(#runnerLocker) .tag {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin: 0 0 3px;
+}
+#panel:has(#runnerLocker) h2 {
+  display: none;
+}
+#panel:has(#runnerLocker) #runnerSelect {
+  gap: 6px;
+  margin: 2px 0;
+}
+#panel:has(#runnerLocker) #runnerSelect button {
+  font-size: 12px;
+  padding: 6px;
+  margin: 0;
+}
+#panel:has(#runnerLocker) #runnerLocker {
+  padding: 5px 7px;
+  margin: 3px 0;
+  border-radius: 10px;
+}
+#panel:has(#runnerLocker) #runnerProgress {
+  font-size: 11px;
+  line-height: 1.2;
+}
+#panel:has(#runnerLocker) #runnerLocker .row {
+  margin: 3px 0;
+  gap: 5px;
+}
+#panel:has(#runnerLocker) #runnerLocker button {
+  font-size: 11px;
+  padding: 7px 3px;
+  min-height: 32px;
+  margin: 0;
+}
+#panel:has(#runnerLocker) #runnerUnlock {
+  display: none;
+}
+#panel:has(#runnerLocker) > button {
+  font-size: 13px;
+  padding: 7px;
+  margin: 3px 0 0;
+  min-height: 34px;
+}
+@media (max-height: 700px) {
+  #panel:has(#runnerLocker) {
+    max-height: 39dvh;
+  }
+}
+
+#panel:has(#runnerLocker) #runnerViewHint {
+  text-align: center;
+  font-size: 10px;
+  color: #42646a;
+  padding: 3px 0 0;
+}
+#panel:has(#runnerLocker) #runnerLocker button:active {
+  transform: scale(0.97);
+}
+
+/* Wardrobe: compact controls below a clear character preview. */
+#panel:has(#runnerLocker) {
+  max-height: min(34dvh, 315px);
+  bottom: max(8px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  box-shadow: 0 10px 35px #092e3850;
+}
+#panel:has(#runnerLocker) #runnerLocker {
+  background: #e9f8f4;
+}
+#panel:has(#runnerLocker) #runnerLocker button {
+  min-height: 34px;
+}
+@media (max-height: 650px) {
+  #panel:has(#runnerLocker) {
+    max-height: 38dvh;
+  }
+}
+
+/* Mobile locker: reserve the upper canvas for a complete character and keep actions reachable. */
+#panel:has(#runnerLocker) {
+  max-height: min(30dvh, 290px);
+  padding: 8px 11px 10px;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  scrollbar-width: thin;
+}
+#panel:has(#runnerLocker) #runnerLocker {
+  padding: 4px 6px;
+  margin: 2px 0;
+}
+#panel:has(#runnerLocker) #runnerLocker .row {
+  margin: 2px 0;
+}
+#panel:has(#runnerLocker) #runnerLocker button {
+  min-height: 30px;
+  padding: 5px 3px;
+}
+#panel:has(#runnerLocker) > button {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 4px;
+  box-shadow: 0 -5px 10px #f7fffc;
+}

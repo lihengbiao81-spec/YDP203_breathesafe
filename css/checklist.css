@@ -1,0 +1,150 @@
+#routine [hidden] {
+  display: none !important;
+}
+#checkModes {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 30px;
+  background: #e5f5f1;
+  margin: 9px 0 16px;
+  max-width: 460px;
+}
+#checkModes button {
+  flex: 1;
+  background: transparent;
+  color: #15515a;
+  font-size: clamp(12px, 3.4vw, 15px);
+  padding: 10px 3px;
+  min-height: 44px;
+}
+#checkModes [aria-pressed='true'] {
+  background: #103e50;
+  color: white;
+}
+#dailyPanel {
+  display: flex;
+  flex-direction: column;
+}
+#routine #controlPanel h2 {
+  font-size: clamp(25px, 3.1vw, 40px);
+  line-height: 1.15;
+  margin: 0;
+}
+#controlPanel p {
+  margin: 9px 0 14px;
+}
+#controlCard {
+  background: #edf8f5;
+  border-radius: 20px;
+  padding: clamp(15px, 3vw, 25px);
+}
+#controlCard h3 {
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.35;
+  margin: 12px 0;
+  outline: none;
+}
+#controlCard small,
+#controlPanel > small {
+  display: block;
+  margin: 9px 0;
+  color: #395e66;
+}
+#controlPanel a {
+  color: #09686a;
+  text-decoration: underline;
+}
+#controlCard .reviewTips {
+  margin: 10px 0;
+  padding: 0 0 0 20px;
+}
+#controlCard .reviewTips li {
+  margin: 7px 0;
+}
+#controlCard .reviewTips li::marker {
+  color: #08787a;
+}
+#controlCard .reviewText {
+  margin: 10px 0 16px;
+  font-size: 15px;
+}
+#controlCard .answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+#controlCard .devices {
+  grid-template-columns: 1fr;
+}
+#controlCard button {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+#controlCard .devices button {
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14px;
+}
+#controlCard .back {
+  background: transparent;
+  color: #145960;
+  padding: 8px 0 0;
+}
+#controlCard .steps {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+#controlCard i {
+  height: 5px;
+  flex: 1;
+  background: #cfe5df;
+  border-radius: 8px;
+}
+#controlCard i.done {
+  background: #08787a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #controlCard article {
+    animation: checkIn 0.22s ease-out;
+  }
+  @keyframes checkIn {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+  }
+}
+#about .usmMarks {
+  display: grid;
+  grid-template-columns: 1.24fr 1px 1fr;
+  align-items: center;
+  gap: 5%;
+  width: min(100%, 460px);
+  padding: clamp(12px, 2vw, 20px) 5%;
+  margin-top: 15px;
+  background: white;
+  border-radius: 17px;
+}
+.usmMarks span {
+  position: relative;
+  overflow: hidden;
+  padding-top: 35.53%;
+}
+.usmMarks img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.usmMarks span img {
+  position: absolute;
+  width: 269.34%;
+  max-width: none;
+  top: -86.3%;
+  left: -87.5%;
+}
+.usmMarks i {
+  height: 85%;
+  background: #d5e5e3;
+}

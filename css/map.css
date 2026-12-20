@@ -1,0 +1,99 @@
+#map {
+  height: clamp(300px, 42vw, 455px);
+  position: relative;
+  overflow: hidden;
+  background: #d8eee9;
+  border-radius: 20px;
+  touch-action: none;
+  cursor: crosshair;
+  isolation: isolate;
+}
+#tiles,
+#dots {
+  position: absolute;
+  inset: 0;
+}
+#tiles img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  pointer-events: none;
+}
+#dots button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 39px;
+  height: 39px;
+  border: 3px solid white;
+  box-shadow: 0 2px 7px #103e5060;
+  font-size: 13px;
+}
+#pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 17px;
+  height: 17px;
+  border: 3px solid white;
+  background: #1265db;
+  box-shadow: 0 0 0 7px #1265db44;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#zoom {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: grid;
+  gap: 4px;
+}
+#zoom button {
+  padding: 5px;
+  width: 38px;
+  font-size: 20px;
+  border-radius: 11px;
+}
+#credit {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: 11px;
+  background: white;
+  padding: 3px;
+}
+#station {
+  background: linear-gradient(105deg, #103e50, #08787a);
+  color: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+#station b {
+  font-size: 28px;
+}
+#station small {
+  color: #cdf6ee;
+}
+#station p {
+  margin: 5px 0;
+}
+#station select {
+  margin-top: 12px;
+  width: 100%;
+}
+#status {
+  margin: 8px 0;
+  font-size: 13px;
+}
+#mapError {
+  position: absolute;
+  bottom: 28px;
+  left: 8px;
+  background: white;
+  font-size: 12px;
+  max-width: 85%;
+}
+#model {
+  margin: 25px 0 10px;
+}

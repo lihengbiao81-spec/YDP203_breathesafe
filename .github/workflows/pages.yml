@@ -23,10 +23,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Prepare site
         run: |
-          mkdir -p public/game
-          cp index.html public/
-          cp game/index.html public/game/
-          base64 -d game/campus.b64 > public/game/campus.jpg
+          node build.mjs
           npm install --prefix /tmp/graphics --ignore-scripts three@0.160.0
           cp /tmp/graphics/node_modules/three/build/three.min.js public/game/three.js
           cp /tmp/graphics/node_modules/three/LICENSE public/game/three-license.txt

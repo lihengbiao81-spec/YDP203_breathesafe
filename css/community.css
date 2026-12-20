@@ -1,0 +1,424 @@
+#bsSocial {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(94vw, 620px);
+  max-height: 88vh;
+  max-height: 88svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: none;
+  margin: 0;
+  background: #f5fcf9;
+  color: #103e50;
+  padding: clamp(18px, 4vw, 34px);
+  border-radius: 26px;
+  font:
+    500 16px/1.55 Poppins,
+    Arial,
+    sans-serif;
+}
+.sheet .turn .sectionShare {
+  font:
+    600 14px Poppins,
+    Arial,
+    sans-serif;
+  background: transparent;
+  color: #086e70;
+  box-shadow: none;
+  border: 0;
+  min-height: 42px;
+  padding: 6px;
+  white-space: nowrap;
+}
+#quiz .quizHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#quiz .quizHead .tag {
+  margin: 0;
+}
+#quiz #quizShare {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  background: #ffffff10;
+  border: 1px solid #afe7da75;
+  color: #d4fff4;
+  border-radius: 24px;
+  box-shadow: none;
+  font:
+    600 14px Poppins,
+    sans-serif;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 16px;
+}
+#quiz #quizShare {
+  gap: 0;
+}
+#quizShare svg {
+  margin-right: 7px;
+}
+#quiz #quizShare:hover,
+#quiz #quizShare:focus-visible {
+  background: #c0f1e5;
+  color: #103e50;
+}
+@media (max-width: 480px) {
+  #quiz .quizHead .tag {
+    letter-spacing: 1px;
+    font-size: 11px;
+  }
+  #quiz #quizShare {
+    padding: 7px 11px;
+    font-size: 13px;
+    gap: 0;
+  }
+}
+#dash .turn .sectionShare {
+  color: white;
+}
+.sheet .turn .sectionShare:hover {
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .sheet .turn {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .sheet .turn a {
+    gap: 5px;
+  }
+  .sheet .turn .sectionShare {
+    font-size: 13px;
+  }
+  #fieldGuide .bookBar {
+    padding: 6px;
+    gap: 3px;
+  }
+  #fieldGuide .bookBar button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+#bsSocial::backdrop {
+  background: #092f40a8;
+}
+#bsSocial h2 {
+  font-size: clamp(26px, 5vw, 38px);
+  margin: 18px 0 10px;
+  letter-spacing: -1px;
+}
+#bsSocial p {
+  margin: 12px 0;
+  font-size: 16px;
+}
+#bsSocial button,
+.bsInline button,
+#storyPage button {
+  font:
+    600 15px Poppins,
+    Arial,
+    sans-serif;
+  padding: 11px 17px;
+  border-radius: 26px;
+  min-height: 44px;
+}
+.bsInline,
+#bsSocial .bar,
+#socialTop {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+#socialTop {
+  justify-content: space-between;
+  position: sticky;
+  top: -1px;
+  background: #f5fcf9;
+  z-index: 1;
+}
+#bsSocial textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 108px;
+  border: 1px solid #a0cfc7;
+  border-radius: 14px;
+  padding: 14px;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+#bsSocial fieldset,
+#bsSocial article,
+#modNotes article {
+  border: 0;
+  margin: 16px 0;
+  padding: 18px;
+  background: white;
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bsSocial article:nth-of-type(odd) {
+  background: #fff3cf;
+}
+#bsSocial label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+#bsSocial input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #087779;
+  margin: 0 5px 0 0;
+}
+#bsSocial canvas {
+  display: block;
+  margin: 16px auto;
+  max-width: 90%;
+  width: 235px;
+}
+#bsSocial small,
+#bsSocial [role='status'] {
+  font-size: 14px;
+  color: #116665;
+}
+#bsSocial button:disabled {
+  opacity: 0.6;
+}
+#storyPage .bsInline {
+  display: flex;
+}
+#exitDialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: min(94vw, 620px);
+  max-height: 88vh;
+  max-height: 88svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: none;
+  margin: 0;
+  background: #f5fcf9;
+  color: #103e50;
+  padding: clamp(18px, 4vw, 34px);
+  border-radius: 26px;
+  font:
+    500 16px/1.55 Poppins,
+    Arial,
+    sans-serif;
+}
+#exitDialog::backdrop {
+  background: #092f40a8;
+}
+#exitDialog h2 {
+  font-size: clamp(26px, 5vw, 38px);
+  margin: 18px 0 10px;
+  letter-spacing: -1px;
+}
+#exitDialog p {
+  margin: 12px 0;
+  font-size: 16px;
+}
+#exitDialog button,
+.bsInline button,
+#storyPage button {
+  font:
+    600 15px Poppins,
+    Arial,
+    sans-serif;
+  padding: 11px 17px;
+  border-radius: 26px;
+  min-height: 44px;
+}
+.bsInline,
+#exitDialog .bar,
+#exitTop {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+#exitTop {
+  justify-content: space-between;
+  position: sticky;
+  top: -1px;
+  background: #f5fcf9;
+  z-index: 1;
+}
+#exitDialog textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 108px;
+  border: 1px solid #a0cfc7;
+  border-radius: 14px;
+  padding: 14px;
+  font: inherit;
+  color: inherit;
+  background: white;
+}
+#exitDialog fieldset,
+#exitDialog article,
+#modNotes article {
+  border: 0;
+  margin: 16px 0;
+  padding: 18px;
+  background: white;
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#exitDialog article:nth-of-type(odd) {
+  background: #fff3cf;
+}
+#exitDialog label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+#exitDialog input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #087779;
+  margin: 0 5px 0 0;
+}
+#exitDialog canvas {
+  display: block;
+  margin: 16px auto;
+  max-width: 90%;
+  width: 235px;
+}
+#exitDialog small,
+#exitDialog [role='status'] {
+  font-size: 14px;
+  color: #116665;
+}
+#exitDialog button:disabled {
+  opacity: 0.6;
+}
+#storyPage .bsInline {
+  display: flex;
+}
+
+#quickFeedback {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #fff9;
+  border-radius: 28px;
+  background: #103e50;
+  color: white;
+  box-shadow: 0 4px 14px #103e5036;
+  font:
+    600 14px Poppins,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+#quickFeedback svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+#quickFeedback:hover {
+  background: #087879;
+}
+dialog #quickFeedback {
+  width: 44px;
+  padding: 0;
+  bottom: max(72px, env(safe-area-inset-bottom));
+}
+dialog #quickFeedback span {
+  display: none;
+}
+@media (max-width: 979px) {
+  #packModal.fmDock #quickFeedback {
+    bottom: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 9px;
+    right: auto;
+  }
+}
+@media (min-width: 560px) and (max-width: 979px) and (orientation: landscape) {
+  #packModal.fmDock #quickFeedback {
+    bottom: auto;
+    top: 7px;
+    left: 25%;
+    right: auto;
+  }
+}
+#bsSocial #quickFeedback {
+  position: sticky;
+  display: flex;
+  margin-left: auto;
+  bottom: 4px;
+}
+@media (max-width: 600px) {
+  #quickFeedback {
+    width: 44px;
+    padding: 0;
+  }
+  #quickFeedback span {
+    display: none;
+  }
+}
+#exitDialog fieldset {
+  margin: 10px 0;
+}
+#exitDialog label {
+  font-size: 15px;
+}
+#exitDialog input {
+  flex-shrink: 0;
+}
+#hero #bsShareHome {
+  background: transparent;
+  color: #075e60;
+  padding: 8px 2px;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: none;
+  min-height: 42px;
+}
+#about .bsInline button {
+  width: auto;
+  flex: none;
+}
