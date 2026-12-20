@@ -63,7 +63,7 @@ page('game/', {
     'js',
     group(
       'game',
-      'renderer campus obstacles interface route feedback runner audio environment wardrobe menu controls scores gameplay render-loop',
+      'renderer campus character obstacles interface route feedback runner audio environment wardrobe menu controls scores gameplay render-loop',
     ),
   ),
 })

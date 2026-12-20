@@ -61,21 +61,32 @@ function pose(intro) {
   }
   body.position.y = intro
     ? 0.018 * Math.sin(clock * 3)
-    : (ground - 0.8) * (1 - tuck) +
+    : (ground - 0.8 + 0.06 * low) * (1 - tuck) +
       0.045 * run * stride * stride -
       0.045 * settle +
       0.08 * win * Math.sin(age * 9) ** 2
-  waist.rotation.x = intro ? 0 : -0.12 * run - 0.32 * tuck + 1.19 * low - 0.24 * settle - 0.68 * stumble
-  headJoint.rotation.x = -0.78 * low + 0.12 * tuck + 0.075 * settle
+  waist.rotation.x = intro ? 0 : -0.12 * run - 0.32 * tuck + 1.52 * low - 0.24 * settle - 0.68 * stumble
+  waist.position.y = 0.8 + 0.098 * low
+  headJoint.position.z = 0.03 * low
+  headJoint.rotation.x = 0.042 * low + 0.12 * tuck + 0.075 * settle
   headJoint.rotation.z = 0.045 * stride * run - 0.055 * turn
   waist.rotation.y = stride * 0.11 * run + 0.16 * low
   body.rotation.z = -turn * 0.21 + stumble * 0.26
   if (mode === 'locker') lockerYaw += (lockerTargetYaw - lockerYaw) * Math.min(1, dtForLocker || 0.12)
-  body.rotation.y = mode === 'locker' ? lockerYaw : intro ? -0.37 + Math.sin(clock) * 0.13 : -turn * 0.19
-  pony.rotation.x = 0.28 * Math.sin(cycle - 0.6) * run + 0.42 * low - 0.42 * settle + 0.35 * tuck
+  body.rotation.y =
+    mode === 'locker' ? lockerYaw : intro ? Math.PI + 0.26 + Math.sin(clock) * 0.12 : -turn * 0.19
+  const blink = intro && !gentle.matches && clock % 3.75 < 0.145
+  face.material.map = face.material.emissiveMap = expressionMaps[blink ? 1 : 0]
+  if (intro) {
+    headJoint.rotation.x = -0.085 + 0.028 * Math.sin(clock * 2)
+    headJoint.rotation.z = 0.042 * Math.sin(clock * 1.6)
+    for (const l of limbs) l.elbow.rotation.x = -0.24
+  }
+  pony.rotation.x = 0.28 * Math.sin(cycle - 0.6) * run + 1.45 * low - 0.42 * settle + 0.35 * tuck
   pony.rotation.z = -turn * 0.38 + 0.13 * stride
-  pack.position.y = -0.8 + 0.008 * Math.sin(2 * cycle - 1) * run - 0.012 * settle
-  pack.rotation.z = 0
+  pack.position.y = -0.8 + 0.018 * Math.sin(2 * cycle - 1) * run - 0.012 * settle
+  pack.position.z = -0.045 * low
+  pack.rotation.z = 0.042 * stride * run
 }
 let song,
   source,

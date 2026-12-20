@@ -134,8 +134,6 @@ function lockerMenu() {
   panel.classList.remove('center')
   function choose(x) {
     avatar = x
-    pony.visible = !!x
-    hairFringe.visible = hairSideA.visible = hairSideB.visible = !!x
     applyRunnerLook()
     ;['a', 'b'].forEach((id, i) => $(id).setAttribute('aria-pressed', x === i))
   }

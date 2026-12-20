@@ -234,68 +234,6 @@ function crash(o) {
   btn('Run again →', start, true)
   btn('Main menu', menu)
 }
-const pack = group(body, 0, 0, 0)
-// Keep all old and new backpack variants on one animated mount.
-for (const node of [classicBag, ...bagShapes]) {
-  pack.add(node)
-  node.position.set(0, 0, 0)
-}
-const waist = group(body, 0, 0.8),
-  headJoint = group(waist, 0, 0.68)
-// Soft, playful console-game expression: small oval eyes and a gentle smile.
-// All features are shallow and follow the curved head, never floating spheres.
-const face = group(headJoint, 0, 0.28, 0)
-const faceSkin = 0xb97957
-const eyeDetails = []
-for (const side of [-1, 1]) {
-  const x = side * 0.125,
-    z = -0.315 * Math.sqrt(1 - (x / 0.315) ** 2)
-  const eye = shape(face, 0x28252a, x, 0.025, z - 0.005, 0.052, 0.087, 0.012, ball)
-  const glint = shape(face, 0xffffff, x - 0.012, 0.057, z - 0.013, 0.014, 0.018, 0.006, ball)
-  const brow = shape(face, 0x302839, x, 0.135, z + 0.015, 0.105, 0.024, 0.014, soft, side * -0.06)
-  const blush = shape(face, 0xc98a77, side * 0.22, -0.11, -0.221, 0.072, 0.029, 0.008, ball)
-  eyeDetails.push(eye, glint, brow, blush)
-}
-// A small nose and a shallow curved smile instead of detached facial beads.
-shape(face, 0xa66a53, 0, -0.075, -0.315, 0.036, 0.031, 0.012, ball)
-const smileCurve = new T.CatmullRomCurve3([
-  new T.Vector3(-0.082, -0.168, -0.271),
-  new T.Vector3(-0.04, -0.184, -0.292),
-  new T.Vector3(0, -0.19, -0.298),
-  new T.Vector3(0.04, -0.184, -0.292),
-  new T.Vector3(0.082, -0.168, -0.271),
-])
-const smile = new T.Mesh(
-  new T.TubeGeometry(smileCurve, 16, 0.009, 5, false),
-  new T.MeshStandardMaterial({ color: 0x704441, roughness: 1 }),
-)
-face.add(smile)
-const hairFringe = shape(headJoint, hair, 0, 0.52, -0.28, 0.46, 0.16, 0.18, ball)
-const hairSideA = shape(headJoint, hair, -0.31, 0.34, -0.12, 0.13, 0.42, 0.18, ball)
-const hairSideB = shape(headJoint, hair, 0.31, 0.34, -0.12, 0.13, 0.42, 0.18, ball)
-hairFringe.visible = hairSideA.visible = hairSideB.visible = !!avatar
-
-// Backpack mount follows the torso during ducking, jumping and leaning.
-waist.add(pack)
-pack.position.set(0, -0.8, 0)
-for (let node of [...body.children]) {
-  if (node === waist || node === pack || limbs.some((l) => l.leg === node)) continue
-  const head = node.position.y > 1.5
-  node.position.y -= head ? 1.48 : 0.8
-  ;(head ? headJoint : waist).add(node)
-}
-for (let l of limbs) {
-  l.elbow = group(l.arm, 0, -0.32)
-  const fore = l.arm.children.find((o) => o.position.y < -0.36 && o.position.z < 0)
-  l.elbow.add(fore)
-  fore.position.y = 0.0
-  fore.position.z = -0.145
-  l.ankle = group(l.knee, 0, -0.36)
-  for (let foot of l.knee.children.filter((o) => o !== l.ankle)) {
-    l.ankle.add(foot)
-    foot.position.y += 0.36
-  }
-}
 const smooth = (x) => {
   x = Math.max(0, Math.min(1, x))
   return x * x * (3 - 2 * x)
