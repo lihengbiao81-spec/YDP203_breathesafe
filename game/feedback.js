@@ -1,7 +1,7 @@
 function runFeedback(reason = 'finish') {
   const messages = {
     smoke: [
-      'Smoke is not a game obstacle in real life.',
+      'You ran into the smoke plume.',
       'During haze, check the official air-quality reading and reduce outdoor exposure when air quality is unhealthy. Follow your personal asthma action plan.',
     ],
     jump: [
@@ -17,6 +17,8 @@ function runFeedback(reason = 'finish') {
       'Before heading to class, check the air quality, plan your route and keep your prescribed reliever accessible.',
     ],
   }
+  messages.dust = ['You ran into a dust whirlwind.', messages.smoke[1]]
+  messages.exhaust = ['You ran into bus exhaust.', messages.smoke[1]]
   const [heading, advice] = messages[reason] || messages.finish
   const wrap = document.createElement('div')
   wrap.className = 'runLearning'
@@ -171,7 +173,9 @@ function crash(o) {
   let hint = {
     jump: 'Jump over the low barrier.',
     slide: 'Duck under the high bar.',
-    smoke: 'Switch lanes to avoid the cloud.',
+    smoke: 'Switch lanes to avoid the smoking barrel.',
+    dust: 'Switch lanes to avoid the dust whirlwind.',
+    exhaust: 'Switch lanes to avoid the bus and its exhaust.',
   }[o.kind]
   brush(420, 0.32, 0.18)
   note(156, 0.38, 56, 0.065)

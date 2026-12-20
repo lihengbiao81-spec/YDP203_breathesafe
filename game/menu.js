@@ -41,10 +41,10 @@ function instructions(infinite = false, challenge = false) {
   ui(
     'guide',
     endless
-      ? '<div class=tag>∞ ENDLESS RUN</div><h2>How far can you go?</h2><p>Swipe left or right to change lanes. Swipe up to jump. Swipe down to slide or land early. You can also use the arrows.</p><p>The pace builds from 1× to 2.5× as you run. One collision ends your streak.</p><small>Best on this device · ' +
+      ? '<div class=tag>∞ ENDLESS RUN</div><h2>How far can you go?</h2><p>Swipe left or right to avoid dust, exhaust and smoke. Swipe up to jump. Swipe down to slide or land early. You can also use the arrows.</p><p>The pace builds from 1× to 2.5× as you run. One collision ends your streak.</p><small>Best on this device · ' +
           record +
           ' m</small>'
-      : '<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid smoke. Jump ↑ over low barriers. Slide ↓ under high ones. In the air, ↓ lands early.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>',
+      : '<div class=tag>HOW TO PLAY · 570 M</div><h2>Make it to class</h2><p>← → Switch lanes to collect gold rings and avoid dust, exhaust and smoke. Jump ↑ over low barriers. Slide ↓ under high ones. In the air, ↓ lands early.</p><p>Swipe, tap the arrows or use WASD. Finish all 570 m for 900 bonus points. One collision ends your run. Each attempt has a new route.</p><small>Virtual run only. Follow your asthma plan in real life. Anonymous starts and scores are recorded for campaign evaluation. Only a nickname you submit will be public.</small>',
   )
   if (daily) {
     const day = todayMY(),

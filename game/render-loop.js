@@ -47,6 +47,7 @@ function render(t) {
     o.p.visible = !intro && !o.done && z > -58 && z < 1
     if (!o.p.visible) continue
     o.p.position.set(o.lan * 2.2, o.kind === 'item' ? 1.18 + Math.sin(clock * 4 + o.d) * 0.12 : 0, z)
+    if (o.moving && !gentle.matches) animateHazard(o, clock + o.d)
     if (o.kind === 'item') o.p.rotation.y = Math.sin(clock * 3) * 0.7
   }
   pose(intro)
