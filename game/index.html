@@ -88,8 +88,19 @@ if(!T){panel.textContent='Could not load 3D graphics. Refresh to try again.';thr
 let renderer
 try{renderer=new T.WebGLRenderer({antialias:true})}catch(e){panel.textContent='WebGL is unavailable here. Open this game in Chrome or Safari with graphics enabled.';throw e}
 const canvas=renderer.domElement,app=document.querySelector('main'),scene=new T.Scene(),cam=new T.PerspectiveCamera(54,1,.1,110)
-app.prepend(canvas);renderer.setPixelRatio(Math.min(devicePixelRatio,1.45))
-function resize(){cam.aspect=app.clientWidth/app.clientHeight;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI);app.dataset.fov=cam.fov;cam.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight,false)}
+app.prepend(canvas)
+const phone=matchMedia('(pointer:coarse), (max-width:760px)')
+let prevWidth=0,prevHeight=0,prevRatio=0
+function resize(){
+ const w=app.clientWidth,h=app.clientHeight
+ if(!w||!h)return
+ const ratio=Math.min(devicePixelRatio,phone.matches?Math.min(1.35,Math.sqrt(600000/(w*h))):1.45)
+ if(w===prevWidth&&h===prevHeight&&ratio===prevRatio)return
+ prevWidth=w;prevHeight=h;prevRatio=ratio
+ cam.aspect=w/h;cam.fov=Math.max(52,2*Math.atan(.32/cam.aspect)*180/Math.PI)
+ app.dataset.fov=cam.fov;cam.updateProjectionMatrix()
+ renderer.setDrawingBufferSize(w,h,ratio)
+}
 new ResizeObserver(resize).observe(app);resize()
 scene.background=new T.Color(0x99e1f3);scene.fog=new T.Fog(0xdaf3ef,18,73)
 scene.add(new T.HemisphereLight(0xfff9ec,0xe6f6ee,2.04))
@@ -1145,6 +1156,25 @@ function updateGameplayVariety(previous){
  if(d>eventUntil)activeEvent='normal';
 
 }
+let hudParts
+function updateHud(stage){
+ const hud=$('hud')
+ if(!hudParts||hudParts.endless!==endless){
+  hud.innerHTML='<div class=row><span></span><strong></strong><span style="text-align:right;color:#ffda80"></span></div><progress></progress><div></div>'
+  const [label,points,mult]=hud.firstElementChild.children
+  if(!endless){label.style.flex='2';mult.remove()}
+  const progress=hud.children[1]
+  progress.max=endless?500:570
+  hudParts={endless,label,points,mult,progress,details:hud.lastElementChild}
+ }
+ const {label,points,mult,progress,details}=hudParts
+ const name=endless?'∞ Endless':'0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage])
+ if(label.textContent!==name)label.textContent=name
+ points.textContent=score().toLocaleString()+' pts'+(endless?'':' · ×'+scoreMultiplier())
+ if(endless)mult.textContent='Score ×'+scoreMultiplier()
+ progress.value=endless?d%500:d
+ details.textContent=[lastTick+' m',items+' items',endless?clear+' avoided':combo+' combo'].join(endless?'   ·   ':'   /   ')
+}
 function step(dt){
 const previous=d
 if(endless){
@@ -1160,7 +1190,7 @@ if(airborne&&!jump){landing=.2;brush(620,.17,.095);fastDrop=false}
 if(!jump&&!slide&&queued>=0)move(queued)
 let x=player.position.x;player.position.x=x+(1-Math.exp(-(activeEvent==='crosswind'?7:15)*dt))*(lane*2.2-x)
 player.position.y=1.75*Math.sin(jump/.88*Math.PI)
-if(clock>toastEnd)$('tip').innerHTML=''
+if(clock>toastEnd&&$('tip').firstChild)$('tip').replaceChildren()
 for(let o of objects){
 if(o.done||o.d>d)continue;o.done=true
 let close=Math.abs(player.position.x-o.lan*2.2)<=1.12
@@ -1172,20 +1202,23 @@ updateGameplayVariety(previous);
 if(endless){
  if(Math.floor(d)!==lastTick){
   lastTick=Math.floor(d)
-  $('hud').innerHTML='<div class=row><span>∞ Endless</span><strong>'+score().toLocaleString()+' pts</strong><span style="text-align:right;color:#ffda80">Score ×'+scoreMultiplier()+'</span></div><progress max=500 value='+d%500+'></progress><div>'+lastTick+' m &nbsp; · &nbsp; '+items+' items &nbsp; · &nbsp; '+clear+' avoided</div>'
+  updateHud()
   if(lastTick>=500&&Math.floor(lastTick/500)>Math.floor(previous/500))toast(Math.floor(d/500)*500+' m!',1)
  }
  return
 }
 if(d>=570)return finish()
 let stage=zoneAt(d)
-if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);$('hud').innerHTML='<div class=row><span style="flex:2">'+('0'+(stage+1)+' · '+(indoor&&stage===2?'Indoor Link':zones[stage]))+'</span><strong>'+score().toLocaleString()+' pts · ×'+scoreMultiplier()+'</strong></div><progress max=570 value='+d+'></progress><div>'+lastTick+' m &nbsp; / &nbsp; '+items+' items &nbsp; / &nbsp; '+combo+' combo</div>'}
+if(Math.floor(d)!==lastTick){lastTick=Math.floor(d);updateHud(stage)}
 
 }
 let last=0,smog=new T.Color(0xdcc6a0),sky=new T.Color(0xa8e6e4)
 function render(t){
 requestAnimationFrame(render)
-if(document.hidden||mode!=="run"&&clock-endAt>.65&&t-last<65)return;let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
+if(document.hidden)return
+if(phone.matches&&mode==='run'&&t-last<15)return
+if(mode!=='run'&&clock-endAt>.65&&t-last<(mode==='locker'?30:65))return
+let dt=Math.min(.09,(t-last)/1000);last=t;clock+=dt
 if(mode==='run')step(dt);dtForLocker=Math.min(1,dt*11)
 let intro=mode==='menu'||mode==='guide'||mode==='locker',indoors=indoor||(endless?d%520>=280:d>=300)
 let haze=indoors?0:Math.max(station?.API>50&&!intro&&!indoor ? .22 : 0,Math.min(1,((endless?d%520:d)-140)/110));if(!intro&&!indoors&&routePhase(d)==='haze')haze=Math.min(.56,Math.max(haze,.33));
