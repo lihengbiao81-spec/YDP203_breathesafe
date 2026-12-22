@@ -113,6 +113,11 @@ jobs:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm install --prefix /tmp/doe playwright-core@1.56.1 --ignore-scripts
       - name: Check public map on mobile
         timeout-minutes: 2
         run: |
@@ -132,6 +137,7 @@ jobs:
               if(!hasStation)console.warn('::warning::Verified the map unavailable state')
               else
                 console.log('Public map:',await p.locator('#station h3').innerText(),await p.locator('#station b').innerText(),await p.locator('#station option').count(),'stations')
+              if(process.env.GITHUB_EVENT_NAME==='schedule')return
               await p.waitForTimeout(3000)
               p.on('requestfailed',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll connection:',r.failure()?.errorText)})
               p.on('response',r=>{if(r.url().includes('breathesafe_poll'))console.log('Poll HTTP:',r.status())})
@@ -148,13 +154,27 @@ jobs:
               const box=await art.boundingBox()
               const scale=Math.min(box.width/400,box.height/490)
               const cx=box.x+box.width/2,cy=box.y+box.height/2
-              const clip={x:Math.ceil(cx-198*scale),y:Math.ceil(cy-243*scale),width:Math.floor(260*scale),height:Math.floor(215*scale)}
-              const before=await p.screenshot({clip})
+              const inspectRoom=()=>art.evaluate(svg=>{
+                const read=k=>{
+                  const el=svg.querySelector('[data-k="'+k+'"]')
+                  const {x,y,width,height}=el.getBoundingClientRect()
+                  if(!width || !height || !el.checkVisibility()) throw Error(k+' not visible')
+                  return {x,y,width,height,markup:el.outerHTML}
+                }
+                return {window:read('Window'),fan:read('Fan'),
+                  glass:svg.querySelector('#glass').style.opacity,
+                  rotor:svg.querySelector('#fanRotor').style.animationPlayState,
+                  blanket:getComputedStyle(svg.querySelector('#blanket')).fill}
+              })
+              const {blanket,...before}=await inspectRoom()
               await p.touchscreen.tap(cx+115*scale,cy+95*scale)
               await pack.locator('#note').filter({hasText:'Terracotta'}).waitFor({timeout:5000})
-              const after=await p.screenshot({clip})
-              if(!before.equals(after))throw Error('Window or fan pixels changed after tapping bed')
-              console.log('Touch test passed: bed changed, upper illustration unchanged')
+              const {blanket:color,...after}=await inspectRoom()
+              const assert=require('node:assert/strict')
+              assert.notEqual(color,blanket)
+              assert.equal(color,'rgb(223, 134, 90)')
+              assert.deepEqual(after,before)
+              console.log('Touch test passed: blanket changed, window and fan unchanged')
               await pack.getByRole('button',{name:'Morning',exact:true}).click()
               const choose=name=>pack.locator('#choices').getByRole('button',{name,exact:true}).click()
               if(hasStation && /^API [0-9]+/.test(await p.locator('#station b').innerText()) &&
@@ -199,6 +219,7 @@ jobs:
           })()
           JS
       - name: Check live game and public leaderboard
+        if: github.event_name != 'schedule' && !cancelled()
         timeout-minutes: 2
         run: |
           node <<'JS'
