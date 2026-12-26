@@ -10,9 +10,13 @@ for (const el of [panel, $('title'), document.querySelector('nav')]) measurePrev
 function render(t) {
   requestAnimationFrame(render)
   if (document.hidden) return
-  if (phone.matches && mode === 'run' && t - last < 15) return
+  // Don't halve 60/90 Hz displays because of small rAF timestamp variations.
+  // Only skip sub-10 ms callbacks on very high-refresh mobile displays.
+  if (phone.matches && mode === 'run' && t - last < 10) return
   if (mode !== 'run' && clock - endAt > 0.65 && t - last < (mode === 'locker' ? 30 : 65)) return
-  let dt = Math.min(0.09, (t - last) / 1000)
+  const elapsed = t - last
+  updateRunQuality(mode === 'run', elapsed)
+  let dt = Math.min(0.09, elapsed / 1000)
   last = t
   clock += dt
   if (mode === 'run') step(dt)
@@ -114,6 +118,8 @@ function render(t) {
     cam.lookAt(camX * 0.26, 1.84, -4.4)
   }
   // Keep the horizon level: the distant road curves subtly without camera roll.
+  scene.matrixWorldAutoUpdate = mode !== 'run'
+  if (!scene.matrixWorldAutoUpdate) updateVisibleWorld(scene)
   renderer.render(scene, cam)
 }
 menu()

@@ -22,13 +22,58 @@ const phone = matchMedia('(pointer:coarse), (max-width:760px)')
 let prevWidth = 0,
   prevHeight = 0,
   prevRatio = 0
+// Keep the close-up model sharp in the menu/locker. The running camera needs
+// fewer pixels, and the canvas can adapt independently of the crisp HTML HUD.
+let mobileRun = false,
+  qualityLevel = 0,
+  qualitySamples = 0,
+  qualityElapsed = 0,
+  qualitySlow = 0,
+  qualityGood = 0
+const runScales = [1, 0.88, 0.76, 0.67]
+function updateRunQuality(running, elapsed) {
+  const active = phone.matches && running
+  if (active !== mobileRun) {
+    mobileRun = active
+    qualitySamples = qualityElapsed = qualitySlow = qualityGood = 0
+    resize()
+    return
+  }
+  if (!active || elapsed <= 0 || elapsed > 250) return
+  qualitySamples++
+  qualityElapsed += elapsed
+  if (elapsed > 22) qualitySlow++
+  // Measure sustained missed frames, not isolated GC/loading spikes.
+  if (qualityElapsed < 1800) return
+  const slow = qualitySlow / qualitySamples
+  const average = qualityElapsed / qualitySamples
+  let next = qualityLevel
+  if (slow > 0.25 && average > 21) {
+    next = Math.min(runScales.length - 1, qualityLevel + 1)
+    qualityGood = 0
+  } else if (slow < 0.06 && average < 18.5) {
+    if (++qualityGood >= 3) {
+      next = Math.max(0, qualityLevel - 1)
+      qualityGood = 0
+    }
+  } else qualityGood = 0
+  qualitySamples = qualityElapsed = qualitySlow = 0
+  if (next !== qualityLevel) {
+    qualityLevel = next
+    resize()
+  }
+}
 function resize() {
   const w = app.clientWidth,
     h = app.clientHeight
   if (!w || !h) return
   const ratio = Math.min(
     devicePixelRatio,
-    phone.matches ? Math.min(1.35, Math.sqrt(600000 / (w * h))) : 1.45,
+    phone.matches
+      ? mobileRun
+        ? Math.min(1.2, Math.sqrt(450000 / (w * h))) * runScales[qualityLevel]
+        : Math.min(1.35, Math.sqrt(600000 / (w * h)))
+      : 1.45,
   )
   if (w === prevWidth && h === prevHeight && ratio === prevRatio) return
   prevWidth = w
@@ -42,6 +87,15 @@ function resize() {
 }
 new ResizeObserver(resize).observe(app)
 resize()
+// Three normally updates even invisible subtrees each frame (including the
+// pooled obstacles and unused outfits). In gameplay, only visible nodes are
+// rendered; update those in parent-first order. Menu/locker keeps Three's
+// usual full update for raycasting and close-up interactions.
+function updateVisibleWorld(node) {
+  if (!node.visible) return
+  node.updateWorldMatrix(false, false)
+  for (const child of node.children) updateVisibleWorld(child)
+}
 scene.background = new T.Color(0x99e1f3)
 scene.fog = new T.Fog(0xdaf3ef, 18, 73)
 // A peach key, sky fill and a cool edge light keep small silhouettes legible.
