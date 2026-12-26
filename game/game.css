@@ -647,3 +647,20 @@ nav b {
   margin-top: 4px;
   box-shadow: 0 -5px 10px #f7fffc;
 }
+
+/* Leave room for the full model and its ground shadow on short screens. */
+@media (max-height: 740px) {
+  #panel:has(#runnerOpen) {
+    padding: 9px 12px;
+  }
+  #panel:has(#runnerOpen) > button:not(#runnerOpen),
+  #panel:has(#runnerOpen) #runnerOpen {
+    font-size: 13px;
+    padding: 8px;
+    margin: 3px 0;
+  }
+  #panel:has(#runnerOpen) #station {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+}

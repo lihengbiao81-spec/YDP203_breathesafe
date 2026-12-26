@@ -5,11 +5,11 @@ let lockerYaw = Math.PI,
   lockerTargetYaw = Math.PI,
   lockerFocus = 'full',
   lockerFocusY = 1.3,
-  lockerDistance = 6.25,
+  lockerDistance = 4.85,
   lockerTouch = null
 const lockerPointers = new Map()
 let lockerPinchDistance = 0,
-  lockerDistanceTarget = 6.25
+  lockerDistanceTarget = 4.85
 const lockerZoomLimits = { min: 2.65, max: 11.5 }
 const lockerPanLimits = { min: 0.15, max: 2.15 }
 let lockerPinchCenterY = 0
@@ -26,28 +26,28 @@ function focusRunner(part) {
     part === 'shoes'
       ? 0.38
       : part === 'hat'
-        ? 1.92
+        ? 2.04
         : part === 'bag'
           ? 1.22
           : part === 'full'
-            ? 1.35
+            ? 1.43
             : 1.35
   setLockerZoom(
     part === 'bag'
-      ? 4.35
+      ? 3.36
       : part === 'shoes'
-        ? 5.2
+        ? 3.14
         : part === 'hat'
-          ? 4.8
+          ? 3.1
           : part === 'full'
-            ? 6.25
-            : 5.15,
+            ? 4.85
+            : 3.75,
   )
 }
 function panLocker(deltaY) {
   lockerFocusY = Math.max(
     lockerPanLimits.min,
-    Math.min(lockerPanLimits.max, lockerFocusY + deltaY * 0.0045 * (lockerDistanceTarget / 6.25)),
+    Math.min(lockerPanLimits.max, lockerFocusY + deltaY * 0.0045 * (lockerDistanceTarget / 4.85)),
   )
 }
 function pinchCenterY() {
@@ -175,7 +175,8 @@ function lockerMenu() {
   $('bagChoice').onclick = () => {
     focusRunner('bag')
     runnerBag = (runnerBag + 1) % runnerBags.length
-    while (runnerBags[runnerBag].level > runnerLevel()) runnerBag = (runnerBag + 1) % runnerBags.length
+    while (runnerBags[runnerBag].level > runnerLevel())
+      runnerBag = (runnerBag + 1) % runnerBags.length
     applyRunnerLook()
     saveRunner()
     refreshLocker()
@@ -221,7 +222,10 @@ function lockerMenu() {
     focusRunner('bag')
     do {
       runnerBagShape = (runnerBagShape + 1) % 3
-    } while ((runnerBagShape === 1 && runnerLevel() < 3) || (runnerBagShape === 2 && runnerLevel() < 7))
+    } while (
+      (runnerBagShape === 1 && runnerLevel() < 3) ||
+      (runnerBagShape === 2 && runnerLevel() < 7)
+    )
     applyRunnerLook()
     saveRunner()
     refreshLocker()

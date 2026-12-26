@@ -1,43 +1,60 @@
-// The runner faces -Z. All outfit meshes stay attached to their anatomical joints.
+// Local -Z is forward. Each accessory belongs to the joint that moves it.
 const player = group(scene),
   body = group(player),
   waist = group(body, 0, 0.8),
-  headJoint = group(waist, 0, 0.68)
-const skin = 0xf5ad78,
-  hair = 0x412839,
+  headJoint = group(waist, 0, 0.68),
   pack = group(waist, 0, -0.8)
-const oval = new T.SphereGeometry(0.5, 20, 14)
-// A soft squared profile keeps the jacket, limbs and sneakers readable at phone size.
-const cushion = new T.SphereGeometry(0.5, 24, 16)
-const cushionPoints = cushion.attributes.position
-function roundAxis(v) {
-  return Math.sign(v) * Math.pow(Math.abs(v * 2), 0.54) * 0.5
-}
-for (let i = 0; i < cushionPoints.count; i++) {
-  cushionPoints.setXYZ(
-    i,
-    roundAxis(cushionPoints.getX(i)),
-    roundAxis(cushionPoints.getY(i)),
-    roundAxis(cushionPoints.getZ(i)),
-  )
-}
-cushion.computeVertexNormals()
+const skin = 0xffb482,
+  hair = 0x522b3e,
+  cocoa = 0x713446
+const oval = new T.SphereGeometry(0.5, 12, 8),
+  cushion = beveled(0.32, 5)
+const satin = new T.MeshStandardMaterial({ roughness: 0.61 })
 function plush(parent, color, x, y, z, w, h, depth, geometry = oval, tilt = 0) {
-  const mesh = shape(parent, color, x, y, z, w, h, depth, geometry === soft ? cushion : geometry, tilt)
-  mesh.material = new T.MeshStandardMaterial({
+  const mesh = shape(
+    parent,
     color,
-    roughness: 0.76,
-    emissive: color,
-    emissiveIntensity: 0.16,
-  })
+    x,
+    y,
+    z,
+    w,
+    h,
+    depth,
+    geometry === soft ? cushion : geometry,
+    tilt,
+  )
+  mesh.material = satin.clone()
+  mesh.material.color.setHex(color)
   return mesh
 }
-// Paint features onto the cheeks so they follow the surface at every viewing angle.
+// Batch the trim independently of the tintable parts and articulated joints.
+function trim(...parts) {
+  for (const p of parts) {
+    batch(p)
+    for (const m of p.children) m.material = satin
+  }
+}
+function turned(profile, n = 36) {
+  return new T.LatheGeometry(
+    profile.map(([r, y]) => new T.Vector2(r, y)),
+    n,
+  )
+}
+// The expression is drawn once onto the curved face, with room for blinks.
 function expression(closed) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 512
   const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#f5ad78'
+  const tint = ctx.createLinearGradient(0, 0, 0, 512)
+  for (const [stop, c] of [
+    [0, '#bd5f46'],
+    [0.26, '#ed9261'],
+    [0.43, '#ffbc86'],
+    [0.76, '#ffc18b'],
+    [1, '#f69168'],
+  ])
+    tint.addColorStop(stop, c)
+  ctx.fillStyle = tint
   ctx.fillRect(0, 0, 512, 512)
   function dot(x, y, w, h, c) {
     ctx.fillStyle = c
@@ -55,175 +72,429 @@ function expression(closed) {
     ctx.stroke()
   }
   for (const sign of [-1, 1]) {
-    const x = 256 + sign * 101
-    const blush = ctx.createRadialGradient(256 + sign * 159, 315, 6, 256 + sign * 159, 315, 63)
-    blush.addColorStop(0, '#ff806b')
-    blush.addColorStop(1, '#ff806b00')
-    dot(256 + sign * 159, 315, 64, 56, blush)
-    arc(x, 182, 31, -19, '#542938', 12)
-    if (closed) arc(x, 271, 26, -23, '#351f32', 12)
+    const x = 256 + sign * 103
+    const blush = ctx.createRadialGradient(256 + sign * 153, 322, 6, 256 + sign * 153, 322, 71)
+    blush.addColorStop(0, '#ff7159')
+    blush.addColorStop(1, '#ff785900')
+    dot(256 + sign * 153, 322, 73, 58, blush)
+    arc(x, 191, 31, -22, '#612c36', 13)
+    if (closed) arc(x, 279, 31, -29, '#351f32', 13)
     else {
-      dot(x, 258, 32, 50, '#fff6d9')
-      dot(x, 254, 29, 47, '#301d31')
-      dot(x, 276, 21, 18, '#955032')
-      dot(x, 254, 22, 31, '#291c2a')
-      dot(x - 9, 231, 11, 13, '#ffffff')
-      dot(x + 11, 270, 5, 5, '#ffefc7')
+      const iris = ctx.createLinearGradient(x, 204, x, 318)
+      iris.addColorStop(0, '#211532')
+      iris.addColorStop(0.52, '#3a1c33')
+      iris.addColorStop(1, '#bd6033')
+      dot(x, 265, 42, 57, '#fffaec')
+      dot(x, 257, 40, 55, '#45202d')
+      dot(x, 259, 36, 50, iris)
+      arc(x, 287, 21, 20, '#ef9540', 6)
+      dot(x, 253, 26, 39, '#25192d')
+      dot(x - 12, 231, 13, 15, 'white')
+      dot(x + 14, 272, 6.5, 6.5, '#ffeac3')
+      arc(x, 221, 35, -37, '#341b2c', 8)
     }
-    dot(256 + sign * 149, 317, 4, 4, '#ffce9c')
-    dot(256 + sign * 166, 310, 4, 4, '#ffce9c')
+    for (const [u, v] of [
+      [135, 329],
+      [156, 321],
+      [174, 330],
+    ])
+      dot(256 + sign * u, v, 4, 4, '#ffdfad')
   }
-  arc(256, 350, 45, 43, '#793139', 11)
+  ctx.fillStyle = '#702535'
+  ctx.beginPath()
+  ctx.moveTo(205, 352)
+  ctx.quadraticCurveTo(256, 369, 307, 352)
+  ctx.bezierCurveTo(297, 419, 216, 419, 205, 352)
+  ctx.fill()
+  ctx.clip()
+  dot(256, 404, 44, 24, '#ff7c78')
+  dot(255, 350, 49, 17, '#fff8e1')
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   return map
 }
 const expressionMaps = [expression(false), expression(true)]
-const cheeks = new T.SphereGeometry(0.5, 40, 24),
-  vertices = cheeks.attributes.position
-for (let i = 0; i < vertices.count; i++) {
-  const x = vertices.getX(i),
-    y = vertices.getY(i),
-    z = vertices.getZ(i)
-  vertices.setX(i, x * (1 - 0.13 * y))
-  cheeks.attributes.uv.setXY(i, z < 0 ? 0.5 - x : 0, 0.5 + y)
+const cheeks = new T.SphereGeometry(0.5, 40, 26)
+{
+  const { position: v, uv } = cheeks.attributes
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i),
+      y = v.getY(i),
+      z = v.getZ(i)
+    v.setX(i, x * (1 - 0.2 * y))
+    uv.setXY(i, z < 0 ? 0.5 - x : 0, 0.5 + y)
+  }
+  cheeks.computeVertexNormals()
 }
-cheeks.computeVertexNormals()
-const face = plush(headJoint, 0xffffff, 0, 0.37, -0.046, 0.955, 0.89, 0.85, cheeks)
+const face = plush(headJoint, white, 0, 0.362, -0.064, 1.042, 0.93, 0.923, cheeks)
 face.material.map = face.material.emissiveMap = expressionMaps[0]
-face.material.emissiveIntensity = 0.24
-plush(headJoint, skin, 0, 0.286, -0.464, 0.082, 0.057, 0.05)
+face.material.emissiveIntensity = 0.325
+face.material.roughness = 0.84
+const ears = group(headJoint)
+plush(ears, skin, 0, 0.252, -0.509, 0.083, 0.056, 0.059)
 const hairBase = group(headJoint)
-plush(hairBase, hair, 0, 0.413, 0.121, 1.005, 0.885, 0.755)
-plush(hairBase, hair, 0, 0.63, 0.01, 1.03, 0.565, 0.962)
-for (const s of [-1, 1]) {
-  plush(headJoint, skin, s * 0.461, 0.313, -0.01, 0.164, 0.194, 0.133)
-  plush(headJoint, 0xe18062, s * 0.486, 0.311, -0.063, 0.08, 0.101, 0.042)
-  plush(hairBase, hair, s * 0.427, 0.517, -0.139, 0.144, 0.344, 0.22, oval, -s * 0.23)
+// Taper each lock towards the tip and sweep the lower half sideways.
+const lock = new T.SphereGeometry(0.5, 12, 10)
+{
+  const v = lock.attributes.position
+  for (let i = 0; i < v.count; i++) {
+    const y = v.getY(i),
+      k = 1 + 0.68 * y
+    v.setXYZ(i, v.getX(i) * k + 0.32 * (y - 0.4) ** 2, y, v.getZ(i) * k)
+  }
+  lock.computeVertexNormals()
 }
-// Swept locks, with a second pair of longer face-framing pieces for Runner B.
-const fringe = group(headJoint, 0, 0.64, -0.307)
-plush(fringe, hair, -0.156, 0.018, -0.022, 0.55, 0.222, 0.25, oval, 0.36)
-plush(fringe, hair, 0.21, 0.023, -0.01, 0.436, 0.205, 0.25, oval, -0.46)
-plush(fringe, 0x5a3341, -0.059, 0.043, -0.113, 0.324, 0.086, 0.081, oval, 0.28)
+plush(hairBase, hair, 0, 0.451, 0.147, 1.115, 0.939, 0.872)
+plush(hairBase, hair, 0, 0.64, 0.002, 1.13, 0.64, 1.077)
+for (const s of [-1, 1]) {
+  plush(ears, skin, s * 0.506, 0.305, -0.004, 0.201, 0.231, 0.161)
+  plush(ears, 0xee705b, s * 0.534, 0.307, -0.061, 0.104, 0.122, 0.061)
+  plush(hairBase, hair, s * 0.472, 0.498, -0.157, 0.171, 0.418, 0.23, lock, -s * 0.25)
+  for (let j = 0; j < 3; j++) {
+    const a = s * (0.34 + j * 0.42)
+    const tuft = plush(
+      hairBase,
+      j === 1 ? 0x623144 : hair,
+      0.442 * Math.sin(a),
+      0.291 + j * 0.037,
+      0.113 + 0.374 * Math.cos(a),
+      0.36,
+      0.542,
+      0.195,
+      lock,
+      -0.24 + s * 0.15,
+    )
+    tuft.rotation.order = 'YXZ'
+    tuft.rotation.y = a
+    tuft.rotation.x = 0.29
+  }
+}
+const fringe = group(headJoint, 0, 0.65, -0.389)
+for (const [x, y, z, w, h, r, c] of [
+  [-0.301, -0.016, 0.065, 0.269, 0.371, -0.7, hair],
+  [-0.159, 0.012, -0.019, 0.281, 0.422, -0.97, cocoa],
+  [-0.016, 0.04, -0.038, 0.245, 0.415, -1.09, hair],
+  [0.267, 0.003, 0.038, 0.245, 0.386, 0.54, hair],
+  [0.163, 0.026, -0.019, 0.2, 0.341, 0.36, cocoa],
+])
+  plush(fringe, c, x, y, z, w, h, 0.206, lock, r)
 const sideLocks = group(headJoint)
-for (const s of [-1, 1])
-  plush(sideLocks, hair, 0.409 * s, 0.327, -0.188, 0.113, 0.437, 0.14, oval, s * 0.14)
-plush(sideLocks, hair, 0.364, 0.362, -0.241, 0.178, 0.49, 0.199, oval, 0.32)
-plush(sideLocks, hair, -0.36, 0.368, -0.22, 0.161, 0.453, 0.164, oval, -0.32)
-plush(sideLocks, 0xffce4c, -0.375, 0.465, -0.338, 0.126, 0.041, 0.03, oval, -0.5)
-plush(sideLocks, 0xffce4c, -0.398, 0.418, -0.318, 0.101, 0.033, 0.03, oval, -0.5)
-const pony = group(headJoint, -0.324, 0.391, 0.308)
-plush(pony, 0xffb634, -0.079, 0, 0.088, 0.259, 0.26, 0.18)
-plush(pony, hair, -0.154, -0.119, 0.213, 0.386, 0.503, 0.379, oval, -0.49)
-plush(pony, hair, -0.24, -0.305, 0.221, 0.287, 0.378, 0.268, oval, -0.42)
-const cap = group(headJoint, 0, 0.765, 0)
-const crown = plush(cap, 0xff573e, 0, 0, 0, 1.105, 0.55, 1.038)
-const hatBand = plush(cap, 0xd93b37, 0, -0.111, 0, 1.083, 0.17, 1.027)
-const visor = plush(cap, 0xff6440, 0, -0.11, -0.423, 0.928, 0.093, 0.511)
-visor.rotation.x = 0.08
-plush(cap, 0xffc449, 0, 0.271, 0, 0.138, 0.067, 0.138)
+for (const s of [-1, 1]) {
+  plush(sideLocks, hair, 0.453 * s, 0.337, -0.221, 0.167, 0.513, 0.203, lock, s * 0.15)
+  plush(sideLocks, cocoa, 0.416 * s, 0.36, -0.285, 0.167, 0.481, 0.162, lock, s * 0.22)
+}
+for (let j = 0; j < 2; j++)
+  plush(
+    sideLocks,
+    gold,
+    -0.413 - 0.022 * j,
+    0.463 - 0.054 * j,
+    -0.366 + 0.017 * j,
+    0.141,
+    0.039,
+    0.03,
+    oval,
+    -0.43,
+  )
+const pony = group(headJoint, -0.357, 0.356, 0.363)
+plush(pony, gold, -0.094, 0, 0.099, 0.283, 0.286, 0.222)
+plush(pony, hair, -0.192, -0.14, 0.25, 0.426, 0.603, 0.427, lock, -0.56)
+plush(pony, cocoa, -0.279, -0.272, 0.258, 0.341, 0.462, 0.29, lock, -0.54)
+plush(pony, hair, -0.208, -0.277, 0.295, 0.249, 0.486, 0.287, lock, -0.48)
 function sprout(parent, x, y, z, k) {
-  const badge = group(parent, x, y, z)
-  const sign = Math.sign(z)
+  const badge = group(parent, x, y, z),
+    s = Math.sign(z)
   badge.scale.setScalar(k)
-  plush(badge, 0xfff4ce, 0, 0, 0, 0.264, 0.264, 0.054)
-  plush(badge, 0x07867f, -0.039, 0.012, sign * 0.029, 0.068, 0.134, 0.02, oval, 0.69)
-  plush(badge, 0x24b88f, 0.035, -0.008, sign * 0.029, 0.062, 0.108, 0.02, oval, -0.74)
+  plush(badge, 0xffb12f, 0, 0, 0, 0.281, 0.281, 0.061)
+  plush(badge, 0xfff6d9, 0, 0, s * 0.016, 0.246, 0.246, 0.065)
+  plush(badge, 0x008078, -0.038, 0.007, s * 0.051, 0.072, 0.144, 0.023, oval, 0.69)
+  plush(badge, 0x3ac970, 0.036, -0.012, s * 0.051, 0.069, 0.116, 0.022, oval, -0.81)
   return badge
 }
-sprout(cap, 0, 0.028, -0.508, 0.89).rotation.x = 0.17
-plush(cap, cream, 0, -0.078, 0.512, 0.295, 0.075, 0.045, soft)
-const bucketHat = group(headJoint, 0, 0.764, 0)
-plush(bucketHat, 0x3688c2, 0, 0.009, 0, 1.15, 0.585, 1.076)
-plush(bucketHat, 0x97e7df, 0, -0.058, 0, 1.17, 0.16, 1.093)
-plush(bucketHat, 0x378ec9, 0, -0.136, 0, 1.285, 0.13, 1.205)
-const beanieHat = group(headJoint, 0, 0.786, 0)
-plush(beanieHat, 0xf7996d, 0, 0.07, 0, 1.1, 0.67, 1.09)
-plush(beanieHat, 0xe55d5b, 0, -0.088, 0, 1.16, 0.239, 1.156)
-plush(beanieHat, cream, 0, 0.401, 0, 0.23, 0.21, 0.23)
-const shirtMesh = plush(waist, green, 0, 0.306, 0, 0.75, 0.746, 0.51, soft)
-plush(waist, 0xffcf5d, 0, 0.632, -0.073, 0.402, 0.09, 0.356)
-// Batch fixed details per moving joint without baking wardrobe colors or animations.
-for (const cluster of [hairBase, fringe, sideLocks, pony, bucketHat, beanieHat]) {
-  batch(cluster)
-  for (const m of cluster.children) m.material = new T.MeshStandardMaterial({ roughness: 0.74 })
+// A fitted six-panel cap. The seams follow the curved crown, as does the stitching.
+const cap = group(headJoint, 0, 0.785, 0)
+const crown = plush(
+  cap,
+  white,
+  0,
+  0,
+  0,
+  1,
+  1,
+  0.97,
+  turned(
+    [
+      [0, -0.104],
+      [0.544, -0.104],
+      [0.584, -0.082],
+      [0.601, -0.027],
+      [0.59, 0.09],
+      [0.546, 0.194],
+      [0.473, 0.273],
+      [0.353, 0.333],
+      [0.186, 0.37],
+      [0, 0.383],
+    ],
+    60,
+  ),
+)
+{
+  const a = document.createElement('canvas')
+  a.width = 768
+  a.height = 256
+  const c = a.getContext('2d')
+  c.fillStyle = '#fff'
+  c.fillRect(0, 0, 768, 256)
+  for (let x = 64; x < 768; x += 128) {
+    c.fillStyle = '#c8baca'
+    c.fillRect(x - 1, 0, 2, 256)
+    c.fillStyle = '#e4d1cf'
+    for (let y = 0; y < 256; y += 8) for (let s of [-4, 4]) c.fillRect(x + s, y, 1.4, 4)
+    c.fillStyle = '#ac8896'
+    c.beginPath()
+    c.ellipse(x + 32, 109, 5, 7, 0, 0, Math.PI * 2)
+    c.fill()
+  }
+  crown.material.map = new T.CanvasTexture(a)
+  crown.material.map.colorSpace = T.SRGBColorSpace
 }
-const teeBadge = sprout(waist, -0.126, 0.42, -0.252, 0.57)
+const hatBand = plush(
+  cap,
+  red,
+  0,
+  -0.084,
+  0,
+  1,
+  1,
+  0.97,
+  turned([
+    [0, -0.057],
+    [0.557, -0.057],
+    [0.592, -0.04],
+    [0.603, 0],
+    [0.6, 0.036],
+    [0.575, 0.045],
+    [0, 0.045],
+  ]),
+)
+const brim = new T.SphereGeometry(0.5, 36, 10)
+{
+  const v = brim.attributes.position
+  for (let i = 0; i < v.count; i++) v.setY(i, v.getY(i) - 3 * v.getX(i) ** 2)
+  brim.computeVertexNormals()
+}
+const visor = plush(cap, red, 0, -0.078, -0.484, 1.036, 0.096, 0.568, brim)
+visor.rotation.x = 0.122
+const capTrim = group(cap)
+plush(capTrim, cream, 0, -0.101, -0.483, 1.026, 0.084, 0.567, brim).rotation.x = 0.122
+sprout(capTrim, 0, 0.105, -0.569, 1.04).rotation.x = 0.35
+plush(capTrim, 0x432339, 0, -0.061, 0.571, 0.346, 0.23, 0.056)
+plush(capTrim, cream, 0, -0.103, 0.6, 0.398, 0.076, 0.048, soft)
+for (let j = -1; j <= 1; j++) plush(capTrim, 0x904533, j * 0.048, -0.104, 0.626, 0.024, 0.024, 0.014)
+plush(capTrim, gold, -0.136, -0.102, 0.623, 0.074, 0.097, 0.027, soft)
+plush(capTrim, 0xffb330, 0, 0.377, 0, 0.17, 0.089, 0.17)
+const shoot = group(cap, 0, 0.389, 0)
+plush(shoot, 0x007963, 0, 0.06, 0, 0.044, 0.159, 0.044)
+plush(shoot, 0x06ae78, -0.105, 0.156, 0, 0.163, 0.315, 0.114, oval, 0.92)
+plush(shoot, 0x8cda38, 0.115, 0.129, 0.012, 0.145, 0.299, 0.117, oval, -1.16)
+const bucketHat = group(headJoint, 0, 0.81, 0)
+plush(
+  bucketHat,
+  0x308ad9,
+  0,
+  0,
+  0,
+  1,
+  1,
+  0.97,
+  turned([
+    [0, -0.139],
+    [0.6, -0.139],
+    [0.54, 0.212],
+    [0.519, 0.259],
+    [0.456, 0.278],
+    [0, 0.29],
+  ]),
+)
+plush(
+  bucketHat,
+  0x6ae1ce,
+  0,
+  -0.04,
+  0,
+  1,
+  0.126,
+  0.97,
+  turned([
+    [0, -0.5],
+    [0.613, -0.5],
+    [0.599, 0.5],
+    [0, 0.5],
+  ]),
+)
+plush(
+  bucketHat,
+  0x246ec1,
+  0,
+  -0.06,
+  0,
+  1,
+  1,
+  0.97,
+  turned([
+    [0, -0.14],
+    [0.692, -0.159],
+    [0.743, -0.146],
+    [0.734, -0.103],
+    [0.584, 0.008],
+    [0, 0.008],
+  ]),
+)
+sprout(bucketHat, 0, 0.043, -0.578, 0.85)
+const beanieHat = group(headJoint, 0, 0.809, 0)
+plush(beanieHat, 0xff9270, 0, 0.069, 0, 1.21, 0.735, 1.19, new T.SphereGeometry(0.5, 32, 18))
+plush(
+  beanieHat,
+  0xe24b51,
+  0,
+  -0.061,
+  0,
+  1,
+  1,
+  0.98,
+  turned([
+    [0, -0.11],
+    [0.586, -0.11],
+    [0.623, -0.08],
+    [0.626, 0.065],
+    [0.601, 0.11],
+    [0, 0.11],
+  ]),
+)
+plush(beanieHat, cream, 0, 0.446, 0, 0.275, 0.273, 0.275)
+plush(beanieHat, gold, 0.245, -0.055, -0.567, 0.126, 0.167, 0.049, soft).rotation.y = -0.41
+trim(ears, hairBase, fringe, sideLocks, pony, capTrim, shoot, bucketHat, beanieHat)
+const shirtMesh = plush(waist, green, 0, 0.31, 0, 0.757, 0.729, 0.52, soft)
+const teeBadge = sprout(waist, -0.113, 0.368, -0.268, 0.548)
+const straps = group(waist)
+for (const s of [-1, 1]) {
+  plush(straps, 0x163155, s * 0.254, 0.398, -0.231, 0.097, 0.502, 0.111, soft, -0.122 * s)
+  plush(straps, 0x163155, s * 0.228, 0.608, -0.029, 0.112, 0.143, 0.476, soft)
+  plush(straps, 0xf4ac37, s * 0.257, 0.351, -0.29, 0.113, 0.075, 0.032, soft, -0.122 * s)
+  plush(straps, navy, s * 0.257, 0.351, -0.307, 0.062, 0.026, 0.009, soft, -0.122 * s)
+}
+plush(straps, 0xffc656, 0, 0.558, -0.159, 0.393, 0.088, 0.204, soft)
+trim(straps, teeBadge)
+const jacket = group(waist, 0, 0.304, 0)
+const jacketShell = plush(jacket, cream, 0, 0, 0, 0.811, 0.762, 0.56, soft)
+const jacketHem = plush(jacket, cream, 0, -0.326, 0, 0.786, 0.099, 0.538, soft)
+const jacketZipper = plush(jacket, 0xefa434, 0, -0.031, -0.28, 0.025, 0.541, 0.027, soft)
+const jacketCollar = plush(jacket, gold, 0, 0.258, -0.173, 0.397, 0.115, 0.235, soft)
+const jacketBadge = sprout(jacket, -0.125, 0.066, -0.289, 0.519)
+const varsityPatch = group(jacket)
+for (let j = 0; j < 4; j++)
+  plush(varsityPatch, 0xffdd94, 0, 0.166 - 0.127 * j, -0.286, 0.049, 0.049, 0.02)
+trim(jacketBadge, varsityPatch)
 const shoes = [],
   trouserMeshes = [],
   jacketCuffs = [],
   sleeveMeshes = [],
   limbs = []
-const jacket = group(waist, 0, 0.304, 0)
-// Jacket is a torso-fitting shell, not two floating front panels.
-const jacketShell = plush(jacket, 0xece4d4, 0, 0, 0, 0.8, 0.77, 0.537, soft)
-jacketShell.material = jacketShell.material.clone()
-const jacketLeft = plush(jacket, 0xece4d4, -0.2, 0, -0.254, 0.15, 0.56, 0.035, soft),
-  jacketRight = plush(jacket, 0xece4d4, 0.2, 0, -0.254, 0.15, 0.56, 0.035, soft)
-const jacketBadge = plush(jacket, 0xffc049, -0.13, 0.12, -0.279, 0.09, 0.09, 0.025, ball)
-const jacketHem = plush(jacket, 0xece4d4, 0, -0.32, -0.24, 0.65, 0.075, 0.055, soft)
-const jacketZipper = plush(jacket, 0xf3d49b, 0, 0, -0.267, 0.018, 0.48, 0.018, soft)
-const varsityPatch = plush(jacket, 0xffd47b, -0.13, 0.13, -0.279, 0.085, 0.085, 0.02, ball)
-const jacketCollar = plush(jacket, 0xece4d4, 0, 0.32, -0.22, 0.43, 0.095, 0.085, soft)
-for (let s of [-1, 1]) {
-  let arm = group(waist, s * 0.38, 0.52),
-    leg = group(body, s * 0.175, 0.8),
-    knee = group(leg, 0, -0.34)
-  const sleeve = plush(arm, mint, 0, -0.16, 0, 0.247, 0.39, 0.26, soft)
-  sleeve.material = sleeve.material.clone()
-  sleeveMeshes.push(sleeve)
-  const cuff = plush(arm, 0xf5e6c7, 0, -0.31, 0, 0.251, 0.09, 0.27, soft)
-  cuff.material = cuff.material.clone()
-  jacketCuffs.push(cuff)
-
-  const elbow = group(arm, 0, -0.315),
-    ankle = group(knee, 0, -0.36)
-  plush(elbow, skin, 0, -0.092, -0.08, 0.186, 0.21, 0.32).rotation.x = -0.56
-  plush(elbow, skin, 0, -0.157, -0.195, 0.224, 0.232, 0.228)
-  plush(elbow, skin, -s * 0.079, -0.118, -0.253, 0.094, 0.108, 0.11)
-  const trouser = plush(leg, navy, 0, -0.19, 0, 0.26, 0.42, 0.28, soft),
-    lowerTrouser = plush(knee, navy, 0, -0.18, 0, 0.22, 0.39, 0.24, soft)
-  trouserMeshes.push(trouser, lowerTrouser)
-  const shoe = plush(ankle, white, 0, 0, -0.07, 0.27, 0.18, 0.45, soft)
-  const shoeTrim = plush(ankle, red, 0, -0.064, -0.07, 0.28, 0.06, 0.46, soft)
-  const heel = plush(ankle, white, 0, -0.02, 0.13, 0.27, 0.17, 0.16, soft)
-  const toe = plush(ankle, white, 0, -0.03, -0.29, 0.29, 0.12, 0.22, ball)
-  const stripe = plush(ankle, red, 0, 0.03, -0.31, 0.19, 0.04, 0.08, soft)
-  shoes.push({ shoe, shoeTrim, heel, toe, stripe })
-
-  for (const z of [-0.18, -0.112]) plush(ankle, 0x39b7ab, 0, 0.09, z, 0.164, 0.032, 0.042, soft)
-  limbs.push({ s, arm, leg, knee, ankle, elbow })
-}
-const classicBag = group(pack)
-const backpackMesh = plush(classicBag, 0x075562, 0, 1.135, 0.3, 0.612, 0.69, 0.343, soft)
-const backpackTrim = plush(classicBag, gold, 0, 1.005, 0.482, 0.498, 0.249, 0.099, soft)
-plush(classicBag, 0x15978e, 0, 1.315, 0.453, 0.574, 0.311, 0.114, soft)
-sprout(classicBag, 0, 1.308, 0.51, 0.84)
-plush(classicBag, 0xd98239, 0, 1.057, 0.536, 0.42, 0.019, 0.018, soft)
-plush(classicBag, cream, 0.138, 1.023, 0.552, 0.041, 0.089, 0.028, soft, 0.21)
 for (const s of [-1, 1]) {
-  plush(waist, 0x18435a, s * 0.25, 0.429, -0.232, 0.074, 0.461, 0.091, soft, -0.12 * s)
-  plush(waist, gold, s * 0.249, 0.398, -0.282, 0.081, 0.049, 0.023, soft, -0.12 * s)
+  const arm = group(waist, s * 0.386, 0.518),
+    elbow = group(arm, 0, -0.315),
+    leg = group(body, s * 0.177, 0.8),
+    knee = group(leg, 0, -0.34),
+    ankle = group(knee, 0, -0.36)
+  sleeveMeshes.push(plush(arm, mint, 0, -0.114, 0, 0.273, 0.385, 0.298, soft))
+  jacketCuffs.push(plush(arm, cream, 0, -0.269, 0, 0.274, 0.085, 0.295, soft))
+  const hand = group(elbow)
+  plush(hand, skin, 0, -0.084, -0.085, 0.21, 0.226, 0.364).rotation.x = -0.61
+  plush(hand, skin, 0, -0.153, -0.213, 0.251, 0.254, 0.261)
+  plush(hand, skin, -s * 0.091, -0.108, -0.276, 0.113, 0.13, 0.117)
+  if (s === 1) {
+    plush(hand, 0x113957, 0, -0.067, -0.095, 0.238, 0.081, 0.238, tube).rotation.x = 0.96
+    plush(hand, 0xffb836, 0.096, -0.069, -0.116, 0.072, 0.15, 0.147)
+    plush(hand, 0x065568, 0.13, -0.069, -0.116, 0.021, 0.104, 0.103)
+  }
+  trouserMeshes.push(
+    plush(leg, navy, 0, -0.184, 0, 0.303, 0.422, 0.304, soft),
+    plush(knee, navy, 0, -0.155, 0, 0.243, 0.338, 0.266, soft),
+  )
+  const shoe = plush(ankle, white, 0, 0.036, -0.069, 0.298, 0.215, 0.503, soft)
+  const shoeTrim = plush(ankle, red, 0, -0.069, -0.072, 0.313, 0.074, 0.522, soft)
+  const heel = plush(ankle, red, 0, 0.046, 0.148, 0.295, 0.161, 0.108, soft)
+  const toe = plush(ankle, white, 0, 0.005, -0.275, 0.297, 0.139, 0.187, soft)
+  const stripe = plush(ankle, red, s * 0.139, 0.051, -0.063, 0.045, 0.079, 0.251, soft)
+  stripe.rotation.x = -0.38
+
+  const laces = group(ankle)
+  plush(laces, cream, 0, 0.147, 0, 0.225, 0.127, 0.235, tube)
+  plush(laces, 0xffbb3e, 0, 0.167, 0, 0.232, 0.034, 0.239, tube)
+  plush(laces, cream, 0, -0.036, -0.073, 0.314, 0.046, 0.526, soft)
+  plush(laces, cream, 0, 0.078, 0.199, 0.119, 0.054, 0.018, soft)
+  const ties = group(ankle)
+  for (let j = 0; j < 3; j++)
+    plush(ties, 0x174c60, 0, 0.15 - 0.007 * j, -0.131 - 0.052 * j, 0.186, 0.028, 0.033, ball)
+  shoes.push({ shoe, shoeTrim, heel, toe, stripe, ties })
+  trim(ties)
+  trim(laces, hand)
+  limbs.push({ s, arm, leg, knee, elbow, ankle })
 }
-beanieHat.visible = false
-const bagShapes = [group(pack, 0, 0, 0), group(pack, 0, 0, 0)]
-plush(bagShapes[0], 0x3a8ca0, 0, 1.17, 0.28, 0.54, 0.63, 0.26, oval)
-plush(bagShapes[0], 0xe3c26f, 0, 1.01, 0.42, 0.36, 0.18, 0.09, soft)
-plush(bagShapes[1], 0x668f63, 0, 1.17, 0.28, 0.6, 0.72, 0.28, soft)
-plush(bagShapes[1], 0x3e6545, 0, 1.45, 0.28, 0.49, 0.11, 0.3, soft)
-plush(bagShapes[1], 0xf3d994, 0, 0.95, 0.435, 0.44, 0.23, 0.09, soft)
-for (const bag of bagShapes) {
-  for (const side of [-1, 1])
-    plush(bag, 0x325b6a, side * 0.255, 1.21, 0.09, 0.075, 0.68, 0.12, soft, side * 0.12)
-  for (const mesh of bag.children) if (mesh.isMesh) mesh.material = mesh.material.clone()
-  bag.visible = false
+// Packs have independent silhouettes. The body and outer pocket use the saved palette.
+const bags = []
+for (let i = 0; i < 3; i++) {
+  const root = group(pack)
+  const detail = group(root)
+  const bag = plush(
+    root,
+    navy,
+    0,
+    1.121,
+    0.322,
+    [0.674, 0.655, 0.692][i],
+    [0.719, 0.75, 0.771][i],
+    0.394,
+    i === 1 ? oval : soft,
+  )
+  const pocket = plush(root, gold, 0, 1.006, 0.495, i === 1 ? 0.459 : 0.54, 0.266, 0.163, soft)
+  plush(detail, 0x432f48, 0, 1.061, 0.578, i === 1 ? 0.362 : 0.452, 0.028, 0.019, soft)
+  plush(detail, cream, -0.147, 1.023, 0.593, 0.045, 0.096, 0.026, soft, -0.21)
+  if (i === 0) {
+    plush(detail, 0x0d364a, 0, 1.275, 0.463, 0.651, 0.382, 0.152, soft)
+    plush(detail, 0x00a49c, 0, 1.293, 0.476, 0.655, 0.354, 0.154, soft)
+    sprout(detail, 0, 1.287, 0.552, 0.903)
+    for (const s of [-1, 1]) {
+      plush(detail, 0x144858, s * 0.248, 1.186, 0.526, 0.064, 0.133, 0.036, soft)
+      plush(detail, gold, s * 0.248, 1.175, 0.548, 0.074, 0.054, 0.016, soft)
+    }
+  } else if (i === 1) {
+    for (const s of [-1, 1])
+      plush(detail, 0xa8fbe5, 0.138 * s, 1.238, 0.475, 0.049, 0.263, 0.039, soft, -s * 0.53)
+    sprout(detail, 0, 1.265, 0.497, 0.74)
+  } else {
+    plush(detail, 0xffb75e, 0, 1.436, 0.34, 0.79, 0.177, 0.28, soft)
+    for (const s of [-1, 1])
+      plush(detail, 0x432f48, 0.221 * s, 1.437, 0.34, 0.086, 0.195, 0.295, soft)
+    sprout(detail, 0, 1.25, 0.516, 0.734)
+  }
+  // Bottle and elastic side pocket
+  plush(detail, 0x4bb9f2, -0.347, 1.116, 0.343, 0.152, 0.369, 0.152, tube)
+  plush(detail, cream, -0.347, 1.286, 0.343, 0.161, 0.062, 0.161, tube)
+  plush(detail, 0x114464, -0.347, 1.323, 0.343, 0.101, 0.052, 0.101, tube)
+  plush(detail, 0x12495b, -0.328, 1.001, 0.348, 0.214, 0.214, 0.233, soft)
+  plush(detail, mint, -0.328, 1.087, 0.348, 0.222, 0.038, 0.248, soft)
+  trim(detail)
+  bags.push({ root, bag, pocket })
 }
-let shadow = shape(scene, 0x764b42, 0, 0.047, 0, 1.4, 0.04, 1, oval)
-shadow.material = shadow.material.clone()
-shadow.material.transparent = true
-shadow.material.opacity = 0.33
-shadow.material.depthWrite = false
+// A little citrus charm swings from the zip, clear of the runner's right elbow.
+const charm = group(pack, 0.302, 1.185, 0.48)
+plush(charm, navy, 0.048, -0.067, 0.018, 0.028, 0.179, 0.032, oval, 0.65)
+plush(charm, 0xffa41b, 0.099, -0.171, 0.039, 0.189, 0.185, 0.14)
+plush(charm, 0x73d74e, 0.152, -0.092, 0.067, 0.106, 0.055, 0.066, oval, 0.449)
+for (const x of [0.068, 0.129]) plush(charm, 0x49243c, x, -0.172, 0.104, 0.022, 0.037, 0.018)
+trim(charm)
+const shadow = contact(scene, 0, 0, 1.9, 1.32, 0.49)
 // Persistent cosmetic progression. No gameplay advantage or leaderboard multiplier.
 const runnerLooks = [
   { name: 'Campus Teal', color: 0x1b9b8f, level: 1 },
@@ -297,25 +568,13 @@ function saveRunner() {
     localStorage.setItem('bsDashRunnerBagShape', runnerBagShape)
   } catch {}
 }
-shirtMesh.material = shirtMesh.material.clone()
-backpackMesh.material = backpackMesh.material.clone()
-backpackTrim.material = backpackTrim.material.clone()
-for (const m of [
-  jacketLeft,
-  jacketRight,
-  jacketBadge,
-  jacketHem,
-  jacketCollar,
-  ...trouserMeshes,
-  ...shoes.flatMap((x) => [x.shoe, x.shoeTrim, x.heel, x.toe, x.stripe]),
-])
-  m.material = m.material.clone()
 function applyRunnerLook() {
   const lv = runnerLevel()
   if (!runnerStyles[runnerStyle] || runnerStyles[runnerStyle].level > lv) runnerStyle = 0
   if (!runnerShoes[runnerShoe] || runnerShoes[runnerShoe].level > lv) runnerShoe = 0
   if (!runnerHats[runnerHat] || runnerHats[runnerHat].level > lv) runnerHat = 1
-  if (!runnerPants[runnerPantsChoice] || runnerPants[runnerPantsChoice].level > lv) runnerPantsChoice = 0
+  if (!runnerPants[runnerPantsChoice] || runnerPants[runnerPantsChoice].level > lv)
+    runnerPantsChoice = 0
   if (
     ![0, 1, 2].includes(runnerBagShape) ||
     (runnerBagShape === 1 && lv < 3) ||
@@ -331,7 +590,6 @@ function applyRunnerLook() {
   bucketHat.visible = runnerHat === 2
   beanieHat.visible = runnerHat === 3
   for (const m of trouserMeshes) m.material.color.setHex(runnerPants[runnerPantsChoice].color)
-  bagShapes.forEach((g, i) => (g.visible = runnerBagShape === i + 1))
   if (!runnerLooks[runnerShirt] || runnerLooks[runnerShirt].level > lv) runnerShirt = 0
   if (!runnerBags[runnerBag] || runnerBags[runnerBag].level > lv) runnerBag = 0
   shirtMesh.material.color.setHex(runnerLooks[runnerShirt].color)
@@ -339,57 +597,33 @@ function applyRunnerLook() {
     sleeve.material.color.setHex(
       runnerStyle === 2 ? 0x253f6b : runnerStyle === 1 ? 0xece4d4 : runnerLooks[runnerShirt].color,
     )
-  classicBag.visible = runnerBagShape === 0
-  backpackMesh.material.color.setHex(runnerBags[runnerBag].color)
-  backpackTrim.material.color.setHex(runnerBags[runnerBag].trim)
-  bagShapes.forEach((g, i) =>
-    g.children.forEach((m, j) => {
-      if (m.isMesh)
-        m.material.color.setHex(
-          j === 0
-            ? runnerBags[runnerBag].color
-            : j <= (i === 0 ? 1 : 2)
-              ? runnerBags[runnerBag].trim
-              : 0x325b6a,
-        )
-    }),
-  )
+  bags.forEach(({ root, bag, pocket }, i) => {
+    root.visible = i === runnerBagShape
+    bag.material.color.setHex(runnerBags[runnerBag].color)
+    pocket.material.color.setHex(runnerBags[runnerBag].trim)
+  })
   jacket.visible = runnerStyle !== 0
   jacketShell.material.color.setHex(runnerStyle === 2 ? 0x253f6b : 0xece4d4)
   jacketZipper.visible = runnerStyle === 1
   varsityPatch.visible = runnerStyle === 2
-  jacketCollar.visible = runnerStyle !== 0
   for (const cuff of jacketCuffs) {
-    cuff.visible = runnerStyle !== 0
-    cuff.material.color.setHex(runnerStyle === 2 ? 0xf2d17b : 0xece4d4)
+    cuff.material.color.setHex(runnerStyle === 2 ? 0xf2d17b : runnerStyle === 1 ? 0x3aa6ad : 0xffd15d)
   }
-  jacketLeft.material.color.setHex(runnerStyle === 2 ? 0x253f6b : 0xece4d4)
-  jacketRight.material.color.setHex(runnerStyle === 2 ? 0x253f6b : 0xece4d4)
-  jacketBadge.material.color.setHex(runnerStyle === 2 ? 0xf2d17b : 0x59b2a3)
   jacketHem.material.color.setHex(runnerStyle === 2 ? 0x253f6b : 0xece4d4)
   jacketCollar.material.color.setHex(runnerStyle === 2 ? 0xf2d17b : 0xece4d4)
   for (const pair of shoes) {
     const high = runnerShoe === 2,
       trainer = runnerShoe === 1
-    pair.shoe.scale.set(
-      high ? 0.3 : trainer ? 0.31 : 0.27,
-      high ? 0.27 : trainer ? 0.19 : 0.18,
-      trainer ? 0.51 : 0.45,
-    )
-    pair.shoeTrim.scale.set(high ? 0.31 : 0.28, high ? 0.085 : 0.06, trainer ? 0.53 : 0.46)
-    pair.heel.visible = high
+    const { color, trim } = runnerShoes[runnerShoe]
+    pair.shoe.scale.set(high ? 0.317 : 0.298, high ? 0.276 : 0.215, trainer ? 0.551 : 0.503)
+    pair.shoeTrim.scale.set(high ? 0.33 : 0.313, 0.074, trainer ? 0.562 : 0.522)
+    pair.heel.scale.y = high ? 0.22 : 0.161
     pair.toe.visible = trainer
-    pair.stripe.visible = trainer
-    pair.shoe.material.color.setHex(runnerShoes[runnerShoe].color)
-    pair.shoeTrim.material.color.setHex(runnerShoes[runnerShoe].trim)
-    pair.heel.material.color.setHex(runnerShoes[runnerShoe].color)
-    pair.toe.material.color.setHex(runnerShoes[runnerShoe].color)
-    pair.stripe.material.color.setHex(runnerShoes[runnerShoe].trim)
+    pair.ties.position.y = high ? 0.031 : 0
+    pair.ties.position.z = trainer ? -0.017 : 0
+    for (const m of [pair.shoe, pair.toe]) m.material.color.setHex(color)
+    for (const m of [pair.shoeTrim, pair.heel, pair.stripe]) m.material.color.setHex(trim)
   }
-  player.traverse((m) => {
-    if (m.isMesh && !m.isInstancedMesh && m !== face && m.material.emissive)
-      m.material.emissive.copy(m.material.color)
-  })
 }
 function earnRunnerXP() {
   const gained = Math.min(450, Math.floor(d / 12) + items * 9 + clear * 3 + (d >= 570 ? 75 : 0))

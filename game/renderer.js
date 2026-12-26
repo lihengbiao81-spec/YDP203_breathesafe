@@ -44,26 +44,36 @@ new ResizeObserver(resize).observe(app)
 resize()
 scene.background = new T.Color(0x99e1f3)
 scene.fog = new T.Fog(0xdaf3ef, 18, 73)
-scene.add(new T.HemisphereLight(0xfff9ec, 0xe6f6ee, 2.04))
-const sun = new T.DirectionalLight(0xffebca, 1.72)
-sun.position.set(-6, 10, 4)
-scene.add(sun)
+// A peach key, sky fill and a cool edge light keep small silhouettes legible.
+scene.add(new T.HemisphereLight(0xfff9ff, 0xf4daff, 1.72))
+const sun = new T.DirectionalLight(0xffead0, 2.12),
+  rim = new T.DirectionalLight(0xbdeeff, 2.1)
+sun.position.set(-7, 10, 5)
+rim.position.set(4, 3, -8)
+scene.add(sun, rim)
 const box = new T.BoxGeometry(),
   ball = new T.IcosahedronGeometry(0.5, 1),
-  cone = new T.ConeGeometry(0.6, 1, 7),
+  cone = new T.ConeGeometry(0.55, 1, 12),
   tube = new T.CylinderGeometry(0.5, 0.5, 1, 10),
   materials = {}
-const soft = new T.BoxGeometry(1, 1, 1, 4, 4, 4)
-{
-  const v = soft.attributes.position
-  for (let i = 0; i < v.count; i++) {
-    const pt = new T.Vector3().fromBufferAttribute(v, i),
-      core = pt.clone().clampScalar(-0.29, 0.29)
-    pt.sub(core).normalize().multiplyScalar(0.21).add(core)
-    v.setXYZ(i, pt.x, pt.y, pt.z)
+// Construct the normal from the rounded corner itself, including across UV seams.
+function beveled(radius, segments) {
+  const geo = new T.BoxGeometry(1, 1, 1, segments, segments, segments)
+  const { position, normal } = geo.attributes
+  const v = new T.Vector3(),
+    center = new T.Vector3()
+  for (let i = 0; i < position.count; i++) {
+    v.fromBufferAttribute(position, i)
+    center.copy(v).clampScalar(radius - 0.5, 0.5 - radius)
+    v.sub(center).normalize()
+    normal.setXYZ(i, v.x, v.y, v.z)
+    v.multiplyScalar(radius).add(center)
+    position.setXYZ(i, v.x, v.y, v.z)
   }
-  soft.computeVertexNormals()
+  return geo
 }
+const soft = beveled(0.22, 3)
+const campusMaterial = new T.MeshLambertMaterial()
 function group(p, x = 0, y = 0, z = 0) {
   let g = new T.Group()
   g.position.set(x, y, z)
@@ -71,11 +81,7 @@ function group(p, x = 0, y = 0, z = 0) {
   return g
 }
 function shape(p, c, x, y, z, w, h, d, geo = box, rz = 0) {
-  let mat = (materials[c] ??= new T.MeshStandardMaterial({
-    color: c,
-    flatShading: true,
-    roughness: 0.93,
-  }))
+  let mat = (materials[c] ??= new T.MeshLambertMaterial({ color: c }))
   let m = new T.Mesh(geo, mat)
   m.scale.set(w, h, d)
   m.position.set(x, y, z)
@@ -83,7 +89,8 @@ function shape(p, c, x, y, z, w, h, d, geo = box, rz = 0) {
   p.add(m)
   return m
 }
-function batch(p) {
+const roadside = []
+function batch(p, scrolls = false) {
   p.updateWorldMatrix(true, true)
   let inv = p.matrixWorld.clone().invert(),
     sets = new Map()
@@ -95,15 +102,22 @@ function batch(p) {
   })
   p.clear()
   for (let [geo, arr] of sets) {
-    let m = new T.InstancedMesh(
-      geo,
-      materials.white ?? new T.MeshStandardMaterial({ flatShading: true }),
-      arr.length,
-    )
+    const clip = scrolls && arr.length >= 20
+    if (clip) arr.sort((a, b) => a.matrixWorld.elements[14] - b.matrixWorld.elements[14])
+    let m = new T.InstancedMesh(geo, campusMaterial, arr.length)
     arr.forEach((a, i) => {
       m.setMatrixAt(i, inv.clone().multiply(a.matrixWorld))
       m.setColorAt(i, a.material.color)
     })
+    // The repeating street translates up to 30 m. Draw only the prefix
+    // ahead of the camera, with a 10 m margin for large buildings.
+    if (clip) {
+      const counts = Array.from(
+        { length: 6 },
+        (_, band) => arr.filter((o) => o.matrixWorld.elements[14] <= -band * 5).length,
+      )
+      roadside.push({ mesh: m, counts })
+    }
     p.add(m)
   }
 }
@@ -114,22 +128,74 @@ const navy = 0x11374b,
   gold = 0xffc049,
   red = 0xee6244,
   white = 0xffffff
+// Shared placards and contact shadows avoid per-object texture uploads.
+const signsCache = new Map()
 function sign(p, t, x, y, z, w, c = '#105061') {
-  let a = document.createElement('canvas')
-  a.width = 512
-  a.height = 96
-  let b = a.getContext('2d')
-  b.fillStyle = c
-  b.fillRect(0, 0, 512, 96)
-  b.fillStyle = 'white'
-  b.font = 'bold 48px sans-serif'
-  b.textAlign = 'center'
-  b.fillText(t, 256, 66, 480)
-  let tex = new T.CanvasTexture(a)
-  tex.colorSpace = T.SRGBColorSpace
-  let m = new T.Mesh(new T.PlaneGeometry(w, (w * 96) / 512), new T.MeshBasicMaterial({ map: tex }))
-  p.add(m)
+  const id = t + c
+  if (!signsCache.has(id)) {
+    const a = document.createElement('canvas')
+    a.width = 512
+    a.height = 128
+    const b = a.getContext('2d')
+    for (const [pad, fill] of [
+      [0, '#1b344b'],
+      [6, '#fff9dc'],
+      [12, c],
+    ]) {
+      b.fillStyle = fill
+      b.beginPath()
+      b.roundRect(pad, pad, 512 - 2 * pad, 128 - 2 * pad, 42 - pad)
+      b.fill()
+    }
+    b.fillStyle = 'white'
+    b.font = '900 68px sans-serif'
+    b.textAlign = 'center'
+    b.textBaseline = 'middle'
+    b.fillText(t, 256, 68, 389)
+    for (const x of [28, 484]) {
+      b.beginPath()
+      b.arc(x, 64, 7, 0, Math.PI * 2)
+      b.fill()
+    }
+    const tex = new T.CanvasTexture(a)
+    tex.colorSpace = T.SRGBColorSpace
+    signsCache.set(id, new T.MeshBasicMaterial({ map: tex, alphaTest: 0.4 }))
+  }
+  const m = new T.Mesh(placard, signsCache.get(id))
+  m.scale.set(w, w * 0.25, 1)
   m.position.set(x, y, z)
+  p.add(m)
+  return m
+}
+const placard = new T.PlaneGeometry()
+const shadeMap = (() => {
+  const a = document.createElement('canvas')
+  a.width = a.height = 128
+  const ctx = a.getContext('2d')
+  const shade = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  shade.addColorStop(0, '#fff')
+  shade.addColorStop(0.52, '#ffffffb0')
+  shade.addColorStop(0.85, '#ffffff2c')
+  shade.addColorStop(1, '#ffffff00')
+  ctx.fillStyle = shade
+  ctx.fillRect(0, 0, 128, 128)
+  return new T.CanvasTexture(a)
+})()
+function contact(p, x, z, w, depth, opacity = 0.35) {
+  const m = new T.Mesh(
+    placard,
+    new T.MeshBasicMaterial({
+      map: shadeMap,
+      color: 0x502740,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+    }),
+  )
+  m.rotation.x = -Math.PI / 2
+  m.scale.set(w, depth, 1)
+  m.position.set(x, 0.033, z)
+  p.add(m)
   return m
 }
 const street = group(scene),
