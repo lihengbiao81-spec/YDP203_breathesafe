@@ -68,6 +68,8 @@ page('game/', {
   ),
 })
 writeFileSync('public/game/runners.webp', Buffer.from(read('game/campus.b64'), 'base64'))
+for (const file of ['courtyard-39d26525.mp3', 'nightline-7f262174.mp3'])
+  writeFileSync('public/game/' + file, readFileSync('game/' + file))
 mkdirSync('public/assets', { recursive: true })
 for (const file of ['communication.webp', 'sejahtera.webp', 'instagram.jpg']) {
   writeFileSync('public/assets/' + file, Buffer.from(read('assets/' + file + '.b64'), 'base64'))

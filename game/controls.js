@@ -31,7 +31,7 @@ function start() {
   player.position.set(0, 0, 0)
   if (endless) beginEndless()
   else newCourse()
-  offset = 0
+  beginRunMusic()
   soundOn(!muted)
   ui('run')
   toast(indoor ? 'High API · Indoor route' : 'Collect the gold rings', 2.5)

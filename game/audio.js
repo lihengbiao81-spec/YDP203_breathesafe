@@ -1,68 +1,67 @@
-function compose() {
-  const rate = 22050,
-    N = rate * 32,
-    buf = audio.createBuffer(1, N, rate),
-    out = buf.getChannelData(0),
-    tau = 2 * Math.PI
-  function play(t, m, d, v, type = 'keys') {
-    const hz = 440 * 2 ** ((m - 69) / 12),
-      start = Math.round(t * rate)
-    let prev = 0
-    for (let i = 0; i < rate * d; i++) {
-      const a = i / rate,
-        u = a / d,
-        x = tau * hz * a,
-        noise = Math.random() * 2 - 1
-      let wave =
-        type === 'kick'
-          ? Math.sin(tau * (53 * a + 2 * (1 - Math.exp(-60 * a))))
-          : type === 'hat'
-            ? (noise - prev) * 0.6
-            : type === 'snare'
-              ? noise * 0.72 + 0.28 * Math.sin(x)
-              : Math.sin(x + 0.35 * Math.sin(2 * x) * (1 - u)) + 0.19 * Math.sin(2 * x)
-      prev = noise
-      const val = v * wave * Math.min(1, a / 0.006) * (1 - u) ** 2
-      out[(start + i) % N] += val
-      if (type === 'lead') out[(start + i + Math.round(0.375 * rate)) % N] += val * 0.23
+// Each score has 180 ms of matching audio on either side of its musical loop.
+// The extra audio keeps MP3 delay and decoder padding outside the repeat.
+const loopMargin = 0.18
+const courtyard = {
+  url: 'courtyard-39d26525.mp3',
+  length: 90.636,
+  // Flute, guitar break, full ensemble, then the quieter second theme.
+  cues: [0, 14.56, 65.24, 39.59],
+  nextCue: 0,
+}
+const nightline = {
+  url: 'nightline-7f262174.mp3',
+  length: 93.652,
+  // Riff, synth response, drum return, then the ascending bridge.
+  cues: [0, 23.42, 59.63, 35.13],
+  nextCue: 0,
+}
+function beginRunMusic() {
+  const score = endless ? nightline : courtyard
+  offset = score.cues[score.nextCue]
+  score.nextCue = (score.nextCue + 1) % score.cues.length
+}
+
+// Load only the selected mode on the instructions screen. Never block start()
+// on a network request or run a score-generation loop on the render thread.
+function prepareRunMusic() {
+  const score = endless ? nightline : courtyard
+  if (song?.score === score) return song.buffer
+  song?.controller.abort()
+  const job = { score, controller: new AbortController() }
+  song = job
+  loadRunMusic(job)
+}
+async function loadRunMusic(job) {
+  const { score, controller } = job
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (job !== song) return
+    try {
+      const response = await fetch(score.url, { signal: controller.signal })
+      if (!response.ok) throw Error('Unavailable score')
+      const bytes = await response.arrayBuffer()
+      if (job !== song) return
+      // Decode at the master sample rate. Retain one stereo buffer (~23 MB)
+      // even on phones with high-rate output devices.
+      const decoder = window.OfflineAudioContext ? new OfflineAudioContext(2, 1, 32000) : audio
+      const buffer = await decoder.decodeAudioData(bytes)
+      if (job !== song) return
+      if (buffer.duration < score.length + loopMargin) throw Error('Incomplete score')
+      job.buffer = buffer
+      break
+    } catch {
+      if (job !== song) return
+      if (attempt || !sfx || document.hidden || !['guide', 'run'].includes(mode)) {
+        // A later unmute, resume or new attempt may retry. Effects work independently.
+        song = null
+        return
+      }
+      await new Promise((resolve) => setTimeout(resolve, 900))
     }
   }
-  const chords = [
-    [50, 66, 69, 73],
-    [45, 64, 69, 71],
-    [47, 62, 66, 69],
-    [43, 62, 66, 71],
-  ]
-  const hooks = [
-    [78, 81, 85, 83, 81],
-    [76, 81, 83, 85, 81],
-    [78, 74, 78, 81, 83],
-    [86, 83, 81, 78, 76],
-    [81, 85, 90, 88, 85],
-    [83, 81, 76, 81, 85],
-    [86, 85, 81, 78, 74],
-    [71, 74, 78, 76, 73],
-  ]
-  hooks.concat(hooks.map((a, i) => [a[2], a[1], a[0], a[4], a[3]])).forEach((notes, i) => {
-    const t = i * 2,
-      [root, ...ch] = chords[i % 4]
-    for (let j = 0; j < 8; j++) play(t + j * 0.25, 0, 0.075, j % 2 ? 0.045 : 0.022, 'hat')
-    for (let j of [0, 1, i % 2 ? 1.75 : 0.75]) play(t + j, 0, 0.24, 0.28, 'kick')
-    for (let j of [0.5, 1.5]) play(t + j, 52, 0.16, 0.13, 'snare')
-    ;[0, 0.375, 1, 1.375].forEach((a, k) => play(t + a, root - 12 + [0, 7, 0, 12][k], 0.35, 0.15))
-    for (let a of [0.25, 0.875, 1.5]) for (let m of ch) play(t + a, m, 0.31, 0.043)
-    notes.forEach((m, k) =>
-      play(
-        t + (i % 2 ? [0, 0.375, 0.75, 1.25, 1.625] : [0, 0.25, 0.625, 1, 1.5])[k],
-        i >= 8 ? m - 12 : m,
-        k === 4 ? 0.58 : 0.39,
-        i >= 8 ? 0.069 : 0.08,
-        'lead',
-      ),
-    )
-  })
-  return buf
+  // The player may have paused, muted, switched modes or left during decoding.
+  if (job === song && mode === 'run') syncMusic()
 }
+
 // Two original, distinct, seamless instrumental loops generated locally with Web Audio.
 function composeAmbient(kind) {
   const rate = 22050,
@@ -137,54 +136,58 @@ function composeAmbient(kind) {
   return buffer
 }
 function syncMusic() {
+  if (mode === 'guide' && !muted && !document.hidden) prepareRunMusic()
+  if (song && !song.buffer && (muted || !['guide', 'run', 'paused'].includes(mode))) {
+    song.controller.abort()
+    song = null
+  }
   if (!audio) return
-  if (fx)
-    fx.gain.setTargetAtTime(
-      sfx && !document.hidden && mode !== 'paused' ? 1 : 0,
-      audio.currentTime,
-      0.01,
-    )
-  const wanted =
-    sfx && !document.hidden
-      ? mode === 'run'
-        ? 'run'
-        : mode === 'menu'
-          ? 'menu'
-          : mode === 'locker'
-            ? 'locker'
-            : ''
-      : ''
+  const audible = sfx && !document.hidden
+  if (fx) fx.gain.setTargetAtTime(audible && mode !== 'paused' ? 1 : 0, audio.currentTime, 0.01)
+  const wanted = audible && ['run', 'menu', 'locker'].includes(mode) ? mode : ''
   if (source && musicTrack !== wanted) {
     const now = audio.currentTime
-    if (musicTrack === 'run') offset = (offset + now - began) % song.duration
+    if (musicTrack === 'run') offset = (offset + now - began) % (source.loopEnd - source.loopStart)
+    const level = bus.gain.value
     bus.gain.cancelScheduledValues(now)
-    bus.gain.setTargetAtTime(0, now, 0.035)
-    source.stop(now + 0.22)
-    source = null
+    bus.gain.setValueAtTime(level, now)
+    bus.gain.linearRampToValueAtTime(0, now + 0.045)
+    source.stop(now + 0.05)
+    source = bus = null
     musicTrack = ''
   }
-  if (wanted && !source) {
-    const track =
-      wanted === 'run'
-        ? (song ??= compose())
-        : wanted === 'menu'
-          ? (menuSong ??= composeAmbient('menu'))
-          : (lockerSong ??= composeAmbient('locker'))
-    source = audio.createBufferSource()
-    source.buffer = track
-    source.loop = true
-    bus = audio.createGain()
-    bus.gain.value = 0
-    source.connect(bus)
-    bus.connect(audio.destination)
-    began = audio.currentTime
-    source.start(began, wanted === 'run' ? offset : 0)
-    bus.gain.linearRampToValueAtTime(
-      wanted === 'run' ? 0.34 : wanted === 'menu' ? 0.19 : 0.16,
-      began + 0.24,
-    )
-    musicTrack = wanted
+  if (!wanted || source) return
+  const running = wanted === 'run'
+  const track = running
+    ? prepareRunMusic()
+    : wanted === 'menu'
+      ? (menuSong ??= composeAmbient('menu'))
+      : (lockerSong ??= composeAmbient('locker'))
+  if (!track) return
+  const node = audio.createBufferSource()
+  const gain = audio.createGain()
+  node.buffer = track
+  node.loop = true
+  if (running) {
+    node.loopStart = loopMargin
+    node.loopEnd = loopMargin + song.score.length
   }
+  node.onended = () => {
+    node.disconnect()
+    gain.disconnect()
+  }
+  node.connect(gain)
+  gain.connect(audio.destination)
+  began = audio.currentTime
+  gain.gain.setValueAtTime(0, began)
+  gain.gain.linearRampToValueAtTime(
+    running ? 0.25 : wanted === 'menu' ? 0.19 : 0.16,
+    began + (running ? 0.04 : 0.24),
+  )
+  node.start(began, running ? loopMargin + offset : 0)
+  source = node
+  bus = gain
+  musicTrack = wanted
 }
 function soundOn(enable) {
   try {
