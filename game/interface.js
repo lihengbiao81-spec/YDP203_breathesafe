@@ -17,6 +17,7 @@ function btn(label, fn, main = false) {
   return b
 }
 function ui(next, html = '') {
+  if (mode === 'locker' && next !== 'locker') leaveLocker()
   if (mode === 'run' && panel.animate && (next === 'lost' || next === 'result') && !gentle.matches)
     panel.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], {
       duration: next === 'lost' ? 420 : 780,

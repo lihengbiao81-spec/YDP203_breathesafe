@@ -372,9 +372,10 @@ function resetRig() {
   }
   originals.length = rig.length = 0
 }
-function applyRunnerLook() {
+function applyRunnerLook(tryOn = false) {
   resetRig()
-  const lv = runnerLevel()
+  // A locked item may be viewed in the wardrobe, never saved or used in a run.
+  const lv = tryOn === true && mode === 'locker' ? 20 : runnerLevel()
   if (!runnerStyles[runnerStyle] || runnerStyles[runnerStyle].level > lv) runnerStyle = 0
   if (!runnerShoes[runnerShoe] || runnerShoes[runnerShoe].level > lv) runnerShoe = 0
   if (!runnerHats[runnerHat] || runnerHats[runnerHat].level > lv) runnerHat = 1

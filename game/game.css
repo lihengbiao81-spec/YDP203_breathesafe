@@ -366,79 +366,6 @@ nav b {
   box-shadow: none;
 }
 
-/* Compact runner menu: gameplay remains primary; customization expands in place. */
-#panel:has(#lockerToggle) {
-  padding: 14px 16px;
-  max-height: calc(100% - 110px);
-}
-#panel:has(#lockerToggle) .tag {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-}
-#panel:has(#lockerToggle) #runnerSelect {
-  gap: 8px;
-  margin: 6px 0;
-}
-#panel:has(#lockerToggle) #runnerSelect button {
-  padding: 9px 8px;
-  margin: 0;
-  border-radius: 14px;
-}
-#panel:has(#lockerToggle) #lockerToggle {
-  background: #e7f5f0;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 10px 13px;
-  border-radius: 14px;
-  margin: 6px 0;
-}
-#panel:has(#lockerToggle) #runnerLocker {
-  background: #e9f8f4;
-  border-radius: 14px;
-  padding: 10px;
-  margin: 4px 0 9px;
-  font-size: 12px;
-}
-#panel:has(#lockerToggle) #runnerLocker[hidden] {
-  display: none;
-}
-#panel:has(#lockerToggle) #runnerLocker .row {
-  gap: 7px;
-  margin-top: 6px;
-}
-#panel:has(#lockerToggle) #runnerLocker button {
-  padding: 8px 5px;
-  font-size: 12px;
-  margin: 0;
-  border-radius: 12px;
-}
-#panel:has(#lockerToggle) #runnerUnlock {
-  font-size: 11px;
-  line-height: 1.35;
-  margin-top: 6px;
-  color: #476b70;
-}
-#panel:has(#lockerToggle) .dailyBtn,
-#panel:has(#lockerToggle) > button:not(#lockerToggle) {
-  padding: 12px 13px;
-  margin: 5px 0;
-  border-radius: 17px;
-  font-size: 15px;
-}
-#panel:has(#lockerToggle) .dailyBtn small {
-  font-size: 11px;
-}
-@media (max-height: 740px) {
-  #panel:has(#lockerToggle) {
-    max-height: calc(100% - 105px);
-    padding: 11px 14px;
-  }
-  #panel:has(#lockerToggle) > button:not(#lockerToggle) {
-    padding: 9px 11px;
-  }
-}
-
 /* Character-first menu: wardrobe is opened by tapping the 3D runner. */
 #panel:has(#runnerOpen) {
   padding: 13px 15px;
@@ -460,194 +387,6 @@ nav b {
 #panel:has(#runnerOpen) .dailyBtn small {
   font-size: 11px;
 }
-#panel:has(#runnerLocker) {
-  padding: 13px 15px;
-  max-height: calc(100% - 95px);
-}
-#panel:has(#runnerLocker) #runnerLocker {
-  background: #e9f8f4;
-  border-radius: 14px;
-  padding: 10px;
-  margin: 8px 0;
-  font-size: 12px;
-}
-#panel:has(#runnerLocker) #runnerLocker .row {
-  gap: 7px;
-  margin: 6px 0;
-}
-#panel:has(#runnerLocker) #runnerLocker button {
-  padding: 9px 5px;
-  margin: 0;
-  font-size: 12px;
-  border-radius: 12px;
-}
-#panel:has(#runnerLocker) #runnerSelect button {
-  padding: 9px;
-  margin: 4px 0;
-}
-#panel:has(#runnerLocker) #runnerUnlock {
-  font-size: 11px;
-  line-height: 1.35;
-  margin-top: 5px;
-}
-#panel:has(#runnerLocker) > button {
-  padding: 10px;
-  margin: 5px 0;
-}
-
-/* Wardrobe preview: large live 3D runner above a compact bottom tray. */
-#panel:has(#runnerLocker) {
-  bottom: max(8px, env(safe-area-inset-bottom));
-  max-height: 47%;
-  overflow: auto;
-  padding: 11px 13px;
-  border-radius: 21px;
-}
-#panel:has(#runnerLocker) h2 {
-  display: none;
-}
-#panel:has(#runnerLocker) #runnerLocker {
-  padding: 6px 9px;
-  margin: 4px 0;
-}
-#panel:has(#runnerLocker) #runnerSelect {
-  gap: 6px;
-}
-#panel:has(#runnerLocker) #runnerSelect button {
-  padding: 7px;
-  margin: 2px 0;
-}
-#panel:has(#runnerLocker) #runnerLocker .row {
-  margin: 4px 0;
-}
-#panel:has(#runnerLocker) #runnerLocker button {
-  padding: 7px 4px;
-}
-#panel:has(#runnerLocker) #runnerUnlock {
-  display: none;
-}
-#panel:has(#runnerLocker) > button {
-  padding: 9px;
-  margin: 3px 0;
-}
-
-/* Wardrobe: reserve the upper viewport for the live character, not the form. */
-#panel:has(#runnerLocker) {
-  left: 3%;
-  width: 94%;
-  bottom: max(7px, env(safe-area-inset-bottom));
-  max-height: 34dvh;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 9px 12px;
-  border-radius: 18px;
-}
-#panel:has(#runnerLocker) .tag {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  margin: 0 0 3px;
-}
-#panel:has(#runnerLocker) h2 {
-  display: none;
-}
-#panel:has(#runnerLocker) #runnerSelect {
-  gap: 6px;
-  margin: 2px 0;
-}
-#panel:has(#runnerLocker) #runnerSelect button {
-  font-size: 12px;
-  padding: 6px;
-  margin: 0;
-}
-#panel:has(#runnerLocker) #runnerLocker {
-  padding: 5px 7px;
-  margin: 3px 0;
-  border-radius: 10px;
-}
-#panel:has(#runnerLocker) #runnerProgress {
-  font-size: 11px;
-  line-height: 1.2;
-}
-#panel:has(#runnerLocker) #runnerLocker .row {
-  margin: 3px 0;
-  gap: 5px;
-}
-#panel:has(#runnerLocker) #runnerLocker button {
-  font-size: 11px;
-  padding: 7px 3px;
-  min-height: 32px;
-  margin: 0;
-}
-#panel:has(#runnerLocker) #runnerUnlock {
-  display: none;
-}
-#panel:has(#runnerLocker) > button {
-  font-size: 13px;
-  padding: 7px;
-  margin: 3px 0 0;
-  min-height: 34px;
-}
-@media (max-height: 700px) {
-  #panel:has(#runnerLocker) {
-    max-height: 39dvh;
-  }
-}
-
-#panel:has(#runnerLocker) #runnerViewHint {
-  text-align: center;
-  font-size: 10px;
-  color: #42646a;
-  padding: 3px 0 0;
-}
-#panel:has(#runnerLocker) #runnerLocker button:active {
-  transform: scale(0.97);
-}
-
-/* Wardrobe: compact controls below a clear character preview. */
-#panel:has(#runnerLocker) {
-  max-height: min(34dvh, 315px);
-  bottom: max(8px, env(safe-area-inset-bottom));
-  overscroll-behavior: contain;
-  box-shadow: 0 10px 35px #092e3850;
-}
-#panel:has(#runnerLocker) #runnerLocker {
-  background: #e9f8f4;
-}
-#panel:has(#runnerLocker) #runnerLocker button {
-  min-height: 34px;
-}
-@media (max-height: 650px) {
-  #panel:has(#runnerLocker) {
-    max-height: 38dvh;
-  }
-}
-
-/* Mobile locker: reserve the upper canvas for a complete character and keep actions reachable. */
-#panel:has(#runnerLocker) {
-  max-height: min(48dvh, 290px);
-  padding: 8px 11px 10px;
-  bottom: max(6px, env(safe-area-inset-bottom));
-  scrollbar-width: thin;
-}
-#panel:has(#runnerLocker) #runnerLocker {
-  padding: 4px 6px;
-  margin: 2px 0;
-}
-#panel:has(#runnerLocker) #runnerLocker .row {
-  margin: 2px 0;
-}
-#panel:has(#runnerLocker) #runnerLocker button {
-  min-height: 30px;
-  padding: 5px 3px;
-}
-#panel:has(#runnerLocker) > button {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin-top: 4px;
-  box-shadow: 0 -5px 10px #f7fffc;
-}
-
 /* Leave room for the full model and its ground shadow on short screens. */
 @media (max-height: 740px) {
   #panel:has(#runnerOpen) {
@@ -672,5 +411,773 @@ nav b {
   nav > * {
     font-size: 12px;
     padding-inline: 9px;
+  }
+}
+
+/* The wardrobe fills the screen, independently of the narrow race camera. */
+main.dressing {
+  max-width: none;
+  color: #334e51;
+  background: #fff5f3;
+  font-family: 'Trebuchet MS', ui-rounded, 'Avenir Next', system-ui, sans-serif;
+}
+.dressing > nav {
+  display: none;
+}
+.dressing #panel {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  transform: none;
+  background:
+    radial-gradient(circle at 54% 40%, #fffdf3, transparent 51%),
+    linear-gradient(127deg, #fff5eb, #fff6f7 78%, #fff4e4);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  isolation: isolate;
+  overflow: hidden;
+}
+.dressing #panel::before,
+.dressing #panel::after,
+#runnerLocker::before,
+#runnerLocker::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.dressing #panel::before {
+  background:
+    radial-gradient(ellipse, #fff8e6 16%, transparent 18%) 0 0 / 20px 20px,
+    #ffe99c;
+  inset: 0;
+  clip-path: polygon(0 0, 23% 0, 0 32%, 0 0, 100% 0, 100% 63%, 74% 100%, 100% 100%, 100% 0);
+  opacity: 0.75;
+}
+.dressing #panel::after {
+  inset: 0;
+  background: repeating-linear-gradient(-50deg, #bbebd9 0 7px, #d8f5e8 7px 13px);
+  clip-path: polygon(0 61%, 20% 100%, 0 100%);
+  opacity: 0.72;
+}
+#runnerLocker::before {
+  inset: 0;
+  background: repeating-linear-gradient(48deg, #ffd8df 0 4px, #ffe9ef 4px 10px);
+  clip-path: polygon(74% 0, 100% 0, 100% 26%);
+}
+#runnerLocker::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse, #fffaf1 16%, transparent 21%) 0 0 /18px 18px,
+    #bce9e4;
+  clip-path: polygon(100% 64%, 100% 97%, 91% 100%);
+}
+#runnerLocker {
+  --teal: #00897e;
+  display: grid;
+  height: 100%;
+  width: 100%;
+  max-width: min(1440px, 159dvh);
+  margin: auto;
+  padding: max(11px, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left));
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#panel #runnerLocker button {
+  padding: 0;
+  margin: 0;
+  width: auto;
+  min-width: 0;
+  border-radius: 100px;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  font-weight: 800;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+#runnerLocker button:focus-visible {
+  outline: 3px solid #299bb7;
+  outline-offset: 1px;
+}
+#runnerLocker button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+#runnerLocker svg {
+  flex-shrink: 0;
+  overflow: visible;
+  display: block;
+  pointer-events: none;
+}
+.closetHeader {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0 5px;
+  height: clamp(78px, 12dvh, 110px);
+}
+.closetHeader h2 {
+  color: #106561;
+  font-size: clamp(25px, 2.8vw, 40px);
+  font-weight: 1000;
+  line-height: 1;
+  text-shadow: 0 3px white;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.055em;
+  margin: 0 auto 0 0;
+}
+.closetHeader h2 svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: #008d83;
+  transform: rotate(-13deg);
+}
+#runnerProgress {
+  color: #42635d;
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.16;
+  padding: 5px 15px;
+  background: #fffefaed;
+  border-radius: 25px;
+}
+#runnerProgress b {
+  font-weight: 900;
+}
+#runnerProgress span {
+  font-size: 11px;
+  color: #56736f;
+}
+#runnerProgress svg {
+  grid-row: 1/3;
+  color: #f5b12f;
+  filter: drop-shadow(0 2px 0 #e39238);
+  transform: rotate(-13deg);
+}
+#panel #runnerLocker #closetSound,
+#panel #runnerLocker #fullView {
+  width: 40px;
+  height: 40px;
+  color: #17766d;
+  background: #fffcf4ed;
+  box-shadow: 0 3px #90535a17;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+#closetSound svg {
+  width: 19px;
+  height: 19px;
+}
+#closetTabs {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 999px;
+  background: #c4ece3;
+  box-shadow: 0 4px #6da2a02b;
+}
+#panel #runnerLocker #closetTabs button {
+  width: clamp(45px, 4.7vw, 66px);
+  aspect-ratio: 1.1;
+  color: #468980;
+  background: #c4ece3;
+  position: relative;
+}
+#panel #runnerLocker #closetTabs button::before {
+  content: '';
+  position: absolute;
+  inset: -4% 0;
+  border-radius: 55%;
+  background: inherit;
+}
+#closetTabs svg {
+  z-index: 1;
+  width: 50%;
+  height: 55%;
+}
+#closetTabs span {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  transform: translateX(-50%);
+  color: white;
+  background: #127ea0;
+  padding: 4px 11px 5px;
+  font-size: clamp(12px, 1.2vw, 15px);
+  border-radius: 18px;
+  white-space: nowrap;
+  line-height: 1.02;
+  z-index: 3;
+}
+#closetTabs span:after,
+#pieceName:before {
+  position: absolute;
+  content: '';
+  height: 9px;
+  width: 9px;
+  bottom: -3px;
+  left: calc(50% - 5px);
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+#panel #runnerLocker #closetTabs [aria-pressed='true'] {
+  color: #0c8aad;
+  background: #eafff7;
+  box-shadow: 0 2px 4px #1e61542b;
+  z-index: 2;
+}
+#closetTabs [aria-pressed='true'] span {
+  display: block;
+}
+#catalog {
+  display: grid;
+  min-height: 0;
+  padding: clamp(8px, 2dvh, 24px) 0 4px;
+  grid-template-columns: repeat(6, 1fr) minmax(0, 4.8fr) repeat(6, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+.rack {
+  display: contents;
+}
+#studio {
+  grid-area: 1/7/5/8;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5dvh, 16px);
+  align-self: stretch;
+  padding: 0 4%;
+}
+#runnerSelect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #506662;
+  font-size: clamp(13px, 1.5vw, 20px);
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: clamp(4px, 1vw, 18px);
+}
+#runnerName {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+#panel #runnerLocker #runnerSelect button {
+  color: var(--teal);
+  width: 36px;
+  height: 36px;
+  background: #ffffffb8;
+  box-shadow: 0 2px #007c791f;
+}
+#runnerSelect svg {
+  width: 20px;
+  height: 20px;
+}
+#paper {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  max-height: min(42vw, 540px);
+  aspect-ratio: 0.69;
+  border-radius: 5px;
+  background: #ffed96;
+  transform: rotate(-2deg);
+  box-shadow:
+    5px 8px #ead9e5,
+    0 9px 15px #c9818117;
+}
+#paper::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: -1%;
+  left: -4%;
+  width: 29%;
+  height: 7%;
+  transform: rotate(-21deg);
+  background: repeating-linear-gradient(45deg, #88dcca 0 6px, #b2eddb 6px 11px);
+  opacity: 0.86;
+  clip-path: polygon(2% 0, 100% 0, 98% 30%, 100% 67%, 98% 100%, 0 100%, 2% 65%, 0 30%);
+}
+#fitting {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+#fitting canvas {
+  z-index: 0;
+}
+#panel #runnerLocker #fullView {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 33px;
+  height: 33px;
+  background: #ffffffe0;
+  box-shadow: none;
+}
+#fullView svg {
+  width: 18px;
+  height: 18px;
+}
+#pieceName {
+  flex-shrink: 0;
+  position: relative;
+  max-width: 110%;
+  text-align: center;
+  color: white;
+  background: var(--teal);
+  border-radius: 22px;
+  padding: 7px 14px;
+  box-shadow: 0 3px #16645a2e;
+  font-size: clamp(12px, 1.4vw, 17px);
+  line-height: 1.1;
+  font-weight: 850;
+}
+#pieceName:before {
+  top: -3px;
+  bottom: auto;
+}
+#pieceName.trying {
+  background: #98502b;
+}
+#panel #runnerLocker .piece {
+  grid-column: span 2;
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 20%;
+}
+#panel #runnerLocker #leftRack .piece:nth-child(n + 7),
+#panel #runnerLocker #rightRack .piece:nth-child(-n + 4) {
+  grid-column: span 3;
+}
+.garment {
+  position: relative;
+  width: auto;
+  height: 90%;
+  aspect-ratio: 1;
+  max-width: 92%;
+  max-height: clamp(60px, 10.3vw, 153px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.15s ease;
+}
+.garment > svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 4px 1px #7e645529);
+}
+.garment:before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  transform: scale(0.6);
+  transition: transform 0.16s;
+}
+.piece.current .garment:before {
+  background: #bfeade9e;
+  outline: 2px dashed white;
+  outline-offset: -5px;
+  transform: scale(1.04);
+}
+.piece.current .garment {
+  transform: rotate(-5deg);
+}
+.garment .check,
+.garment .lock {
+  position: absolute;
+  right: 1%;
+  top: 2%;
+  width: clamp(20px, 2.35vw, 31px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 1.5px 2px #6a535228;
+}
+.garment .check {
+  display: none;
+  background: #009e91;
+  color: white;
+  border: 2px solid white;
+}
+.garment .lock {
+  width: clamp(16px, 1.7vw, 23px);
+  background: #fffaf3eb;
+  color: #947766;
+  top: auto;
+  bottom: 7%;
+  right: 6%;
+}
+.piece[aria-pressed='true'] .check {
+  display: grid;
+}
+.garment .lock svg,
+.garment .check svg {
+  width: 74%;
+  height: auto;
+}
+#catalog.filtered {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 45%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.filtered #studio {
+  grid-area: 1/2/2/3;
+}
+.filtered .rack {
+  display: flex;
+  height: 100%;
+  flex-flow: column wrap;
+  align-items: center;
+  justify-content: space-evenly;
+}
+#panel #runnerLocker .filtered .piece {
+  flex: 1 1 0%;
+  max-height: min(21vw, 28dvh);
+}
+.filtered .garment {
+  max-height: min(18vw, 26dvh);
+}
+#lockerInfo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #61736d;
+  flex-wrap: wrap;
+  width: 100%;
+  height: clamp(47px, 7.6dvh, 70px);
+  gap: 0 14px;
+  font-size: clamp(13px, 1.3vw, 16px);
+  line-height: 1.12;
+}
+#fitHint {
+  white-space: nowrap;
+}
+#fitHint svg {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+#lockNote {
+  color: #984924;
+  font-size: clamp(12px, 1.3vw, 16px);
+  font-weight: 800;
+}
+#dyes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#panel #runnerLocker #dyes button {
+  background: var(--dye);
+  width: 34px;
+  height: 34px;
+  color: white;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px #ab928870;
+}
+#dyes button svg {
+  width: 17px;
+}
+#dyes button[aria-pressed='false'] svg:not(:has(rect)) {
+  visibility: hidden;
+}
+#dyes button.current {
+  outline: 2px solid #109085;
+  outline-offset: 2px;
+}
+#closetActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.5vw, 45px);
+}
+#panel #runnerLocker #closetActions button {
+  display: flex;
+  gap: 6px;
+  font-size: clamp(13px, 1.5vw, 19px);
+  color: #4d5857;
+  min-height: 44px;
+}
+#panel #runnerLocker #closetActions svg {
+  width: 1.55em;
+  height: 1.55em;
+  padding: 4px;
+  background: #536461;
+  color: white;
+  border-radius: 50%;
+}
+#panel #runnerLocker #closetActions #doneLook {
+  padding: 0 22px;
+  color: white;
+  background: var(--teal);
+  box-shadow: 0 4px #00675e;
+}
+#panel #runnerLocker #doneLook svg {
+  background: white;
+  color: var(--teal);
+}
+@media (hover: hover) {
+  .piece:hover .garment {
+    transform: translateY(-4px) scale(1.07) rotate(-4deg);
+  }
+  #runnerLocker button:enabled:hover {
+    filter: brightness(1.04);
+  }
+}
+@media (max-width: 850px) and (orientation: portrait), (max-aspect-ratio: 1/1) {
+  #runnerLocker {
+    padding: max(12px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    max-width: min(100%, 76dvh);
+  }
+  .closetHeader {
+    height: clamp(107px, 16dvh, 148px);
+    align-items: flex-start;
+    padding: 1px 6px 0;
+  }
+  #closetTabs {
+    bottom: 2px;
+  }
+  #panel #runnerLocker #closetTabs button {
+    width: clamp(41px, 11.7vw, 59px);
+    height: clamp(38px, 6.2dvh, 55px);
+  }
+  #closetTabs span {
+    font-size: 12px;
+    bottom: calc(100% + 4px);
+  }
+  .closetHeader h2 {
+    font-size: clamp(23px, 6.9vw, 36px);
+    height: 36px;
+    gap: 6px;
+  }
+  #runnerProgress {
+    font-size: 12px;
+    column-gap: 4px;
+    padding: 4px 11px;
+  }
+  #runnerProgress span {
+    font-size: 10px;
+  }
+  #runnerProgress svg {
+    width: 21px;
+  }
+  #panel #runnerLocker #closetSound {
+    height: 35px;
+    width: 35px;
+    margin-left: 6px;
+  }
+  #catalog {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    padding: 10px 0 3px;
+  }
+  #studio {
+    grid-area: 2/2/7/5;
+    gap: clamp(6px, 1.4dvh, 12px);
+    padding: 0 5%;
+  }
+  #paper {
+    max-height: 77vw;
+  }
+  .rack {
+    display: contents;
+  }
+  #panel #runnerLocker #catalog:not(.filtered) .rack .piece:nth-child(n) {
+    grid-column: span 1;
+  }
+  .garment {
+    max-height: 18vw;
+    max-width: 99%;
+    height: 94%;
+  }
+  .garment > svg {
+    filter: drop-shadow(1px 2.5px 1px #7e645529);
+  }
+  .garment .lock {
+    width: clamp(14px, 4vw, 20px);
+    right: 2%;
+    bottom: 6%;
+  }
+  .garment .check {
+    width: clamp(18px, 4.8vw, 25px);
+    right: 0;
+    top: 5%;
+    border-width: 1.5px;
+  }
+  #catalog.filtered {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 57%) minmax(0, 1fr);
+  }
+  #panel #runnerLocker .filtered .piece {
+    max-height: 30vw;
+  }
+  .filtered #paper {
+    max-height: 86vw;
+  }
+  .filtered .garment {
+    max-height: 22vw;
+  }
+  #closetActions {
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+  #panel #runnerLocker #closetActions button {
+    gap: 4px;
+    font-size: clamp(12px, 3.4vw, 17px);
+    min-height: 42px;
+  }
+  #panel #runnerLocker #closetActions #doneLook {
+    padding: 0 13px;
+  }
+  #lockerInfo {
+    height: clamp(50px, 7.2dvh, 66px);
+    font-size: 12px;
+    gap: 1px 6px;
+  }
+  #lockNote {
+    font-size: 12px;
+  }
+  #dyes {
+    gap: 6px;
+  }
+  #panel #runnerLocker #dyes button {
+    width: 30px;
+    height: 30px;
+  }
+  #panel #runnerLocker #runnerSelect button {
+    width: 31px;
+    height: 31px;
+  }
+  #pieceName {
+    font-size: clamp(12px, 3.5vw, 17px);
+  }
+}
+@media (orientation: landscape) and (max-height: 600px),
+  (min-aspect-ratio: 1/1) and (max-width: 830px) {
+  #runnerLocker {
+    max-width: min(100%, 198dvh);
+    padding: max(4px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(9px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .closetHeader {
+    height: 59px;
+    padding: 3px 0;
+  }
+  .closetHeader h2 {
+    font-size: 22px;
+  }
+  #runnerProgress {
+    font-size: 11px;
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  #runnerProgress span {
+    font-size: 9px;
+  }
+  #runnerProgress svg {
+    width: 16px;
+  }
+  #panel #runnerLocker #closetSound {
+    width: 32px;
+    height: 32px;
+    margin-left: 6px;
+  }
+  #panel #runnerLocker #closetTabs button {
+    width: min(39px, 6.6vw);
+    height: 34px;
+  }
+  #closetTabs span {
+    padding: 3px 9px;
+    font-size: 11px;
+  }
+  #closetTabs {
+    bottom: 0;
+  }
+  #catalog {
+    padding: 5px 0 0;
+  }
+  .garment {
+    max-height: 19dvh;
+  }
+  #studio {
+    gap: 4px;
+  }
+  #runnerSelect {
+    font-size: 12px;
+  }
+  #panel #runnerLocker #runnerSelect button {
+    width: 26px;
+    height: 26px;
+  }
+  #pieceName {
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  #panel #runnerLocker #fullView {
+    width: 24px;
+    height: 24px;
+  }
+  #fullView svg {
+    width: 14px;
+  }
+  #lockerInfo {
+    height: 34px;
+    font-size: 11px;
+  }
+  #panel #runnerLocker #dyes button {
+    height: 26px;
+    width: 26px;
+    border-width: 2px;
+  }
+  #closetActions {
+    gap: 24px;
+  }
+  #panel #runnerLocker #closetActions button {
+    min-height: 31px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garment,
+  .garment:before {
+    transition: none;
   }
 }

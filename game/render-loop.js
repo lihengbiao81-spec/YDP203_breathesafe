@@ -26,7 +26,8 @@ function render(t) {
   clock += dt
   if (mode === 'run') step(dt)
   dtForLocker = Math.min(1, dt * 11)
-  let intro = mode === 'menu' || mode === 'guide' || mode === 'locker',
+  if (mode === 'locker') return renderLocker(dt)
+  let intro = mode === 'menu' || mode === 'guide',
     indoors = indoor || (endless ? d % 520 >= 280 : d >= 300)
   let haze = indoors
     ? 0
@@ -96,11 +97,8 @@ function render(t) {
     cam.fov = fov
     cam.updateProjectionMatrix()
   }
-  if (mode === 'locker')
-    lockerDistance += (lockerDistanceTarget - lockerDistance) * Math.min(1, dt * 9)
   if (intro) {
-    const locker = mode === 'locker'
-    const top = titleHeight || (locker ? 52 : 165)
+    const top = titleHeight || 165
     const bottom = mode === 'guide' ? prevHeight : prevHeight - (trayHeight || 298)
     const room = Math.max(0.14 * prevHeight, bottom - top - 14)
     const distance = Math.max(4.1, (1.57 * prevHeight) / (room * Math.tan((cam.fov * Math.PI) / 360)))
@@ -112,9 +110,8 @@ function render(t) {
       cam.view.fullWidth !== prevWidth
     )
       cam.setViewOffset(prevWidth, prevHeight, 0, lift, prevWidth, prevHeight)
-    const z = locker ? lockerDistance * Math.max(1, distance / 4.85) : distance
-    cam.position.set(0, locker ? lockerFocusY + (lockerFocus === 'shoes' ? 0.734 : 0.19) : 2.52, z)
-    cam.lookAt(0, locker ? lockerFocusY : 1.49, 0)
+    cam.position.set(0, 2.52, distance)
+    cam.lookAt(0, 1.49, 0)
   } else {
     if (cam.view?.enabled) cam.clearViewOffset()
     const bob = gentle.matches ? 0 : 0.065 * Math.sin((Math.PI * landing) / 0.2)
@@ -127,5 +124,7 @@ function render(t) {
   renderer.render(scene, cam)
 }
 menu()
-if (new URLSearchParams(location.search).get('daily') === '1') instructions(false, true)
+const launchOptions = new URLSearchParams(location.search)
+if (launchOptions.get('daily') === '1') instructions(false, true)
+else if (launchOptions.get('locker') === '1') lockerMenu()
 requestAnimationFrame(render)

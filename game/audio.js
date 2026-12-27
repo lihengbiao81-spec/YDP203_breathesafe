@@ -205,6 +205,7 @@ function soundOn(enable) {
     sfx = false
   }
   $('sound').textContent = sfx ? '♫ Sound on' : 'Sound off'
+  if (mode === 'locker') updateLockerSound()
 }
 $('sound').onclick = () => {
   muted = sfx
@@ -214,7 +215,7 @@ $('sound').onclick = () => {
 document.addEventListener(
   'pointerdown',
   (e) => {
-    if (e.target.closest?.('#sound')) return
+    if (e.target.closest?.('#sound, #closetSound')) return
     if (!sfx && !muted && mode !== 'run') soundOn(true)
   },
   { once: true },

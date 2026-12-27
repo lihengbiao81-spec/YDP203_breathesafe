@@ -64,6 +64,7 @@ function updateRunQuality(running, elapsed) {
   }
 }
 function resize() {
+  if (canvas.parentNode !== app) return
   const w = app.clientWidth,
     h = app.clientHeight
   if (!w || !h) return
