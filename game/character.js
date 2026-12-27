@@ -28,11 +28,14 @@ function plush(parent, color, x, y, z, w, h, depth, geometry = oval, tilt = 0) {
   return mesh
 }
 // Batch the trim independently of the tintable parts and articulated joints.
+const runDetail = new Map([
+  [cushion, soft],
+  [oval, ball],
+])
+const trimMaterial = satin.clone()
+trimMaterial.vertexColors = true
 function trim(...parts) {
-  for (const p of parts) {
-    batch(p)
-    for (const m of p.children) m.material = satin
-  }
+  for (const p of parts) batch(p, false, trimMaterial, runDetail)
 }
 function turned(profile, n = 36) {
   return new T.LatheGeometry(
@@ -568,7 +571,52 @@ function saveRunner() {
     localStorage.setItem('bsDashRunnerBagShape', runnerBagShape)
   } catch {}
 }
+// Keep the full close-up model in the locker. The chase view has one
+// colored mesh per moving joint, plus the textured cap and face.
+const runMaterial = new T.MeshPhongMaterial({ vertexColors: true, shininess: 12, specular: 0x171717 })
+const raceJoints = new Set([waist, headJoint, pack, pony, charm, shoot])
+for (const { arm, elbow, leg, knee, ankle } of limbs)
+  for (const joint of [arm, elbow, leg, knee, ankle]) raceJoints.add(joint)
+const originals = [],
+  rig = []
+let inRace = false
+function prepareRig() {
+  if (rig.length) return
+  const parts = new Map()
+  player.updateWorldMatrix(true, true)
+  player.traverseVisible((m) => {
+    if (!m.isMesh || m.material.map) return
+    let joint = m.parent
+    while (joint && !raceJoints.has(joint)) joint = joint.parent
+    if (!joint) return
+    if (!parts.has(joint)) parts.set(joint, [])
+    parts.get(joint).push(m)
+    originals.push(m)
+  })
+  for (const [joint, meshes] of parts) {
+    const mesh = new T.Mesh(weld(joint, meshes, false, runDetail), runMaterial)
+    mesh.visible = false
+    joint.add(mesh)
+    rig.push(mesh)
+  }
+}
+function raceView(active) {
+  if (active === inRace) return
+  if (active) prepareRig()
+  for (const m of originals) m.visible = !active
+  for (const m of rig) m.visible = active
+  inRace = active
+}
+function resetRig() {
+  raceView(false)
+  for (const m of rig) {
+    m.removeFromParent()
+    m.geometry.dispose()
+  }
+  originals.length = rig.length = 0
+}
 function applyRunnerLook() {
+  resetRig()
   const lv = runnerLevel()
   if (!runnerStyles[runnerStyle] || runnerStyles[runnerStyle].level > lv) runnerStyle = 0
   if (!runnerShoes[runnerShoe] || runnerShoes[runnerShoe].level > lv) runnerShoe = 0

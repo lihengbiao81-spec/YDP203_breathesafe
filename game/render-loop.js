@@ -13,7 +13,12 @@ function render(t) {
   // Don't halve 60/90 Hz displays because of small rAF timestamp variations.
   // Only skip sub-10 ms callbacks on very high-refresh mobile displays.
   if (phone.matches && mode === 'run' && t - last < 10) return
-  if (mode !== 'run' && clock - endAt > 0.65 && t - last < (mode === 'locker' ? 30 : 65)) return
+  if (
+    mode !== 'run' &&
+    clock - endAt > 0.65 &&
+    t - last < (mode === 'locker' || mode === 'menu' ? 30 : 65)
+  )
+    return
   const elapsed = t - last
   updateRunQuality(mode === 'run', elapsed)
   let dt = Math.min(0.09, elapsed / 1000)
@@ -68,14 +73,17 @@ function render(t) {
       board.scale.set(5.2 - close * 2, 1.06 - close * 0.392, 1)
     }
   }
+  const visibleDepth = Math.min(58, scene.fog.far - 3)
   for (let o of objects) {
     let z = d - o.d
-    o.p.visible = !intro && !o.done && z > -58 && z < 1
+    o.p.visible = !intro && !o.done && z > -visibleDepth && z < 1
     if (!o.p.visible) continue
     o.p.position.set(o.lan * 2.2, o.kind === 'item' ? 1.18 + Math.sin(clock * 4 + o.d) * 0.12 : 0, z)
     if (o.moving && !gentle.matches) animateHazard(o, clock + o.d)
     if (o.kind === 'item') o.p.rotation.y = gentle.matches ? 0 : Math.sin(clock * 3) * 0.53
   }
+  if (mode === 'guide') prepareRig()
+  raceView(!intro)
   pose(intro)
   curve()
   shadow.material.opacity = 0.52 - player.position.y * 0.17

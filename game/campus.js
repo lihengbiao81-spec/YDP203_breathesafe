@@ -1,8 +1,8 @@
 // Beyond the repeating road, the skyline remains at the horizon.
-const bud = new T.IcosahedronGeometry(0.5, 0)
-const cloudShape = new T.SphereGeometry(0.5, 14, 9)
+const bud = new T.SphereGeometry(0.5, 5, 3)
+const cloudShape = new T.SphereGeometry(0.5, 10, 6)
 const skyline = group(scene)
-const skyDome = new T.SphereGeometry(83, 28, 18)
+const skyDome = new T.SphereGeometry(83, 18, 12)
 {
   const v = skyDome.attributes.position
   const gradient = []
@@ -125,14 +125,20 @@ function paving(inside) {
     ctx.restore()
   }
   const tex = new T.CanvasTexture(a)
-  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+  tex.anisotropy = phone.matches ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy())
+  tex.wrapT = T.RepeatWrapping
+  tex.repeat.y = 4
   tex.colorSpace = T.SRGBColorSpace
   return tex
 }
 const outdoorTiles = paving(false),
   indoorTiles = paving(true)
+// Upload the second map before the first indoor transition.
+const warmFloor = () => renderer.initTexture(indoorTiles)
+if (window.requestIdleCallback) window.requestIdleCallback(warmFloor, { timeout: 2500 })
+else setTimeout(warmFloor, 300)
 const floorMaterial = new T.MeshBasicMaterial({ map: outdoorTiles })
-const floorSegment = new T.PlaneGeometry(7.6, 30, 1, 24).rotateX(-Math.PI / 2)
+const floorSegment = new T.PlaneGeometry(7.6, 120, 1, 96).rotateX(-Math.PI / 2)
 function palm(g, x, z, k) {
   const t = group(g, x, 0, z)
   t.scale.setScalar(k)
@@ -374,11 +380,9 @@ const boards = zones.map((name, i) =>
     ['#08777a', '#103e50', '#995125', '#08777a', '#103e50', '#823e32'][i],
   ),
 )
-for (let i = 0; i < 4; i++) {
-  const floor = new T.Mesh(floorSegment, floorMaterial)
-  floor.position.z = -10 - i * 30
-  land.add(floor)
-}
+const floor = new T.Mesh(floorSegment, floorMaterial)
+floor.position.z = -55
+land.add(floor)
 // Moving scenery stays beyond the three playable lanes.
 const passers = []
 function student(x, shirt, packColor, bike = false) {
@@ -474,8 +478,12 @@ shape(entry, navy, 0, 4.34, 0, 8.9, 0.48, 0.35)
 sign(entry, 'DEWAN KULIAH', 0, 4.34, 0.21, 2.4)
 function campusLife(zone, indoors, intro) {
   const m = endless ? d % 520 : d
-  const band = Math.min(5, Math.floor((land.position.z - 10) / 5))
-  for (const { mesh, counts } of roadside) mesh.count = counts[band]
+  const first = Math.max(0, Math.floor((land.position.z - 9) / 5))
+  const end = Math.ceil((land.position.z + scene.fog.far + 6) / 5)
+  for (const { geo, offsets, indices } of roadside) {
+    const start = offsets[first] ?? indices
+    geo.setDrawRange(start, (offsets[end] ?? indices) - start)
+  }
   skyline.visible = dome.visible = !indoors
   floorMaterial.map = indoors ? indoorTiles : outdoorTiles
   const busAt = zone === 1 || zone === 2

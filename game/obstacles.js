@@ -205,7 +205,7 @@ function animateHazard(o, t) {
 }
 // A double lip catches the light as each ring turns. The small glints are
 // part of the same model, so they do not need a sprite layer or a bloom pass.
-const halo = new T.TorusGeometry(0.705, 0.084, 7, 28)
+const halo = new T.TorusGeometry(0.705, 0.084, 5, 22)
 function pickup(p, j) {
   shape(p, 0xffa315, 0, 0, 0, 1, 1, 1, halo)
   shape(p, 0xffdf3e, 0, 0, 0.055, 0.995, 0.995, 0.59, halo)
@@ -278,6 +278,9 @@ function pickup(p, j) {
   }
   batch(p)
 }
+// Reuse the geometry and textures of the ten unique models. Each slot
+// still has its own transforms for animation and its own collision state.
+const models = new Map()
 function obstacle(i) {
   let p = group(scene),
     kind =
@@ -287,16 +290,20 @@ function obstacle(i) {
     j = Math.floor(i / 3) % 5
   if (i % 3 === 2)
     kind = ['hazard', 'jump', 'slide', 'hazard', 'slide', 'jump'][Math.floor(i / 3) % 6]
-  let moving = null
-  if (kind === 'item') {
-    pickup(p, j)
-  } else {
-    if (kind === 'hazard') kind = ['dust', 'exhaust', 'smoke'][hazardIndex++ % 3]
-    moving = buildHazard(p, kind)
-    const [label, color, height] = signs[kind]
-    sign(p, label, 0, height, 0.36, 1.91, color)
-    contact(p, 0, 0, 2.48, 1.47)
-  }
+  if (kind === 'hazard') kind = ['dust', 'exhaust', 'smoke'][hazardIndex++ % 3]
+  const id = kind === 'item' ? j : kind
+  if (!models.has(id)) {
+    if (kind === 'item') pickup(p, j)
+    else {
+      const animated = buildHazard(p, kind)
+      if (animated) animated.name = 'motion'
+      const [label, color, height] = signs[kind]
+      sign(p, label, 0, height, 0.36, 1.91, color)
+      contact(p, 0, 0, 2.48, 1.47)
+    }
+    models.set(id, p)
+  } else p.copy(models.get(id))
+  const moving = p.getObjectByName('motion')
   objects.push({ p, kind, moving, j, d: 24 + i * 12, lan: 0 })
 }
 for (let i = 0; i < 45; i++) obstacle(i)

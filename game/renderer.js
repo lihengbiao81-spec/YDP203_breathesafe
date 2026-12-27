@@ -99,15 +99,16 @@ function updateVisibleWorld(node) {
 scene.background = new T.Color(0x99e1f3)
 scene.fog = new T.Fog(0xdaf3ef, 18, 73)
 // A peach key, sky fill and a cool edge light keep small silhouettes legible.
-scene.add(new T.HemisphereLight(0xfff9ff, 0xf4daff, 1.72))
+const skyLight = new T.HemisphereLight(0xfff9ff, 0xf4daff, 1.72)
+scene.add(skyLight)
 const sun = new T.DirectionalLight(0xffead0, 2.12),
   rim = new T.DirectionalLight(0xbdeeff, 2.1)
 sun.position.set(-7, 10, 5)
 rim.position.set(4, 3, -8)
 scene.add(sun, rim)
 const box = new T.BoxGeometry(),
-  ball = new T.IcosahedronGeometry(0.5, 1),
-  cone = new T.ConeGeometry(0.55, 1, 12),
+  ball = new T.SphereGeometry(0.5, 8, 5),
+  cone = new T.ConeGeometry(0.55, 1, 8),
   tube = new T.CylinderGeometry(0.5, 0.5, 1, 10),
   materials = {}
 // Construct the normal from the rounded corner itself, including across UV seams.
@@ -127,7 +128,7 @@ function beveled(radius, segments) {
   return geo
 }
 const soft = beveled(0.22, 3)
-const campusMaterial = new T.MeshLambertMaterial()
+
 function group(p, x = 0, y = 0, z = 0) {
   let g = new T.Group()
   g.position.set(x, y, z)
@@ -143,37 +144,90 @@ function shape(p, c, x, y, z, w, h, d, geo = box, rz = 0) {
   p.add(m)
   return m
 }
+// Combine rigid parts in local coordinates. Positions, colors and normals are
+// built once. Only joint transforms and the visible road range change per frame.
 const roadside = []
-function batch(p, scrolls = false) {
-  p.updateWorldMatrix(true, true)
-  let inv = p.matrixWorld.clone().invert(),
-    sets = new Map()
-  p.traverse((o) => {
-    if (o.isMesh) {
-      if (!sets.has(o.geometry)) sets.set(o.geometry, [])
-      sets.get(o.geometry).push(o)
-    }
+const painted = new T.MeshLambertMaterial({ vertexColors: true })
+const scenery = new T.MeshBasicMaterial({ vertexColors: true })
+const channels = ['r', 'g', 'b']
+const keyDir = sun.position.clone().normalize(),
+  rimDir = rim.position.clone().normalize()
+function weld(root, parts, road = false, lod = null) {
+  const geo = new T.BufferGeometry()
+  const inverse = root.matrixWorld.clone().invert()
+  let vertices = 0,
+    indices = 0
+  if (road) parts.sort((a, b) => b.matrixWorld.elements[14] - a.matrixWorld.elements[14])
+  const inputs = parts.map((part) => {
+    const source = lod?.get(part.geometry) ?? part.geometry
+    vertices += source.attributes.position.count
+    indices += source.index?.count ?? source.attributes.position.count
+    return source
   })
-  p.clear()
-  for (let [geo, arr] of sets) {
-    const clip = scrolls && arr.length >= 20
-    if (clip) arr.sort((a, b) => a.matrixWorld.elements[14] - b.matrixWorld.elements[14])
-    let m = new T.InstancedMesh(geo, campusMaterial, arr.length)
-    arr.forEach((a, i) => {
-      m.setMatrixAt(i, inv.clone().multiply(a.matrixWorld))
-      m.setColorAt(i, a.material.color)
-    })
-    // The repeating street translates up to 30 m. Draw only the prefix
-    // ahead of the camera, with a 10 m margin for large buildings.
-    if (clip) {
-      const counts = Array.from(
-        { length: 6 },
-        (_, band) => arr.filter((o) => o.matrixWorld.elements[14] <= -band * 5).length,
-      )
-      roadside.push({ mesh: m, counts })
+  const position = new Float32Array(vertices * 3),
+    color = new Float32Array(vertices * 3)
+  const normal = road ? null : new Float32Array(vertices * 3)
+  const index = vertices > 65535 ? new Uint32Array(indices) : new Uint16Array(indices)
+  const matrix = new T.Matrix4(),
+    dir = new T.Matrix3()
+  const v = new T.Vector3(),
+    n = new T.Vector3(),
+    c = new T.Color()
+  const offsets = []
+  let base = 0,
+    cursor = 0
+  parts.forEach((part, i) => {
+    const source = inputs[i],
+      a = source.attributes
+    matrix.multiplyMatrices(inverse, part.matrixWorld)
+    dir.getNormalMatrix(matrix)
+    // Index boundaries every five meters let the renderer skip scenery
+    // behind the camera and beyond the fog in a single draw.
+    if (road) {
+      while (offsets.length * 5 <= -matrix.elements[14]) offsets.push(cursor)
     }
-    p.add(m)
-  }
+    for (let j = 0; j < a.position.count; j++) {
+      const offset = (base + j) * 3
+      v.fromBufferAttribute(a.position, j).applyMatrix4(matrix).toArray(position, offset)
+      n.fromBufferAttribute(a.normal, j).applyNormalMatrix(dir)
+      if (a.color) c.fromBufferAttribute(a.color, j)
+      else c.copy(part.material.color)
+      if (road) {
+        // Fixed campus pieces only translate. Bake their three light contributions.
+        const up = (n.y + 1) * 0.5,
+          key = Math.max(0, n.dot(keyDir)) * sun.intensity,
+          edge = Math.max(0, n.dot(rimDir)) * rim.intensity
+        for (const channel of channels) {
+          const fill = T.MathUtils.lerp(skyLight.groundColor[channel], skyLight.color[channel], up)
+          c[channel] *=
+            (fill * skyLight.intensity + key * sun.color[channel] + edge * rim.color[channel]) /
+            Math.PI
+        }
+      } else n.toArray(normal, offset)
+      c.toArray(color, offset)
+    }
+    const count = source.index?.count ?? a.position.count
+    for (let j = 0; j < count; j++) index[cursor++] = base + (source.index ? source.index.getX(j) : j)
+    base += a.position.count
+  })
+  geo.setAttribute('position', new T.BufferAttribute(position, 3))
+  geo.setAttribute('color', new T.BufferAttribute(color, 3))
+  if (normal) geo.setAttribute('normal', new T.BufferAttribute(normal, 3))
+  geo.setIndex(new T.BufferAttribute(index, 1))
+  if (road) roadside.push({ geo, offsets, indices })
+  return geo
+}
+function batch(p, scrolls = false, material = scrolls ? scenery : painted, detail = null) {
+  p.updateWorldMatrix(true, true)
+  const parts = []
+  p.traverse((m) => {
+    if (m.isMesh) parts.push(m)
+  })
+  const geo = weld(p, parts, scrolls)
+  if (detail && parts.some((part) => detail.has(part.geometry)))
+    detail.set(geo, weld(p, parts, false, detail))
+  p.clear()
+  p.add(new T.Mesh(geo, material))
 }
 const navy = 0x11374b,
   green = 0x098986,
