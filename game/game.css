@@ -624,7 +624,7 @@ nav b {
 
 /* Mobile locker: reserve the upper canvas for a complete character and keep actions reachable. */
 #panel:has(#runnerLocker) {
-  max-height: min(30dvh, 290px);
+  max-height: min(48dvh, 290px);
   padding: 8px 11px 10px;
   bottom: max(6px, env(safe-area-inset-bottom));
   scrollbar-width: thin;
@@ -662,5 +662,15 @@ nav b {
   #panel:has(#runnerOpen) #station {
     font-size: 11px;
     margin-bottom: 3px;
+  }
+}
+
+@media (max-width: 359px) {
+  nav {
+    gap: 4px;
+  }
+  nav > * {
+    font-size: 12px;
+    padding-inline: 9px;
   }
 }

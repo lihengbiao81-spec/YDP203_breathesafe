@@ -56,13 +56,12 @@ function pose(intro) {
       (-0.28 + s * 0.32) * low +
       0.18 * settle +
       0.48 * stumble
-    arm.rotation.z = s * (0.17 + low * 0.36 + tuck * 0.22 + 2.45 * win + 0.8 * stumble)
-    elbow.rotation.z = 0
+    arm.rotation.z = s * (0.1 + low * 0.36 + tuck * 0.22 + 2.45 * win + 0.8 * stumble)
     elbow.rotation.x = 0.25 * beat * run + 0.34 * tuck - 0.52 * low
     ground = Math.max(ground, 0.34 * Math.cos(hip) + 0.36 * Math.cos(hip + shin) + 0.1)
   }
   body.position.y = intro
-    ? 0.007 + 0.007 * Math.sin(clock * 3)
+    ? 0.018 * Math.sin(clock * 3)
     : (ground - 0.8 + 0.06 * low) * (1 - tuck) +
       0.045 * run * stride * stride -
       0.045 * settle +
@@ -82,24 +81,10 @@ function pose(intro) {
   const blink = intro && !gentle.matches && clock % 3.75 < 0.145
   face.material.map = face.material.emissiveMap = expressionMaps[blink ? 1 : 0]
   if (intro) {
-    headJoint.rotation.x = mode === 'locker' ? 0 : 0.102 + 0.028 * Math.sin(clock * 2)
+    headJoint.rotation.x = -0.085 + 0.028 * Math.sin(clock * 2)
     headJoint.rotation.z = 0.042 * Math.sin(clock * 1.6)
-    const wave =
-      mode === 'menu' && !gentle.matches ? Math.max(0, Math.cos(clock * 1.31 - 1.4)) ** 2 : 0
-    for (const l of limbs) {
-      l.elbow.rotation.x = -0.24
-      if (l.s === -1) {
-        l.arm.rotation.z -= wave * (2.31 + 0.21 * Math.sin(clock * 10))
-        l.arm.rotation.x = wave * 0.32
-        l.elbow.rotation.z = -0.37 * wave
-      }
-    }
+    for (const l of limbs) l.elbow.rotation.x = -0.24
   }
-  const flutter = gentle.matches ? 0 : intro ? Math.sin(clock * 2) * 0.09 : stride * run * 0.18
-  shoot.rotation.z = flutter - turn * 0.31
-  shoot.rotation.x = 0.12 + (intro ? 0 : run * 0.23) + tuck * 0.44 - 0.38 * settle
-  charm.rotation.z = flutter * 1.32 + 0.21 * turn
-  charm.rotation.x = -0.3 * tuck - 0.25 * settle
   pony.rotation.x = 0.28 * Math.sin(cycle - 0.6) * run + 1.45 * low - 0.42 * settle + 0.35 * tuck
   pony.rotation.z = -turn * 0.38 + 0.13 * stride
   pack.position.y = -0.8 + 0.018 * Math.sin(2 * cycle - 1) * run - 0.012 * settle

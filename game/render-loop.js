@@ -36,13 +36,7 @@ function render(t) {
       )
   if (!intro && !indoors && routePhase(d) === 'haze') haze = Math.min(0.56, Math.max(haze, 0.33))
   scene.background.copy(sky).lerp(smog, haze)
-  if (indoors) {
-    scene.fog.color.setHex(0xffefd1)
-    scene.background.copy(scene.fog.color)
-  } else {
-    scene.fog.color.setHex(0xc9f4fa).lerp(smog, haze)
-    dome.material.color.setRGB(1, 1, 1).lerp(smog, haze)
-  }
+  scene.fog.color.copy(scene.background)
   scene.fog.far = indoors ? 46 : 70 - haze * 39
   land.position.z = street.position.z = hall.position.z = (d % 30) + 10
   street.visible = !indoors
@@ -69,8 +63,10 @@ function render(t) {
     if (board.visible) {
       board.position.z = land.position.z - 29.75
       const close = smooth((board.position.z + 9) / 12)
-      board.position.y = 5.19 + close * 0.32
-      board.scale.set(5.2 - close * 2, 1.06 - close * 0.392, 1)
+      // Hang the original rectangular sign below the hallway lights.
+      const width = 5.4 - close * 2.1
+      board.position.y = indoors ? 5.03 : 5.1 + close * 0.25
+      board.scale.set(width, (width * 96) / 512, 1)
     }
   }
   const visibleDepth = Math.min(58, scene.fog.far - 3)
@@ -86,9 +82,9 @@ function render(t) {
   raceView(!intro)
   pose(intro)
   curve()
-  shadow.material.opacity = 0.52 - player.position.y * 0.17
+  shadow.material.opacity = 0.35 - player.position.y * 0.11
   shadow.position.x = player.position.x
-  shadow.scale.x = 1.88 - player.position.y * 0.32
+  shadow.scale.x = 1.35 - player.position.y * 0.27
   camX += (player.position.x - camX) * (1 - Math.exp(-12 * dt))
   const kick = gentle.matches
     ? 0
@@ -122,8 +118,8 @@ function render(t) {
   } else {
     if (cam.view?.enabled) cam.clearViewOffset()
     const bob = gentle.matches ? 0 : 0.065 * Math.sin((Math.PI * landing) / 0.2)
-    cam.position.set(camX * 0.35, 4.32 - bob, 7.7 - kick)
-    cam.lookAt(camX * 0.26, 1.84, -4.4)
+    cam.position.set(camX * 0.35, 3.75 - bob, 7.7 - kick)
+    cam.lookAt(camX * 0.26, 0.78, -4.4)
   }
   // Keep the horizon level: the distant road curves subtly without camera roll.
   scene.matrixWorldAutoUpdate = mode !== 'run'
