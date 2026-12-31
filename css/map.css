@@ -19,6 +19,9 @@
   height: 256px;
   pointer-events: none;
 }
+#dots button[hidden] {
+  display: none;
+}
 #dots button {
   position: absolute;
   transform: translate(-50%, -50%);
