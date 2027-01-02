@@ -64,239 +64,155 @@ async function exportEvidence(impact) {
       }
       c.fillText(String(t), x, y, max)
     }
-    box(0, 0, 800, 1000, 0, bg)
-    box(0, 0, 800, 416, 0, ink)
-    text('BreatheSafe', 40, 54, 28, 270, white, 800)
-    text('LIVE FULLY.', 232, 53, 13, 137, cream)
-    text('USM PENANG   /   YDP203 GROUP 5', 465, 51, 15, 296, white)
-    box(40, 84, 720, 1, 0, 0, '#42717b')
+    const dark = impact === true
+    const navy = dark ? '#193b4a' : '#103b4b', mint = '#dbf4ee', gold = '#ffcf73'
+    const paper = dark ? navy : mint, primary = dark ? white : navy
+    const accent = dark ? '#a9d4c4' : '#087779'
+    const w = 800
+    const mark = document.querySelector('header .brand svg').cloneNode(true)
+    mark.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    mark.setAttribute('width', '200')
+    mark.setAttribute('height', '200')
+    async function loadMark(src) {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      return image
+    }
+    const [brand, school, centre] = await Promise.all([
+      loadMark('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(mark))),
+      loadMark('assets/communication.webp'), loadMark('assets/sejahtera.webp'),
+      ...[400, 600, 700, 800].map(weight => document.fonts?.load(weight + ' 32px Poppins').catch(() => []))
+    ])
+    if (d !== posterData) return
+    function fit(image,x,y,width,height) {
+      const scale = Math.min(width/image.width,height/image.height)
+      const iw = scale*image.width, ih = scale*image.height
+      c.drawImage(image,x+(width-iw)/2,y+(height-ih)/2,iw,ih)
+    }
+    function dot(x,y,r,color) {
+      c.fillStyle=color
+      c.beginPath()
+      c.arc(x,y,r,0,Math.PI*2)
+      c.fill()
+    }
+    function stroke(path,color,width) {
+      c.strokeStyle=color
+      c.lineWidth=width
+      c.lineCap='round'
+      c.lineJoin='round'
+      c.stroke(new Path2D(path))
+    }
+    c.fillStyle=paper
+    c.fillRect(0,0,w,1000)
+    fit(brand,46,38,64,64)
+    text('BreatheSafe',122,83,36,250,primary,700)
+    box(402,28,352,84,17,white)
+    // The school artwork sits inside a wide banner. Use the same crop as About Us.
+    c.drawImage(school,school.width*.325,school.height*.299,school.width*.371,school.height*.349,414,37,184,66)
+    box(611,45,1.5,50,0,'#d8ede8')
+    fit(centre,623,40,119,60)
+    text('ASTHMA & HAZE AWARENESS',48,158,18,398,accent,700)
+    c.textAlign='right'
+    text(d.range + '  ·  MYT',752,158,16,308,primary,500)
+    c.textAlign='left'
+    const title = dashPoster ? ['Campus Dash','Ready to run?'] : impact
+      ? ['Haze quiz','How did we do?'] : ['Our website','Who visited?']
+    text(title[0],44,239,69,510,primary,800)
+    text(title[1],44,310,65,503,accent,700)
+    // Three trails echo the campaign's airflow mark.
+    if (!dark) dot(703,235,48,gold)
+    for (let j=0;j<3;j++) {
+      const color = dark ? [white,accent,white][j] : ['#9be2d4','#79cfc2',white][j]
+      if (dark) {
+        for(let x=0;x<820;x+=20) dot(x,357+j*15+15*Math.sin(x/87),3.8,color)
+      } else {
+        c.save()
+        c.translate(0,j*15)
+        stroke('M-12 362 C153 302 304 403 473 353 S696 377 816 331',color,6)
+        c.restore()
+      }
+    }
     c.save()
-    c.textAlign = 'center'
-    text(
-      dashPoster
-        ? '03   /   CAMPUS DASH'
-        : impact
-          ? '02   /   CAMPAIGN IMPACT'
-          : '01   /   REACH & ENGAGEMENT',
-      400,
-      132,
-      16,
-      710,
-      cream,
-    )
-    text(
-      dashPoster ? 'Campus Dash' : impact ? 'Learning & participation' : 'Website reach',
-      400,
-      203,
-      59,
-      710,
-      white,
-      800,
-    )
-    text(
-      dashPoster
-        ? 'Game participation and post-run learning feedback.'
-        : 'Helping students make safer choices on days with poor air quality.',
-      400,
-      248,
-      19,
-      710,
-      white,
-      500,
-    )
-    text(
-      dashPoster
-        ? 'Starts include retries and unfinished attempts.'
-        : impact
-          ? 'Quiz and poll published 13 Dec 2026'
-          : 'Page views include reloads. Unique browsers reflect identified views only.',
-      400,
-      310,
-      16,
-      710,
-      '#a8ebdc',
-    )
-    text(d.range + '  ·  MYT', 400, 342, 16, 710, white)
-    c.restore()
-    box(36, 398, 728, 109, 19, cream)
-    const metric = (value, label, x, y, w = 197) => {
-      text(value, x, y, 34, w, ink, 800)
-      text(label, x, y + 25, 15, w, ink, 500)
-    }
-    const headline = dashPoster
-      ? [
-          [d.starts, 'All game starts'],
-          [d.dashTotal, 'Game feedback forms'],
-        ]
-      : impact
-        ? [
-            [d.full, 'Quiz completions'],
-            [d.votes, 'Poll votes across all questions'],
-          ]
-        : [
-            [d.visitors, 'Page views'],
-            [d.browsers, 'Unique browsers'],
-          ]
-    headline.forEach(([value, label], i) => metric(value, label, 66 + i * 364, 453, 300))
-    box(400, 419, 1, 64, 0, '#cb9b43')
-    function section(y, num, title, sub, values) {
-      box(36, y, 728, 146, 18, white)
-      box(54, y + 17, 36, 30, 9, teal)
-      text(num, 62, y + 38, 15, 24, white)
-      text(title, 102, y + 40, 23, 400, ink, 700)
-      text(sub, 55, y + 66, 15, 685, teal, 500)
-      values.forEach(([v, label], i) => {
-        let x = 55 + i * 174
-        text(v, x, y + 106, 27, 159, ink, 700)
-        text(label, x, y + 128, 14, 159, ink, 500)
-      })
-    }
+    c.translate(663,300)
     if (dashPoster) {
-      const p = d.dashPlays
-      section(
-        521,
-        '01',
-        'Play activity',
-        'Starts include daily, endless and legacy modes. Retries count as new starts.',
-        [
-          [p.standard || 0, 'Legacy starts'],
-          [p.daily, 'Daily starts'],
-          [p.endless, 'Endless starts'],
-          [p.completed, 'All recorded finishes'],
-        ],
-      )
-      box(36, 677, 728, 216, 18, white)
-      box(54, 695, 36, 30, 9, teal)
-      text('02', 62, 716, 15, 25, white)
-      text('Post-run feedback', 102, 718, 23, 440, ink, 700)
-      text(
-        d.dashTotal
-          ? 'Self-reported responses from ' + d.dashTotal + ' game feedback forms.'
-          : 'No game feedback forms in this period.',
-        55,
-        745,
-        15,
-        685,
-        teal,
-        500,
-      )
-      ;['Understood haze better', 'Will check air quality', 'Gameplay helped most'].forEach(
-        (label, i) => {
-          const y = 777 + i * 35,
-            n = d.dashCounts[i]
-          text(label, 55, y, 14, 225, ink, 500)
-          box(288, y - 13, 280, 14, 7, '#e3f1ed')
-          if (d.dashTotal && n) box(288, y - 13, (280 * n) / d.dashTotal, 14, 7, teal)
-          text(
-            d.dashTotal ? n + ' / ' + d.dashTotal + '  ·  ' + d.dashRates[i] : '—',
-            586,
-            y,
-            14,
-            158,
-            ink,
-            700,
-          )
-        },
-      )
-    } else if (!impact) {
-      section(
-        521,
-        '01',
-        'Website activity',
-        'Core interactions include quiz completions, votes, room care, site feedback and social actions.',
-        [
-          [d.referrals, 'Referral visits'],
-          [d.actions, 'Core interactions'],
-          [d.perView, 'Interactions per view'],
-          [d.views, 'Article views'],
-        ],
-      )
-      section(
-        677,
-        '02',
-        'Participation',
-        'Game starts are separate from core interactions. Share actions do not confirm delivery.',
-        [
-          [d.starts, 'Game starts'],
-          [d.allLikes, 'Likes'],
-          [d.comments, 'Comments'],
-          [d.shares, 'Share actions'],
-        ],
-      )
-      text(
-        'Quiz completions: ' + d.full + '     ·     Poll votes: ' + d.votes + '     ·     Room care tasks: ' + d.care,
-        40,
-        854,
-        17,
-        720,
-        ink,
-      )
-      text(
-        'Browser IDs cover ' + d.identified + ' of ' + d.visitors + ' page views. Repeat visits may include tests.',
-        40,
-        886,
-        15,
-        720,
-        teal,
-      )
+      stroke('M-18 -29 L-47 -48 L-80 -22 M-16 -23 L18 4 L-9 44 L-46 72 M12 3 L51 31 L72 75',white,25)
+      stroke('M-18 -29 L-47 -48 L-80 -22 M-16 -23 L18 4 L-9 44 L-46 72 M12 3 L51 31 L72 75',teal,16)
+      stroke('M-28 -29 L-2 -66 L18 -43 L46 -51',white,24)
+      stroke('M-28 -29 L-2 -66 L18 -43 L46 -51',teal,15)
+      dot(10,-89,21,white)
+      dot(10,-89,16,teal)
+    } else if (dark) {
+      box(-57,-98,134,129,32,accent)
+      stroke('M25 21 L59 49 L59 19',accent,12)
+      text('?',-14,0,93,91,navy,800)
+      dot(-46,24,43,gold)
+      stroke('M-66 24 L-51 39 L-25 9',navy,9)
     } else {
-      section(
-        521,
-        '01',
-        'Asthma & haze quiz',
-        'Accuracy includes retries. Completion covers all three rounds per answering tab.',
-        [
-          [d.quiz, 'Answering sessions'],
-          [d.accuracy, 'Accuracy'],
-          [d.rounds, 'Finished rounds'],
-          [d.completion, 'Completion'],
-        ],
-      )
-      section(
-        677,
-        '02',
-        'Poll & website feedback',
-        'Feedback reflects reported understanding and intentions among respondents.',
-        [
-          [d.questions, 'Questions with votes'],
-          [d.responses, 'Website forms'],
-          [d.awareness, 'Better understanding'],
-          [d.intent, 'Plan to check air'],
-        ],
-      )
-      text(
-        'Completed all three rounds: ' + d.full + ' of ' + d.quiz + ' answering sessions',
-        40,
-        852,
-        16,
-        715,
-        ink,
-      )
-      text(
-        'Votes are counted per question. Skips are excluded.',
-        40,
-        885,
-        15,
-        715,
-        teal,
-      )
+      for (const flip of [1,-1]) {
+        c.save()
+        c.scale(flip,1)
+        const lung = new Path2D('M12 -10 Q13 -79 41 -62 C68 -45 103 58 82 79 Q74 90 36 76 Q12 68 12 46 Z')
+        c.fillStyle=accent
+        c.fill(lung)
+        c.strokeStyle=white
+        c.lineWidth=5
+        c.stroke(lung)
+        stroke('M0 -76 V-14 L46 19 L65 23 M40 14 L52 -8 L61 -10 M40 14 L39 39 L52 52 M39 39 L29 50',white,5)
+        c.restore()
+      }
     }
-    box(0, 912, 800, 88, 0, ink)
-    text(
-      dashPoster
-        ? 'Runs use start dates. Game surveys use submission dates.'
-        : impact
-          ? 'A browser may vote once per question. Website forms exclude game feedback.'
-          : 'Referral visits include QR scans. Browser counts estimate reach.',
-      38,
-      938,
-      14,
-      726,
-      white,
-      500,
-    )
-    text('BreatheSafe website   /   @breathe.safe__', 38, 974, 14, 350, cream)
-    text('Report ' + d.stamp + ' MYT', 431, 974, 14, 333, white, 500)
+    c.restore()
+    const metrics = dashPoster ? [[d.starts,'Game starts'],[d.dashPlays.completed,'Recorded finishes'],[d.dashTotal,'Feedback forms']]
+      : impact ? [[d.answers,'Quiz answers'],[d.accuracy,'Quiz accuracy'],[d.votes,'Poll votes']]
+      : [[d.visitors,'Page views'],[d.browsers,'Unique browsers'],[d.actions,'Core interactions']]
+    metrics.forEach(([n,label],i)=>{
+      c.textAlign='center'
+      text(n,153+247*i,467,56,219,primary,800)
+      text(label,153+247*i,500,19,222,accent,600)
+      if(i<2) box(276+247*i,423,1.6,79,0,dark?'#538080':'#acdcd2')
+    })
+    c.textAlign='left'
+    const values = dashPoster ? [
+      ['Daily challenges',d.dashPlays.daily],['Endless runs',d.dashPlays.endless],
+      ['Understood haze better',d.dashRates[0]],['Plan to check air quality',d.dashRates[1]]]
+      : impact ? [['Quiz completions',d.full],['Completion rate',d.completion],
+        ['Website feedback forms',d.responses],['Plan to check air quality',d.intent]]
+      : [['Referral visits',d.referrals],['Game starts',d.starts],
+        ['Likes and comments',Number(d.allLikes)+Number(d.comments)],['Share actions',d.shares]]
+    values.forEach(([label,n],i)=>{
+      const x=48+(i%2)*366, y=562+Math.floor(i/2)*57
+      box(x,y-30,338,1.4,0,dark?'#537480':'#addbd0')
+      text(label,x,y+4,17,252,primary,500)
+      c.textAlign='right'
+      text(n,x+337,y+4,22,79,accent,700)
+      c.textAlign='left'
+    })
+    const notes = dashPoster ? ['Starts include retries and legacy runs. Percentages reflect player feedback.',
+      'Players could report learning a little or a lot. A dash means no responses.']
+      : impact ? ['Accuracy includes retries. A completed quiz covers all three rounds in one tab.',
+        'The air quality question measures intention among website feedback respondents.']
+      : ['Browser IDs cover ' + d.identified + ' of ' + d.visitors + ' page views. Reloads and repeat visits count.',
+        'Core interactions include full quizzes, votes, room care, feedback and social actions.']
+    notes.forEach((v,i)=>text(v,48,671+i*24,16,704,primary,400))
+    const footer = dark ? '#aed5c6' : navy
+    box(0,728,800,335,44,footer)
+    text(dashPoster?'Scan to play':impact?'Try the quiz':'Scan to explore',48,803,40,477,dark?navy:gold,700)
+    const copy = dashPoster ? ['Dodge smoke clouds on campus.','See how far you can run.']
+      : impact ? ['How much do you know about haze?','Answer four questions per round.']
+      : ['Check the air near you.','Spot asthma triggers in a dorm.']
+    copy.forEach((v,i)=>text(v,49,849+i*33,22,469,dark?navy:white,400))
+    text('@breathe.safe__',48,941,22,440,dark?navy:'#a8e3d7',700)
+    text('Generated ' + d.stamp + ' MYT',49,971,14,468,dark?navy:white,500)
+    const qr=qrcode(0,'M')
+    qr.addData('https://lihengbiao81-spec.github.io/YDP203_breathesafe/?via=qr#'+(dashPoster?'dash':impact?'quiz':'hero'))
+    qr.make()
+    box(543,759,210,210,15,white)
+    const count=qr.getModuleCount(), unit=Math.floor(420/(count+8))/2
+    c.fillStyle=navy
+    const start=Math.round(210-count*unit)/2
+    for(let y=0;y<count;y++)for(let x=0;x<count;x++)
+      if(qr.isDark(y,x)) c.fillRect(543+start+x*unit,759+start+y*unit,unit,unit)
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (d !== posterData) return
     if (!blob) throw Error()
