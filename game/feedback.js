@@ -211,7 +211,9 @@ function crash(o) {
     panel.insertAdjacentHTML('beforeend', reward)
     runFeedback(o.kind)
     btn('Run again →', start, true)
-    btn('Score card ↗', share)
+    const cardShare = btn('Share', share)
+    cardShare.dataset.share = ''
+    cardShare.setAttribute('aria-label', 'Share or save score card')
     btn('Main menu', menu)
     return
   }
