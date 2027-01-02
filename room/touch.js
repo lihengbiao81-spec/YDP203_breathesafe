@@ -69,38 +69,91 @@ surface.onpointerup = (e) => {
   stroke = null
   moved = false
 }
-$('card').onclick = () => {
-  parent.bsCount('postcard')
-  let copy = $('room').cloneNode(true)
+const postcardLink = 'https://lihengbiao81-spec.github.io/YDP203_breathesafe/?via=qr&open=room#routine'
+function drawPostcardQR(ctx) {
+  const qr = qrcode(0, 'M')
+  qr.addData(postcardLink)
+  qr.make()
+  const count = qr.getModuleCount(), unit = Math.floor(288 / (count + 8))
+  const offset = Math.floor((288 - count * unit) / 2)
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(876, 1496, 288, 288)
+  ctx.fillStyle = '#103e50'
+  for (let y = 0; y < count; y++)
+    for (let x = 0; x < count; x++)
+      if (qr.isDark(y,x)) ctx.fillRect(876 + offset + x*unit, 1496 + offset + y*unit, unit, unit)
+}
+$('card').onclick = async () => {
+  const dialog = document.createElement('dialog')
+  dialog.id = 'postcardDialog'
+  dialog.setAttribute('aria-labelledby','postcardTitle')
+  dialog.innerHTML = `<button id="postcardClose" aria-label="Close postcard" autofocus>×</button>
+    <h2 id="postcardTitle">Share your postcard</h2>
+    <canvas width="1200" height="1810" hidden aria-label="Your Desasiswa postcard with a BreatheSafe QR code"></canvas>
+    <p role="status">Preparing your postcard…</p>
+    <footer><button data-share hidden>Share</button><a id="postcardSave" download="BreatheSafe-Desasiswa.png" hidden>Save PNG</a>
+    <button id="postcardLink">Share link</button></footer>`
+  document.body.append(dialog)
+  const cv = dialog.querySelector('canvas'), status = dialog.querySelector('p')
+  const share = dialog.querySelector('[data-share]'), save = $('postcardSave')
+  $('postcardClose').onclick = () => dialog.close()
+  dialog.onclose = () => dialog.remove()
+  dialog.onclick = e => {
+    const r = dialog.getBoundingClientRect()
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right ||
+        e.clientY < r.top || e.clientY > r.bottom)) dialog.close()
+  }
+  $('postcardLink').onclick = () => {
+    if (parent.bsShare) parent.bsShare('room')
+    else status.textContent = postcardLink
+  }
+  dialog.showModal()
+  const copy = $('room').cloneNode(true)
   copy.setAttribute('width', 1200)
   copy.setAttribute('height', 1470)
   copy.querySelector('#bus').setAttribute('transform', 'translate(49 0)')
-  const url = URL.createObjectURL(
-    new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml;charset=utf-8' }),
-  )
-  let img = new Image()
-  img.onload = () => {
-    let cv = document.createElement('canvas')
-    cv.width = 1200
-    cv.height = 1600
-    let ctx = cv.getContext('2d')
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],
+    { type: 'image/svg+xml;charset=utf-8' }))
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    if (!dialog.open) return
+    const ctx = cv.getContext('2d')
     ctx.fillStyle = '#fff5da'
-    ctx.fillRect(0, 0, 1200, 1600)
+    ctx.fillRect(0, 0, cv.width, cv.height)
     ctx.drawImage(img, 0, 0)
+    ctx.fillStyle = '#10756b'
+    ctx.font = 'bold 31px sans-serif'
+    ctx.fillText('BreatheSafe   /   USM PENANG', 52, 1560)
     ctx.fillStyle = '#133e4b'
-    ctx.font = 'bold 46px sans-serif'
-    ctx.fillText('My Little Desasiswa', 50, 1552)
-    ctx.font = '32px sans-serif'
-    ctx.fillText('USM  /  PENANG', 885, 1552)
+    ctx.font = 'bold 66px sans-serif'
+    ctx.fillText('My Little Desasiswa', 50, 1650, 790)
+    ctx.font = '35px sans-serif'
+    ctx.fillText('Scan to explore the room  →', 52, 1732)
+    drawPostcardQR(ctx)
+    const blob = await new Promise(resolve => cv.toBlob(resolve, 'image/png'))
+    if (!blob) throw Error()
+    if (!dialog.open) return
+    cv.hidden = save.hidden = false
+    save.href = cv.toDataURL('image/png')
+    save.onclick = () => parent.bsCount?.('postcard')
+    const file = new File([blob], 'BreatheSafe-Desasiswa.png', {type:'image/png'})
+    if (navigator.share && navigator.canShare?.({files:[file]})) {
+      share.hidden = false
+      status.textContent = 'The QR code opens My Desasiswa on BreatheSafe.'
+      share.onclick = async () => {
+        try {
+          await navigator.share({files:[file]})
+          parent.bsCount?.('postcard')
+        } catch (e) {
+          if (e.name !== 'AbortError') status.textContent = 'Try Save PNG to share the image manually.'
+        }
+      }
+    } else status.textContent = 'Save the image to share it, or share the room link.'
+  } catch {
+    status.textContent = 'Could not prepare the postcard. Try again or share the room link.'
+  } finally {
     URL.revokeObjectURL(url)
-    let a = document.createElement('a')
-    a.href = cv.toDataURL()
-    a.download = 'Desasiswa.png'
-    a.click()
   }
-  img.onerror = () => {
-    URL.revokeObjectURL(url)
-    tell('Could not save this postcard. Try a screenshot.')
-  }
-  img.src = url
 }

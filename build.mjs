@@ -53,7 +53,7 @@ page('room/', {
     'room/',
     'room',
     'js',
-    group('room', 'state sound scene pack-art packing triggers touch furniture radio'),
+    read('js/vendor/qrcode.js') + '\n;\n' + group('room', 'state sound scene pack-art packing triggers touch furniture radio'),
   ),
 })
 page('game/', {
