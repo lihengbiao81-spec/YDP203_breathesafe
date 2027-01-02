@@ -57,6 +57,7 @@ function drawMap() {
       let t = $(id)
       if (!t) {
         t = new Image()
+        t.draggable = false
         t.decoding = 'async'
         t.id = id
         t.alt = ''
@@ -242,6 +243,8 @@ $('center').onclick = () => {
 let drag = null
 mapBox.onpointerdown = (e) => {
   if (e.target.closest('button,a') || !e.isPrimary) return
+  if (e.button !== 0) return
+  if (e.pointerType === 'mouse') e.preventDefault()
   drag = [e.clientX, e.clientY, ...xy(focusPt)]
   mapBox.setPointerCapture(e.pointerId)
 }
