@@ -138,41 +138,120 @@ function receiveStation(current) {
   station = current
   if (selected === 'Phone') phone()
 }
-function bag(info) {
+const packWindow = document.createElement('dialog')
+packWindow.id = 'packWindow'
+packWindow.setAttribute('aria-labelledby', 'packHeading')
+document.body.append(packWindow)
+const packNames = ['Student ID', 'Water', 'Prescribed inhaler', 'Asthma action plan', 'Umbrella', 'Mask']
+const packTips = {
+  'Student ID':
+    'Your ID gets you into the library. Consider a cooler indoor study spot with cleaner air on hazy days.',
+  Water: 'Water helps with hydration. It cannot replace asthma medicine.',
+  'Prescribed inhaler':
+    'Keep your prescribed reliever easy to reach. Use it according to your asthma action plan.',
+  'Asthma action plan':
+    'Your written plan explains how to respond to symptoms, use medicines and get help.',
+  Umbrella:
+    'Ready for a Penang downpour. An umbrella offers no protection from airborne smoke.',
+  Mask: 'A well-fitting N95 can filter smoke particles. It can make breathing harder. Ask your clinician about use with asthma. Reduce exposure first.',
+}
+function bag() {
+  if (packWindow.open) return
   selected = 'Bag'
-  tell(
-    info ||
-      'Pack for class · ' +
-        s.bag.length +
-        (s.bag.length === 1 ? ' item' : ' items') +
-        '. Tap again to put something back.',
-  )
-  ;['Student ID', 'Water', 'Prescribed inhaler', 'Asthma action plan', 'Umbrella', 'Mask'].forEach((x) =>
-    choice(
-      x,
-      () => {
-        s.bag = s.bag.includes(x) ? s.bag.filter((y) => y !== x) : s.bag.concat(x)
-        tone(7 + s.bag.length)
-        bag(
-          !s.bag.includes(x)
-            ? 'Removed: ' + x + '. Review your bag before leaving.'
-            : {
-                'Student ID':
-                  'Your ID gets you into the library. Consider a cooler indoor study spot with cleaner air on hazy days.',
-                Water: 'Water helps with hydration. It cannot replace asthma medicine.',
-                'Prescribed inhaler':
-                  'Keep your prescribed reliever easy to reach. Use it according to your asthma action plan.',
-                'Asthma action plan':
-                  'Your written plan explains how to respond to symptoms, use medicines and get help.',
-                Umbrella:
-                  'Ready for a Penang downpour. An umbrella offers no protection from airborne smoke.',
-                Mask: 'A well-fitting N95 can filter smoke particles. It can make breathing harder. Ask your clinician about use with asthma. Reduce exposure first.',
-              }[x],
-        )
-        saveRoom()
-      },
-      s.bag.includes(x),
-    ),
-  )
-  choice('Review before leaving', review)
+  const choices = $('choices')
+  const anchor = document.createComment('Room actions')
+  choices.before(anchor)
+  const previous = Array.from(choices.childNodes)
+  choices.replaceChildren()
+  packWindow.innerHTML = `
+    <div class="packPanel">
+      <button id="packClose" aria-label="Close backpack" autofocus>&times;</button>
+      <div class="packIntro">
+        <div id="packHero">${packBagArt()}</div>
+        <div><h2 id="packHeading">Pack for class</h2>
+        <div id="packCount" aria-live="polite"></div>
+        <div id="packMeter" aria-hidden="true">${'<i></i>'.repeat(6)}</div></div>
+      </div>
+    </div>`
+  const panel = packWindow.firstElementChild
+  panel.append(choices)
+  const info = document.createElement('p')
+  info.id = 'packHint'
+  info.setAttribute('role', 'status')
+  info.textContent = 'Tap an item to pack it. Tap again to put it back.'
+  function update() {
+    const total = packNames.filter(name => s.bag.includes(name)).length
+    $('packCount').textContent = total + ' of 6 packed'
+    Array.from($('packMeter').children).forEach((el, i) => el.classList.toggle('filled', i < total))
+  }
+  function dismiss() {
+    if (!packWindow.open) return
+    packWindow.close()
+    choices.replaceChildren(...previous)
+    anchor.replaceWith(choices)
+    packWindow.replaceChildren()
+    selected = ''
+  }
+  $('packClose').onclick = dismiss
+  packWindow.oncancel = e => { e.preventDefault(); dismiss() }
+  packWindow.onpointerdown = e => {
+    if (e.target === packWindow) packWindow.onclick = ev => {
+      if (ev.target === packWindow) dismiss()
+    }
+    else packWindow.onclick = null
+  }
+  packNames.forEach((name, i) => {
+    const button = document.createElement('button')
+    button.className = 'packTile'
+    button.type = 'button'
+    button.setAttribute('aria-label', name)
+    button.setAttribute('aria-pressed', String(s.bag.includes(name)))
+    button.innerHTML = '<span class="packIcon" aria-hidden="true">' + packArt(i) +
+      '</span><span>' + name + '</span><b aria-hidden="true"></b>'
+    button.onclick = () => {
+      const adding = !s.bag.includes(name)
+      s.bag = adding ? s.bag.concat(name) : s.bag.filter(x => x !== name)
+      button.setAttribute('aria-pressed', String(adding))
+      info.textContent = adding ? packTips[name] : name + ' removed. Tap to pack it again.'
+      update()
+      saveRoom()
+      tone(7 + s.bag.length)
+      packFlight(button.firstElementChild, adding)
+    }
+    choices.append(button)
+  })
+  choices.append(info)
+  choice('Review before leaving', () => {
+    dismiss()
+    review()
+    $('note').scrollIntoView({block:'nearest'})
+    $('choices').firstElementChild.focus({preventScroll:true})
+  })
+  choices.lastElementChild.id = 'packReview'
+  update()
+  packWindow.showModal()
+  packWindow.scrollTop = 0
+}
+function packFlight(icon, adding) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !icon.animate) return
+  const hero = $('packHero'), bagArt = hero.firstElementChild
+  const a = icon.getBoundingClientRect(), b = hero.getBoundingClientRect()
+  const dx = b.left + b.width * .5 - a.left - a.width / 2
+  const dy = b.top + b.height * .35 - a.top - a.height / 2
+  const ghost = icon.cloneNode(true)
+  ghost.classList.add('packFlight')
+  icon.parentNode.append(ghost)
+  const frames = [
+    {transform:'translate(0,0) scale(1)', opacity:1},
+    {transform:'translate(' + dx*.55 + 'px,' + (dy*.55-38) + 'px) rotate(-14deg) scale(.83)', opacity:1, offset:.5},
+    {transform:'translate(' + dx + 'px,' + dy + 'px) scale(.22)', opacity:0}
+  ]
+  const anim = ghost.animate(frames, {duration:440, direction:adding?'normal':'reverse', easing:'ease-in-out'})
+  anim.onfinish = () => {
+    ghost.remove()
+    if (!bagArt.isConnected) return
+    bagArt.classList.remove('bump')
+    void bagArt.getBoundingClientRect()
+    bagArt.classList.add('bump')
+  }
 }

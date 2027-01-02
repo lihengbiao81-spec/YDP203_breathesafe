@@ -1,0 +1,111 @@
+.packBagArt {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.packBagArt .pbFlap {
+  transform-origin: 90px 30px;
+  transform: scaleY(-.62);
+  animation: pbUnfold .46s .42s cubic-bezier(.22,.8,.28,1.16) backwards;
+}
+.packBagArt .pbPull {
+  transform: translate(134px,46px) rotate(-12deg);
+  animation: pbUnzip .4s .08s ease-in-out backwards;
+}
+.packBagArt.bump .pbBody {
+  transform-origin: 90px 119px;
+  animation: pbSettle .38s ease-out;
+}
+@keyframes pbUnzip {
+  0% { transform: translate(46px,46px) rotate(18deg); }
+  20% { transform: translate(59px,56px) rotate(42deg); }
+  50% { transform: translate(90px,62px) rotate(55deg); }
+  80% { transform: translate(121px,56px) rotate(48deg); }
+  100% { transform: translate(134px,46px) rotate(-12deg); }
+}
+@keyframes pbUnfold {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(-.62); }
+}
+@keyframes pbSettle {
+  30% { transform: scale(1.055,.91); }
+  65% { transform: scale(.98,1.04); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .packBagArt .pbPull, .packBagArt .pbFlap, .packBagArt.bump .pbBody { animation: none; }
+}
+
+.packArt { display:block; pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .packArt .pkSwing {transform-origin:50px 6px;animation:pkSway 3.7s ease-in-out infinite}
+  .packArt .pkTide {transform-origin:50px 40px;animation:pkWave 2s ease-in-out infinite}
+  .packArt .pkFizz {animation:pkRise 2.6s ease-in-out infinite}
+  .packArt .pkBounce {transform-origin:50px 69px;animation:pkLift 3.2s ease-in-out infinite}
+  .packArt .pkFold {transform-origin:61px 22px;animation:pkLeaf 3s ease-in-out infinite}
+  .packArt .pkCanopy {transform-origin:50px 10px;animation:pkOpen 3.6s ease-in-out infinite}
+  .packArt .pkLoopL {transform-origin:24px 35px;animation:pkElastic 2.8s ease-in-out infinite}
+  .packArt .pkLoopR {transform-origin:76px 35px;animation:pkElastic 2.8s -.35s ease-in-out infinite}
+}
+@keyframes pkSway {0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes pkWave {0%,100%{transform:skewY(8deg)}50%{transform:skewY(-8deg)}}
+@keyframes pkRise {0%{opacity:0;transform:translateY(6px)}40%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes pkLift {0%,55%,85%,100%{transform:none}68%{transform:translateY(-5px) rotate(3deg)}78%{transform:scale(1.04,.96)}}
+@keyframes pkLeaf {0%,45%,86%,100%{transform:none}64%{transform:scale(1.25) skewX(-8deg)}}
+@keyframes pkOpen {0%,54%,100%{transform:none}72%{transform:scale(.72,1.13)}86%{transform:scale(1.03,.98)}}
+@keyframes pkElastic {0%,100%{transform:none}50%{transform:scale(.8,1.07)}}
+
+#packWindow {
+  width:min(520px,94vw); max-width:none; max-height:94vh; max-height:94dvh;
+  padding:0; margin:auto; border:0; border-radius:26px; background:#fffaf0; color:#123e49;
+  overflow-x:hidden; overscroll-behavior:contain; box-shadow:0 22px 68px #062d4266;
+}
+#packWindow::backdrop {background:#062d427a; backdrop-filter:blur(4px)}
+#packWindow[open] {animation:packIn .24s ease-out}
+@keyframes packIn {from {opacity:0;transform:translateY(10px) scale(.96)}}
+body:has(#packWindow[open]) #roomView {overflow:hidden}
+.packPanel {position:relative;padding:0 clamp(12px,4vw,24px) 18px}
+#packClose {position:absolute;right:10px;top:10px;width:36px;height:36px;padding:0;background:#e0efe6;font:500 24px Arial;z-index:1}
+.packIntro {display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 24px 10px 0}
+#packHeading {margin:0 0 3px;font:750 clamp(18px,4.7vw,25px)/1.2 Poppins,Arial,sans-serif;letter-spacing:-.55px}
+#packHero {width:min(31vw,150px,22vh)}
+#packCount {font-size:13px;font-weight:600;color:#247269}
+#packMeter {display:flex;gap:4px;margin-top:7px}
+#packMeter i {width:18px;height:6px;border-radius:4px;background:#e2dfcf}
+#packMeter .filled {background:#15877a}
+#packWindow #choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#packWindow #choices .packTile {
+ position:relative;display:flex;align-items:center;flex-direction:column;
+ color:#163f49;background:#fff;border:1.5px solid #cedfd8;border-radius:17px;
+ padding:8px 3px 9px;margin:0;line-height:1.22;font-size:clamp(11px,3vw,13px);
+ box-shadow:0 3px 0 #e7e5d9;transition:background .2s,border-color .2s;
+}
+#packWindow #choices .packTile:active {transform:none}
+#packWindow #choices .packTile[aria-pressed=true] {background:#ddf4e7;border-color:#198471;box-shadow:0 3px 0 #bbddce}
+.packTile b {position:absolute;top:6px;right:6px;border-radius:50%;width:18px;height:18px;background:#eaf3ed;color:#276354;font:600 15px/18px Arial}
+.packTile b::after {content:'+'}
+.packTile[aria-pressed=true] b {background:#137765;color:white}
+.packTile[aria-pressed=true] b::after {content:'✓';font-size:12px}
+.packIcon {height:clamp(48px,10vh,82px);display:block;width:100%;margin-bottom:4px;pointer-events:none}
+.packIcon svg {height:100%;width:100%}
+.packTile[aria-pressed=true] .packIcon:not(.packFlight) {opacity:.66}
+.packFlight {position:absolute;left:0;top:8px;z-index:5}
+#packHint,#packReview {grid-column:1/-1}
+#packHint {margin:3px 0 0;padding:10px 13px;border-radius:13px;background:#ffefc7;font-size:13px;line-height:1.4;min-height:calc(20px + 3 * 1.4em)}
+#packWindow #choices #packReview {background:#106d67;color:white;font-size:14px;border:0;padding:12px;margin:0}
+#packWindow button:focus-visible {outline:3px solid #b35729;outline-offset:2px}
+@media(max-width:400px){
+ #packWindow #choices {gap:7px}
+ .packIntro {gap:3px}
+ .packTile b {top:3px;right:3px}
+ #packHint {font-size:12px}
+}
+@media(max-height:590px){
+ .packIntro {padding:6px 24px 6px 0}
+ #packHero {width:85px}
+ .packIcon {height:42px}
+ #packHint {min-height:0}
+}
+@media(prefers-reduced-motion:reduce){#packWindow[open]{animation:none}}

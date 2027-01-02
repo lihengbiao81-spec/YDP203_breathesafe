@@ -48,12 +48,12 @@ page('', {
   siteJS: asset('', 'site', 'js', site + '\n;(()=>{\n' + admin + '\n})();\n' + read('js/dialogs.js')),
 })
 page('room/', {
-  roomCSS: asset('room/', 'room', 'css', read('room/room.css')),
+  roomCSS: asset('room/', 'room', 'css', group('room', 'room pack', 'css')),
   roomJS: asset(
     'room/',
     'room',
     'js',
-    group('room', 'state sound scene packing triggers touch furniture radio'),
+    group('room', 'state sound scene pack-art packing triggers touch furniture radio'),
   ),
 })
 page('game/', {
