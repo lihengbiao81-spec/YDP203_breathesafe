@@ -11,6 +11,13 @@ function point(e) {
 }
 const surface = $('surface')
 let pressed = null
+// Finish the opening tap on the room before displaying controls under it.
+let pendingBagTap = false
+surface.onclick = () => {
+  if (!pendingBagTap) return
+  pendingBagTap = false
+  play('Bag')
+}
 function hitRoom(e) {
   return document
     .elementsFromPoint(e.clientX, e.clientY)
@@ -18,6 +25,7 @@ function hitRoom(e) {
     .find(Boolean)
 }
 surface.onpointerdown = (e) => {
+  pendingBagTap = false
   if (!e.isPrimary || e.button !== 0 || editing) return
   let node = hitRoom(e)
   if (!node) return
@@ -55,7 +63,8 @@ surface.onpointerup = (e) => {
     saveRoom()
   } else if (!moved) {
     if (stroke) stroke.remove()
-    play(k)
+    if (k === 'Bag' && e.pointerType === 'touch') pendingBagTap = true
+    else play(k)
   }
   stroke = null
   moved = false
