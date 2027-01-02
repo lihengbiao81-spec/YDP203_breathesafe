@@ -13,6 +13,7 @@ const group = (dir, names, ext = 'js') =>
     .join(ext === 'js' ? '\n;\n' : '\n')
 function asset(dir, name, ext, content) {
   if (ext === 'js') new Script(content, { filename: name + '.js' })
+  if (ext === 'css') content += '\n' + read('css/share.css')
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 12)
   const file = name + '.' + hash + '.' + ext
   mkdirSync('public/' + dir, { recursive: true })

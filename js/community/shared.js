@@ -81,6 +81,11 @@ function addBtn(node, label, run, alt = true) {
   let b = put(node, 'button', label)
   b.type = 'button'
   if (alt) b.className = 'alt'
+  if (/^Share(?: |…|$)/.test(label)) {
+    b.dataset.share = ''
+    b.setAttribute('aria-label', label.replace(/ ↗$|…$/, ''))
+    b.textContent = 'Share'
+  }
   b.onclick = run
   return b
 }

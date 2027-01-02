@@ -224,6 +224,7 @@ function share() {
         a.click()
       }
       row.insertBefore(download, save)
+      save.dataset.share = ''
       save.textContent = 'Share'
     }
     save.onclick = async () => {
@@ -331,7 +332,9 @@ function result() {
   btn(daily ? 'Retry daily challenge' : 'Play again', start, true)
   btn(daily ? 'Today’s top 10' : 'Leaderboard', () => ranking(result))
   if (daily) btn('Challenge a friend ↗', invite).dataset.invite = 'yes'
-  btn('Share or save card', share)
+  const shareCardButton = btn('Share', share)
+  shareCardButton.dataset.share = ''
+  shareCardButton.setAttribute('aria-label', 'Share or save card')
   btn('Main menu', menu)
 }
 try {
