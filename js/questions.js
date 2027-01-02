@@ -8,7 +8,7 @@ const bank = [
       ],
       'Move it indoors or postpone it',
       'Malaysia’s Health Ministry advises people with asthma to avoid going outside when the Air Pollutant Index (API) exceeds 100. If you feel well, choose a cleaner indoor space for exercise.',
-      [6],
+      [11],
     ],
     [
       'You need a Grab ride to class during haze. What can you ask the driver to do?',
@@ -132,7 +132,7 @@ const bank = [
       ['Myth', 'Fact'],
       'Myth',
       'Even with a respirator, avoid outdoor exercise during heavy haze. Some people with asthma find an N95 makes breathing harder. Ask your clinician about suitable protection.',
-      [6],
+      [11, 12],
     ],
     [
       'Drinking water can replace my reliever when my chest feels tight.',
@@ -188,7 +188,7 @@ const bank = [
       ['Always', 'Sometimes', 'Only when I notice haze', 'Never'],
       null,
       'Check the nearest station on <a href="https://eqms.doe.gov.my/apims/main/" target="_blank" rel="noopener">Malaysia’s APIMS</a> before leaving. The Ministry of Health advises people with asthma to avoid going outdoors during haze when the API exceeds 100.',
-      6,
+      11,
     ],
     [
       'Which of these is most likely to trigger your asthma symptoms?',
@@ -284,4 +284,12 @@ const bank = [
     ['https://www.moh.gov.sg/others/haze/', 'Singapore MOH · Haze precautions'],
     ['https://www.nhs.uk/conditions/asthma/', 'NHS · Asthma attacks and follow-up'],
     ['https://www.malaysia.gov.my/en/topics/mers-999-emergency-line', 'Malaysia · Emergency services'],
+    [
+      'https://www.moh.gov.my/teras/info-kesihatan/jerebu/artikel-dan-panduan-pengguna-berkaitan-jerebu/penjagaan-penghidap-penyakit-kronik-ketika-keadaan-berjerebu',
+      'KKM Malaysia · Asthma and outdoor activity during haze',
+    ],
+    [
+      'https://www.epa.gov/wildfires/protect-yourself-wildfire-smoke-and-ash',
+      'US EPA · N95 respirators and breathing difficulty',
+    ],
   ]
