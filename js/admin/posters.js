@@ -136,12 +136,38 @@ async function exportEvidence(impact) {
     c.save()
     c.translate(663,300)
     if (dashPoster) {
-      stroke('M-18 -29 L-47 -48 L-80 -22 M-16 -23 L18 4 L-9 44 L-46 72 M12 3 L51 31 L72 75',white,25)
-      stroke('M-18 -29 L-47 -48 L-80 -22 M-16 -23 L18 4 L-9 44 L-46 72 M12 3 L51 31 L72 75',teal,16)
-      stroke('M-28 -29 L-2 -66 L18 -43 L46 -51',white,24)
-      stroke('M-28 -29 L-2 -66 L18 -43 L46 -51',teal,15)
-      dot(10,-89,21,white)
-      dot(10,-89,16,teal)
+      // Side view, airborne stride. Outline the full silhouette in one pass.
+      const shapes = [
+        ['#c77c52','M-25 0 L-7 6 Q-20 39 -32 50 Q-36 54 -43 50 L-82 28 L-76 16 L-42 31Z'],
+        [navy,'M-82 17 L-74 22 L-82 35 Q-86 44 -92 42 L-96 39 L-91 24 L-91 13 Q-86 8 -82 17Z'],
+        [white,'M-82 17 L-72 20 L-77 31 L-86 26Z'],
+        ['#e9a374','M2 1 L43 -4 Q53 -6 56 5 L73 62 L59 66 L36 17 L1 23Z'],
+        [white,'M55 52 L70 47 L74 62 L61 68Z'],
+        [navy,'M59 64 L73 59 Q78 66 90 66 Q98 67 96 74 L63 79 Q58 78 59 64Z'],
+        ['#c77c52','M5 -56 L30 -39 L54 -55 Q60 -66 66 -63 L73 -56 Q74 -49 62 -45 L36 -22 Q31 -18 23 -22 L-1 -36Z'],
+        [navy,'M-28 -11 Q-3 -8 6 -15 L11 -5 L30 -5 L33 21 L-1 25 L-9 20 L-15 33 L-41 20Z'],
+        ['#e9a374','M0 -66 L10 -85 L30 -75 L15 -52Z'],
+        [teal,'M-32 -7 Q-22 -35 -19 -53 Q-16 -64 1 -69 Q6 -59 18 -58 Q26 -46 15 -29 L6 -9 L9 -4 Q-11 2 -32 -7Z'],
+        [navy,'M-26 -61 Q-41 -71 -48 -52 L-57 -30 Q-60 -17 -34 -15 L-21 -48Z'],
+        ['#ffbe52','M-25 -61 Q-42 -64 -45 -49 L-53 -30 Q-54 -23 -36 -20 L-20 -55Z'],
+        ['#f3ad79','M-13 -56 L-54 -49 Q-61 -48 -63 -41 L-74 -12 Q-79 -5 -72 1 L-64 2 Q-58 1 -60 -9 L-49 -34 L-12 -35Z'],
+        ['#199795','M-1 -64 Q-12 -67 -30 -57 L-27 -33 L-12 -34 Q6 -38 -1 -64Z'],
+        ['#f3ad79','M9 -86 Q9 -104 30 -101 Q44 -99 43 -85 L47 -77 L42 -75 Q42 -62 33 -64 L18 -68Z'],
+        [navy,'M12 -72 Q-1 -77 2 -90 Q-6 -102 9 -104 Q13 -117 27 -111 Q40 -116 47 -103 Q53 -93 40 -90 L27 -92 L24 -81 Q16 -88 16 -77Z']
+      ]
+      c.translate(1,10)
+      c.scale(.92,.92)
+      for (const [,path] of shapes) stroke(path,white,9)
+      for (const [color,path] of shapes) {
+        c.fillStyle=color
+        c.fill(new Path2D(path))
+      }
+      dot(37,-82,1.7,navy)
+      stroke('M-29 -4 Q-15 1 5 -3 M-25 -55 L-22 -35',mint,3)
+      stroke('M-40 -60 Q-27 -75 -10 -64 L-5 -61 Q8 -51 -6 -32 L-16 -18',navy,5)
+      stroke('M-8 19 L-2 8 M-35 19 L-16 28 M28 1 L30 18','#3f7880',3)
+      stroke('M65 74 L92 70 M-93 37 L-89 24',gold,3)
+      stroke('M-94 -57 H-65 M-112 -37 H-80 M-102 -16 H-89',teal,4)
     } else if (dark) {
       box(-57,-98,134,129,32,accent)
       stroke('M25 21 L59 49 L59 19',accent,12)
