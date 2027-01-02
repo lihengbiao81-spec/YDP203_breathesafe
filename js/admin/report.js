@@ -156,78 +156,42 @@ function report(d, from, to) {
     completion: pct(d.full, sn('answer')),
     full: d.full || 0,
   }
-  const interactions =
-    responses +
-    rate +
-    views +
-    total(votes) +
-    [
-      'aircta',
-      'station',
-      'refresh',
-      'dust',
-      'run',
-      'check',
-      'room',
-      'discover',
-      'care',
-      'postcard',
-      'book',
-      'myth',
-      'ig',
-      'answer',
-      'retry',
-    ].reduce((n, k) => n + Number(stat(k).n), 0)
+  const plays = d.dashPlays || {}
+  const starts = Number(plays.total ?? (Number(plays.daily || 0) + Number(plays.endless || 0) + Number(plays.standard || 0)))
+  const care = Number(stat('care').n)
+  const interactions = responses + rate + total(votes) + Number(d.full || 0) + care
+  const perView = stat('visit').n ? (interactions / stat('visit').n).toFixed(2) : '—'
   let html =
-    '<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Community engagement</h2><p>' +
+    '<div class="tag">BREATHE SAFE · USM PENANG</div><h2>Campaign dashboard</h2><p>' +
     range +
     ' · Generated ' +
     stamp +
-    ' MYT</p><h3>Website activity</h3>' +
+    ' MYT</p><h3>Traffic</h3>' +
     cards([
       ['Page views', stat('visit').n],
-      ['Tab sessions', sn('visit')],
       ['Unique browsers', reach.identified ? reach.browsers : '—'],
-      ['Selected interactions', interactions],
-      ['Social actions', rate],
-      ['Quiz rounds finished', complete],
-      ['Poll votes', total(votes)],
-      ['Site feedback forms', responses],
+      ['Referral visits', events.referral || 0],
     ]) +
-    '<p class="reportNote">Page views include reloads. Tab sessions count distinct tab IDs with page loads. Browser counts and homepage CTR start on ' +
-    safe(since) +
-    ' (MYT). ' +
-    (reach.identified ?? '—') +
-    ' page views in this range had a browser ID. Shared devices, cleared storage and multiple browsers affect these estimates. A dash means no eligible data.</p><p>Selected interactions include navigation and learning actions, article views, quiz answers, votes, site feedback and social actions. Skips are excluded. Categories overlap. Game starts and game surveys are reported separately.</p>'
-  html +=
-    '<div class="sBlock" id="ecommunity"><h2>Reach &amp; engagement</h2>' +
+    '<p class="reportNote">Page views include reloads. Browser IDs cover ' + (reach.identified ?? '—') +
+    ' of ' + stat('visit').n + ' views. Tagged links include QR scans and repeat visits.</p>' +
+    '<h3>Engagement</h3>' +
     cards([
-      ['Feature impressions', impressions],
-      ['Likes', allLikes],
-      ['Comments', cm.comments],
-      ['Share actions', shares],
-      ['Shared link visits', events.referral || 0],
+      ['Core interactions', interactions],
+      ['Quiz completions', d.full || 0],
+      ['Poll votes', total(votes)],
+      ['Game starts', starts],
+      ['Article views', views],
     ]) +
-    '<p>Feature impressions count homepage slides at least 50% visible for one second. Likes include articles and comments. Share actions are not confirmed deliveries.</p><p>Social actions include likes, comments and share actions across the site.</p>' +
-    table(
-      ['Sharing', 'Actions'],
-      [
-        ['WhatsApp clicks', events.wa || 0],
-        ['Links copied', events.copy || 0],
-        ['System shares returned', events.native || 0],
-        ['QR displays', events.qr || 0],
-      ],
-    ) +
-    '<p>Share actions by location</p>' +
-    table(
-      ['Location', 'Actions'],
-      Object.entries(shareNames)
-        .filter(([v]) => cm.shares[v])
-        .map(([v, name]) => [name, cm.shares[v]]),
-    ) +
-    '<p>Comments are grouped by submission date. Wall likes: ' +
-    cm.hearts +
-    '.</p>' +
+    '<p>Core interactions count full quizzes, votes, room care tasks, website feedback, likes, approved comments and share actions. Game starts and article views are tracked separately.</p>' +
+    '<h3>Performance</h3>' +
+    cards([['Quiz accuracy', pct(ticks, attempts)], ['Quiz completion rate', pct(d.full, sn('answer'))], ['Interactions per view', perView]]) +
+    '<div class="sBlock" id="ecommunity"><h3>Social engagement</h3>' +
+    cards([['Likes', allLikes], ['Comments', cm.comments], ['Share actions', shares]]) +
+    '<p>Likes include posts and comments. Shares count actions, not confirmed deliveries.</p>' +
+    '<details><summary>Data quality and counting rules</summary><p>Browser IDs are estimates. Repeated visits can include testing. Full quizzes require all three rounds in one tab within the date range. Accuracy includes retries. A dash means the denominator or coverage is missing.</p>' +
+    table(['Metric','Count'], [['Room care tasks',care],['Undated votes included',undated],['Website feedback forms',responses],['Page views without browser ID',reach.identified == null ? '—' : stat('visit').n - reach.identified]]) +
+    '</details>' +
+    '<details><summary>Website feedback</summary>' +
     '<h3>Exit feedback · ' +
     responses +
     ' responses</h3>' +
@@ -238,19 +202,16 @@ function report(d, from, to) {
     feedbackRows
       .map((rows, i) => '<h4>' + survey[i][0] + '</h4>' + table(['Response', 'Count', 'Share'], rows))
       .join('') +
-    '<p>Better understanding includes “Yes, a lot” and “A little”. Intent counts “Yes”. These are self-reports.</p></div>'
-  const plays = d.dashPlays || { total: 0, standard: 0, daily: 0, endless: 0, completed: 0 }
-  const starts = Number(plays.daily || 0) + Number(plays.endless || 0)
+    '<p>Results are self-reported. Game feedback is separate.</p></details></div>'
   html +=
     '<div class="sBlock" id="edashplays"><h2>Campus Dash · Game plays</h2>' +
     cards([
-      ['Game link clicks', stat('run').n],
-      ['Total play starts', starts],
+      ['All game starts', starts],
       ['Daily challenges', plays.daily || 0],
       ['Endless runs', plays.endless || 0],
       ['Recorded finishes', plays.completed || 0],
     ]) +
-    '<p>Each tap to start or restart a run counts as one play, including unfinished attempts. Click and start tracking began at different times. Earlier endless plays cannot be recovered. Historical standard-run records are excluded from the current-mode total. Recorded finishes are saved completed runs.</p></div>'
+    '<p>Starts include retries, unfinished runs and legacy modes. Finishes use the run start date.</p></div>'
   const dash = d.dashSurvey || { responses: 0, choices: [] },
     dashTotal = Number(dash.responses) || 0
 
@@ -315,9 +276,9 @@ function report(d, from, to) {
         'Mean score / 4',
         complete ? (fin.reduce((a, x) => a + x.n * x.val, 0) / complete).toFixed(2) : '—',
       ],
-      ['All 3 rounds · sessions', d.full],
-      ['3-round completion', pct(d.full, sn('answer'))],
-      ['Retry taps', stat('retry').n],
+      ['Quiz completions', d.full],
+      ['Quiz completion rate', pct(d.full, sn('answer'))],
+
     ])
   html +=
     '<p>Completion is the share of answering sessions finishing all three rounds within the selected period. Each round has four questions. A round counts when the fourth answer is submitted. ✓ marks the correct option.</p>'
@@ -349,14 +310,11 @@ function report(d, from, to) {
   html +=
     section(1, 'Community poll', 'poll', 49120665715) +
     cards([
-      ['Dated votes', total(votes) - undated],
-      ['Undated votes', from || to ? '—' : undated],
-      ['Confirmation tabs', sn('vote')],
-      ['Skip taps', stat('skip').n],
+      ['Poll votes', total(votes)],
       ['Questions with votes', new Set(votes.map((x) => x.question)).size],
     ])
   html +=
-    '<p>Each question has its own browser token. One browser can vote across eight questions. Each percentage uses only votes for that question. Confirmation tabs count tab IDs reporting a confirmed vote. Undated historical votes appear only under All dates and are included in the question totals there.</p>' +
+    '<p>Each question has its own vote total. Undated votes only appear in All dates.</p>' +
     Array.from({ length: 8 }, (_, i) => question(i, true)).join('') +
     '</div>'
   html += '<div class="sBlock" id="eother"><h2>Daily activity · MYT</h2>'
@@ -365,15 +323,12 @@ function report(d, from, to) {
     .reverse()
   html += dates.length
     ? table(
-        ['Day', 'Active tabs', 'Quiz tabs', 'Rounds', 'Poll tabs', 'Votes'],
+        ['Day', 'Finished rounds', 'Votes'],
         dates.map((day) => {
           let x = days.find((v) => v.day === day) || {}
           return [
             day,
-            x.sessions || 0,
-            x.quiz || 0,
             x.rounds || 0,
-            x.poll || 0,
             total(votes.filter((v) => v.day === day)),
           ]
         }),
@@ -383,30 +338,23 @@ function report(d, from, to) {
   html += '<div class="sBlock" id="edetail"><h2>Learning tools</h2>'
   html +=
     table(
-      ['Activity', 'Total', 'Sessions'],
+      ['Activity', 'Total'],
       [
         ['Myth reveals', 'myth'],
         ['First discoveries', 'discover'],
+        ['Room care tasks', 'care'],
         ['Guide page views', 'read'],
-      ].map(([label, k]) => [label, stat(k).n, sn(k)]),
+      ].map(([label, k]) => [label, stat(k).n]),
     ) + '</div>'
   html +=
     '<div class="sBlock"><h2>Campus blog</h2>' +
-    cards([
-      ['Card impressions', events.article_impression || 0],
-      ['All entry opens', events.card_open || 0],
-      ['Eligible homepage impressions', reach.seen ?? '—'],
-      ['Clicked impressions', reach.opened ?? '—'],
-      ['Homepage CTR', ctr],
-      ['Article views', views],
-      ['Article likes', likes],
-    ]) +
+
     (articles.length
       ? table(
           ['Article', 'Views', 'Likes'],
           articles.map((a) => [a.title, a.views, a.likes]),
         )
-      : '') +
+      : '<p>No articles in this period.</p>') +
     '</div>'
   posterData = {
     ...outreach,
@@ -430,7 +378,7 @@ function report(d, from, to) {
     stamp,
     filter: from + '|' + to,
     visitors: stat('visit').n,
-    actions: interactions,
+    actions: interactions, perView, care, identified: reach.identified ?? '—',
     quiz: sn('answer'),
     answers: attempts,
     accuracy: pct(ticks, attempts),
@@ -444,4 +392,16 @@ function report(d, from, to) {
     read: stat('read').n,
   }
   result.innerHTML = html
+  for (const block of result.querySelectorAll('.sBlock:not(#ecommunity)')) {
+    const heading = block.querySelector('h2')
+    if (!heading) continue
+    const detail = document.createElement('details')
+    const summary = document.createElement('summary')
+    summary.textContent = heading.textContent
+    heading.remove()
+    block.before(detail)
+    detail.append(summary, block)
+  }
+  for (const label of result.querySelectorAll('summary'))
+    label.style.cssText = 'cursor:pointer;padding:12px 0;font-weight:700;border-top:1px solid #b9dacf'
 }

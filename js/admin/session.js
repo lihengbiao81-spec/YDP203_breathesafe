@@ -189,6 +189,9 @@ el('bsReset').onclick = () => {
   refresh()
 }
 el('staffTab').onclick = (e) => {
-  if (e.target.dataset.jump && el(e.target.dataset.jump))
-    el(e.target.dataset.jump).scrollIntoView({ block: 'start' })
+  const target = el(e.target.dataset.jump)
+  if (!target) return
+  const detail = target.closest('details')
+  if (detail) detail.open = true
+  ;(detail || target).scrollIntoView({ block: 'start' })
 }

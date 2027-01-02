@@ -109,7 +109,7 @@ async function exportEvidence(impact) {
         ? 'Starts include retries and unfinished attempts.'
         : impact
           ? 'Quiz and poll published 13 Dec 2026'
-          : 'Page views include reloads. Sessions use distinct tab IDs.',
+          : 'Page views include reloads. Unique browsers reflect identified views only.',
       400,
       310,
       16,
@@ -125,12 +125,12 @@ async function exportEvidence(impact) {
     }
     const headline = dashPoster
       ? [
-          [d.starts, 'Daily + endless starts'],
+          [d.starts, 'All game starts'],
           [d.dashTotal, 'Game feedback forms'],
         ]
       : impact
         ? [
-            [d.quiz, 'Quiz sessions'],
+            [d.full, 'Quiz completions'],
             [d.votes, 'Poll votes across all questions'],
           ]
         : [
@@ -157,9 +157,9 @@ async function exportEvidence(impact) {
         521,
         '01',
         'Play activity',
-        'Link clicks and starts have different tracking periods. Finishes include legacy runs.',
+        'Starts include daily, endless and legacy modes. Retries count as new starts.',
         [
-          [d.gameClicks, 'Game link clicks'],
+          [p.standard || 0, 'Legacy starts'],
           [p.daily, 'Daily starts'],
           [p.endless, 'Endless starts'],
           [p.completed, 'All recorded finishes'],
@@ -203,34 +203,28 @@ async function exportEvidence(impact) {
         521,
         '01',
         'Website activity',
-        'Interactions include navigation and learning activities. Poll skips are excluded.',
+        'Core interactions include quiz completions, votes, room care, site feedback and social actions.',
         [
-          [d.sessions, 'Tab sessions'],
-          [d.actions, 'Selected interactions'],
-          [d.impressions, 'Slide impressions'],
+          [d.referrals, 'Referral visits'],
+          [d.actions, 'Core interactions'],
+          [d.perView, 'Interactions per view'],
           [d.views, 'Article views'],
         ],
       )
       section(
         677,
         '02',
-        'Community engagement',
-        'Social actions combine article and comment likes, comments and shares.',
+        'Participation',
+        'Game starts are separate from core interactions. Share actions do not confirm delivery.',
         [
-          [d.social, 'Social actions'],
+          [d.starts, 'Game starts'],
           [d.allLikes, 'Likes'],
           [d.comments, 'Comments'],
           [d.shares, 'Share actions'],
         ],
       )
       text(
-        'Homepage article CTR  ·  ' +
-          d.ctr +
-          '     ' +
-          d.clicked +
-          ' clicked / ' +
-          d.eligible +
-          ' eligible impressions',
+        'Quiz completions: ' + d.full + '     ·     Poll votes: ' + d.votes + '     ·     Room care tasks: ' + d.care,
         40,
         854,
         17,
@@ -238,7 +232,7 @@ async function exportEvidence(impact) {
         ink,
       )
       text(
-        'Shared link visits: ' + d.referrals + '   ·   Share actions do not confirm delivery.',
+        'Browser IDs cover ' + d.identified + ' of ' + d.visitors + ' page views. Repeat visits may include tests.',
         40,
         886,
         15,
@@ -252,7 +246,7 @@ async function exportEvidence(impact) {
         'Asthma & haze quiz',
         'Accuracy includes retries. Completion covers all three rounds per answering tab.',
         [
-          [d.answers, 'Answers'],
+          [d.quiz, 'Answering sessions'],
           [d.accuracy, 'Accuracy'],
           [d.rounds, 'Finished rounds'],
           [d.completion, 'Completion'],
@@ -271,12 +265,7 @@ async function exportEvidence(impact) {
         ],
       )
       text(
-        'Sessions completing all rounds: ' +
-          d.full +
-          ' / ' +
-          d.quiz +
-          '   ·   Poll confirmation tabs: ' +
-          d.voters,
+        'Completed all three rounds: ' + d.full + ' of ' + d.quiz + ' answering sessions',
         40,
         852,
         16,
@@ -284,11 +273,7 @@ async function exportEvidence(impact) {
         ink,
       )
       text(
-        'Dated votes: ' +
-          d.datedVotes +
-          '   ·   Undated votes included: ' +
-          d.undated +
-          '   ·   Skips excluded',
+        'Votes are counted per question. Skips are excluded.',
         40,
         885,
         15,
@@ -302,7 +287,7 @@ async function exportEvidence(impact) {
         ? 'Runs use start dates. Game surveys use submission dates.'
         : impact
           ? 'A browser may vote once per question. Website forms exclude game feedback.'
-          : 'Browser counts and CTR since ' + d.since + ' · Browsers are estimates of reach.',
+          : 'Referral visits include QR scans. Browser counts estimate reach.',
       38,
       938,
       14,
@@ -344,7 +329,7 @@ el('bsPrint').onclick = () => {
     '<!doctype html><title>BreatheSafe engagement evidence</title><style>body{font:15px Arial;color:#103e50;margin:0}' +
       el('staffStyles').textContent +
       ' #staffDesk{max-height:none;overflow:visible;width:100%;background:white}</style><div id="staffDesk">' +
-      result.innerHTML +
+      result.innerHTML.replaceAll('<details>', '<details open>') +
       '</div>',
   )
   p.document.close()
