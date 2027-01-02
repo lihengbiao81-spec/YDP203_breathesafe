@@ -17,7 +17,6 @@ let s = {
   ac,
   noise,
   motor,
-  step = 0,
   selected = ''
 try {
   Object.assign(s, JSON.parse(localStorage.getItem(key) || '{}'))

@@ -1,15 +1,17 @@
 function tone(n, d = 0.85) {
   if ((musicActive() && d === 0.85) || !ac || ac.state !== 'running') return
-  let o = ac.createOscillator(),
-    v = ac.createGain(),
-    t = ac.currentTime
+  scheduleTone(ac, n, d, ac.currentTime)
+}
+function scheduleTone(ctx, n, d, t) {
+  let o = ctx.createOscillator(),
+    v = ctx.createGain()
   o.frequency.value = 220 * Math.pow(2, n / 12)
   v.gain.setValueAtTime(0, t)
   v.gain.linearRampToValueAtTime(0.065, t + 0.025)
   v.gain.exponentialRampToValueAtTime(0.0001, t + d)
   o.connect(v)
-  v.connect(ac.destination)
-  o.start()
+  v.connect(ctx.destination)
+  o.start(t)
   o.stop(t + d + 0.02)
 }
 let externalPlaying = false
@@ -28,10 +30,54 @@ function defaultsFM() {
 function musicActive() {
   return !!s.radio || externalPlaying
 }
+// Render two passes so note tails overlap the loop seam. Web Audio keeps
+// time independently of background tab timers.
+let campusSource = null, campusTrack = 0, campusRevision = 0
+async function syncCampus() {
+  if (!ac || campusTrack === s.radio) return
+  const revision = ++campusRevision
+  if (campusSource) {
+    campusSource.stop()
+    campusSource.disconnect()
+    campusSource = null
+  }
+  campusTrack = s.radio
+  if (!campusTrack) return
+  try {
+    const tune =
+      s.radio === 1
+        ? [0, 7, 12, 16, 14, 7, 4, 2, 0, 4, 9, 12, 7, 4, 2, 7]
+        : [9, 12, 16, 19, 21, 19, 16, 12, 7, 14, 16, 12, 4, 7, 9, 4]
+    const frames = Math.round(ac.sampleRate * 0.47 * tune.length)
+    const render = new OfflineAudioContext(1, frames * 2, ac.sampleRate)
+    for (let i = 0; i < tune.length * 2; i++) {
+      const t = i * frames / tune.length / ac.sampleRate
+      const n = tune[i % tune.length]
+      if (i % 4 === 0) scheduleTone(render, n - 12, 2.3, t)
+      scheduleTone(render, n, 1.7, t)
+    }
+    const buffer = await render.startRendering()
+    if (revision !== campusRevision || ac.state === 'closed') return
+    campusSource = ac.createBufferSource()
+    campusSource.buffer = buffer
+    campusSource.loop = true
+    campusSource.loopStart = frames / ac.sampleRate
+    campusSource.loopEnd = buffer.duration
+    campusSource.connect(ac.destination)
+    campusSource.start()
+  } catch {
+    if (revision !== campusRevision) return
+    campusTrack = s.radio = 0
+    mix()
+    tell('Campus FM could not start. Try again.')
+  }
+}
 delete s.layers
 function mix() {
   const enabled = s.ambient !== false
-  const levels = enabled && !musicActive() ? defaultsFM() : [0, 0, 0, 0, 0, 0]
+  syncCampus()
+  const levels = defaultsFM()
+  const levelScale = !enabled ? 0 : musicActive() ? 0.2 : 1
   $('ambient').textContent = 'Ambient sounds · ' + (enabled ? 'On' : 'Off')
   $('ambient').setAttribute('aria-pressed', String(enabled))
   $('fanInfo').textContent = !enabled
@@ -39,7 +85,7 @@ function mix() {
     : explicitMute
       ? 'Sound off'
       : musicActive()
-        ? 'Paused while music plays'
+        ? 'Softer while music plays'
         : 'Follows the room'
 
   const gains = [
@@ -52,9 +98,9 @@ function mix() {
   ]
   channels.forEach((c, i) =>
     c.gain.setTargetAtTime(
-      (levels[i] * gains[i]) / 100,
+      (levels[i] * gains[i] * levelScale) / 100,
       ac.currentTime,
-      musicActive() ? 0.025 : i === 0 ? 0.32 : 0.09,
+      !enabled ? 0.04 : musicActive() ? 0.12 : 0.32,
     ),
   )
 }
@@ -332,15 +378,6 @@ function start() {
     }
     motor.connect(ac.destination)
     natureFM()
-    setInterval(() => {
-      if (!s.radio || document.hidden || ac.state !== 'running') return
-      let tune =
-        s.radio === 1
-          ? [0, 7, 12, 16, 14, 7, 4, 2, 0, 4, 9, 12, 7, 4, 2, 7]
-          : [9, 12, 16, 19, 21, 19, 16, 12, 7, 14, 16, 12, 4, 7, 9, 4]
-      if (step % 4 === 0) tone(tune[step % 16] - 12, 2.3)
-      tone(tune[step++ % 16], 1.7)
-    }, 470)
   }
   ac.resume()
   mix()

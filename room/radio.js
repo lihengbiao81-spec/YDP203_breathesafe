@@ -277,7 +277,6 @@ $('quiet').onclick = $('stopFM').onclick = () => {
 for (let i of [1, 2])
   $('song' + i).onclick = () => {
     s.radio = i
-    step = 0
     start()
     tell(
       i === 1 ? 'Campus FM · Aman Damai Loop' : 'Campus FM · After the Rain',
