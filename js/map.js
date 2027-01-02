@@ -284,14 +284,14 @@ $('refresh').onclick = () => {
 setInterval(() => {
   if (!document.hidden) {
     checkDOE()
-    load()
+    syncPoint()
   }
 }, 600000)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && Date.now() - last > 600000) {
     checkDOE()
-    load()
+    syncPoint()
   }
 })
-load()
+syncPoint()
 checkDOE()

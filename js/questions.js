@@ -187,7 +187,7 @@ const bank = [
       'How often do you check the Air Pollutant Index (API) before going outdoors?',
       ['Always', 'Sometimes', 'Only when I notice haze', 'Never'],
       null,
-      'Check the nearest station on <a href="https://eqms.doe.gov.my/apims/main/" target="_blank" rel="noopener">Malaysia’s APIMS</a> before leaving. The Ministry of Health advises people with asthma to avoid going outdoors during haze when the API exceeds 100. The US AQI forecast on this site uses a different scale.',
+      'Check the nearest station on <a href="https://eqms.doe.gov.my/apims/main/" target="_blank" rel="noopener">Malaysia’s APIMS</a> before leaving. The Ministry of Health advises people with asthma to avoid going outdoors during haze when the API exceeds 100.',
       6,
     ],
     [

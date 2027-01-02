@@ -7,7 +7,7 @@ USM YDP203 campaign site. [Open the website](https://lihengbiao81-spec.github.io
 | Area | Source |
 | --- | --- |
 | Homepage markup and styling | index.html and css/ |
-| Estimates, official stations and map | js/forecast.js and js/map.js |
+| Location selection, official stations and map | js/forecast.js and js/map.js |
 | Quiz and poll | js/questions.js, js/quiz.js and js/poll.js |
 | Event tracking | js/analytics.js |
 | Reports, login and poster exports | js/admin/ |
